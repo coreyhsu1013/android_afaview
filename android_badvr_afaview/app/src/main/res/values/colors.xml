@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#6200EE</color>
+    <color name="colorPrimaryDark">#3700B3</color>
+    <color name="colorAccent">#03DAC5</color>
+
+    <drawable name="green">#ff00eebb</drawable>
+    <drawable name="gray">#ff555888</drawable>
+    <drawable name="light_gray">#ffbbbccc</drawable>
+    <drawable name="white">#ffffffff</drawable>
+    <drawable name="cyan">#ff00ffff</drawable>
+    <drawable name="transparent">#00000000</drawable>
+    <drawable name="transparent_white">#30ffffff</drawable>
+    <drawable name="transparent_gray">#80000000</drawable>
+    <drawable name="mouse_button_gray">#ff646464</drawable>
+    <drawable name="mouse_button_gray_light">#ff878787</drawable>
+    <color name="backuplist">#356586</color>
+    <color name="appbg">#01172A</color>
+    <color name="black">#000000</color>
+    <color name="dvrrow">#003b64</color>
+    <color name="tabnormal">#0A5F72</color>
+    <color name="tabpressed">#167A91</color>
+    <color name="tabtextnormal">#a6b6c5</color>
+    <color name="tabtextpressed">#FFFFFF</color>
+    <color name="textCol">#ffffffff</color>
+    <color name="pref_header_bg">#cccccc</color>
+    <color name="backup_pref_header_bg">#22303c</color>
+    <color name="calendar_week_title_bg">#4d4d4d</color>
+    <color name="dividing_line_bg">#FF909090</color>
+    <color name="blue_for_button">#346beb</color>
+    <color name="background_for_inside_page">#263540</color>
+    <color name="divider_item_decoration">#878A91</color>
+</resources>

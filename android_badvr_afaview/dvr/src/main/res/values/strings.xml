@@ -1,0 +1,393 @@
+<resources>
+    <string name="back">back</string>
+    <string name="home">Home</string>
+    <string name="camera">Camera</string>
+
+    <string name="c_version">Version:</string>
+    <string name="c_build">Build:</string>
+    <string name="c_push">Push: </string>
+    <string name="gdrivefilename">SwiftConn_DeviceList.txt</string>
+    <string name="push_google">Google</string>
+    <string name="push_baidu">Baidu</string>
+
+    <!-- TABS Activity -->
+    <string name="tabsdvr">DVR</string>
+    <string name="tabsbackup">Backup</string>
+    <string name="tabsabout">About</string>
+    <string name="tabsnotif">Notif</string>
+
+    <!-- DVR Information -->
+    <string name="c_name">Name:</string>
+    <string name="lan_search_dvr"><u>Lan Search (DVR/NVR)</u></string>
+    <string name="lan_search_ip"><u>Lan Search (IP Camera)</u></string>
+    <string name="c_host">Host:</string>
+    <string name="c_port">Port:</string>
+    <string name="c_user">User:</string>
+    <string name="c_password">Password:</string>
+
+    <!-- Andi109+ Onvif -->
+    <string name="c_connectmethod">Method:</string>
+    <string name="connectDVR">DVR</string>
+    <string name="connectONVIF">ONVIF</string>
+
+    <!-- Andi124+ LanSearch -->
+    <string name="ipsearch">IP List</string>
+    <string name="_new">New</string>
+    <string name="edit">Edit</string>
+    <string name="clear">Clear</string>
+    <string name="scanQRCode">Scan QR Code</string>
+
+    <!--  Live Panel -->
+    <string name="_1x1">1CH</string>
+    <string name="_2x2">4CH</string>
+    <string name="_8ch">8CH</string>
+    <string name="_3x3">9CH</string>
+    <string name="_4x4">16CH</string>
+    <string name="mainStream">HQ</string>
+    <string name="subStream">LQ</string>
+    <string name="search">Search</string>
+    <string name="control">Control</string>
+    <string name="status">Status</string>
+    <string name="needtochangemethod">We suggest you to change connection method for better connection speed, press OK to proceed</string>
+
+    <!-- Play Panel -->
+    <string name="rewind">Rewind</string>
+    <string name="pause">Pause</string>
+    <string name="forward">Forward</string>
+    <string name="step">Step</string>
+    <string name="division">Division</string>
+    <string name="backup">Backup</string>
+    <string name="seek">Seek</string>
+
+    <!-- Backup -->
+    <string name="markIn">Mark In</string>
+    <string name="markOut">Mark Out</string>
+    <string name="goBackup">Go Backup</string>
+
+    <!-- Backup List -->
+    <string name="backupFiles">Backup Files</string>
+    <string name="dvr">DVR</string>
+    <string name="about">About</string>
+    <string name="msgNoStorage">No storage</string>
+
+    <!-- Notification Hist -->
+    <string name="NotifHist">Notification History</string>
+    <string name="NotifSetting">Set</string>
+    <string name="NotifPreAlarm">Pre-Alarm: </string>
+    <string name="DeviceNotExist">This device doesn\'t exist on your list, perhaps you have deleted it</string>
+
+    <!-- PTZ Panel -->
+    <string name="zoomIn">Zoom+</string>
+    <string name="zoomOut">Zoom-</string>
+    <string name="irisOpen">Iris+</string>
+    <string name="irisClose">Iris-</string>
+    <string name="focusIn">Focus+</string>
+    <string name="focusOut">Focus-</string>
+    <string name="setPreset">Set Preset</string>
+    <string name="goPreset">Go Preset</string>
+
+    <!-- Relay Panel -->
+    <string name="relay0">Relay 01</string>
+    <string name="relay1">Relay 02</string>
+    <string name="relay2">Relay 03</string>
+    <string name="relay3">Relay 04</string>
+
+    <!-- Relay -->
+    <string name="_1sec">1 Sec.</string>
+    <string name="_3sec">3 Sec.</string>
+    <string name="_5sec">5 Sec.</string>
+    <string name="_8sec">8 Sec.</string>
+    <string name="no">N.O.</string>
+    <string name="nc">N.C.</string>
+    <string name="auto">Auto</string>
+
+    <!-- Event Search -->
+    <string name="channels">Channels</string>
+
+    <!-- Zoom -->
+    <string name="zoom">Zoom</string>
+
+    <!-- Time Search -->
+    <string name="timeSearch">Time Search</string>
+
+    <!-- Action Bar -->
+    <string name="actionbar">Action Bar</string>
+    <string name="live">Live</string>
+    <string name="play">Play</string>
+    <string name="done">Done</string>
+    <string name="cancel">Cancel</string>
+    <string name="add">Add</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
+
+    <!-- alert -->
+    <string name="error">Error</string>
+    <string name="ok">OK</string>
+    <string name="msg_empty_dvr_info_field">Host and port and user and password field can\'t be empty.</string>
+
+    <!-- popup channel-->
+    <string name="ch0">CH01</string>
+    <string name="ch1">CH02</string>
+    <string name="ch2">CH03</string>
+    <string name="ch3">CH04</string>
+    <string name="ch4">CH05</string>
+    <string name="ch5">CH06</string>
+    <string name="ch6">CH07</string>
+    <string name="ch7">CH08</string>
+    <string name="ch8">CH09</string>
+    <string name="ch9">CH10</string>
+    <string name="ch10">CH11</string>
+    <string name="ch11">CH12</string>
+    <string name="ch12">CH13</string>
+    <string name="ch13">CH14</string>
+    <string name="ch14">CH15</string>
+    <string name="ch15">CH16</string>
+    <string name="ch16">CH17</string>
+    <string name="ch17">CH18</string>
+    <string name="ch18">CH19</string>
+    <string name="ch19">CH20</string>
+    <string name="ch20">CH21</string>
+    <string name="ch21">CH22</string>
+    <string name="ch22">CH23</string>
+    <string name="ch23">CH24</string>
+    <string name="ch24">CH25</string>
+    <string name="ch25">CH26</string>
+    <string name="ch26">CH27</string>
+    <string name="ch27">CH28</string>
+    <string name="ch28">CH29</string>
+    <string name="ch29">CH30</string>
+    <string name="ch30">CH31</string>
+    <string name="ch31">CH32</string>
+
+    <string name="_2x2_ch0">CH01 - CH04</string>
+    <string name="_2x2_ch1">CH05 - CH08</string>
+    <string name="_2x2_ch2">CH09 - CH12</string>
+    <string name="_2x2_ch3">CH13 - CH16</string>
+    <string name="_2x2_ch4">CH17 - CH20</string>
+    <string name="_2x2_ch5">CH21 - CH24</string>
+    <string name="_2x2_ch6">CH25 - CH28</string>
+    <string name="_2x2_ch7">CH29 - CH32</string>
+    <string name="_3x3_ch0">CH01 - CH09</string>
+    <string name="_3x3_ch1">CH08 - CH16</string>
+    <string name="_3x3_ch2">CH17 - CH24</string>
+    <string name="_3x3_ch3">CH25 - CH32</string>
+    <string name="_4x4_ch0">CH01 - CH16</string>
+    <string name="_4x4_ch1">CH17 - CH32</string>
+    <string name="_3x3_9ch_ch0">CH01 - CH09</string>
+    <string name="_3x3_10ch_ch0">CH01 - CH08</string>
+    <string name="_3x3_10ch_ch1">CH09 - CH10</string>
+    <string name="_2x2_10ch_ch0">CH01 - CH04</string>
+    <string name="_2x2_10ch_ch1">CH05 - CH08</string>
+    <string name="_2x2_10ch_ch2">CH09 - CH10</string>
+    <string name="_4x4_10ch_ch0">CH01 - CH10</string>
+
+
+    <!-- popup control -->
+    <string name="relay">Relay</string>
+    <string name="ptz">PTZ</string>
+    <string name="notify">Notify</string>
+    <string name="unnotify">Unnotify</string>
+
+    <!-- popup stream -->
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="muteoff">Mute off</string>
+
+    <!-- backup -->
+    <string name="duration">Duration</string>
+    <string name="startTime">Start Time</string>
+    <string name="endTime">End Time</string>
+    <string name="minutes">minute(s)</string>
+    <string name="backupChannels">Backup Channel</string>
+    <string name="backupSpace">Backup Space</string>
+    <string name="systemFreeSpace">System Free Space</string>
+    <string name="requiredSpace">Required Space</string>
+    <string name="totolTime">Total Time</string>
+    <string name="download">Download</string>
+    <string name="calculate">Calculate</string>
+    <string name="noStorage">No external storage !</string>
+
+    <!-- log search -->
+    <string name="logSearch">Log Search</string>
+    <string name="logSearchResult">Log Search Result</string>
+    <string name="range">Range</string>
+    <string name="startTimeEnable">Start Time Enable</string>
+    <string name="endTimeEnable">End Time Enable</string>
+    <string name="filter">Filter</string>
+    <string name="logTypes">Log Types</string>
+
+    <string name="all">All</string>
+    <string name="allLogTypes">All Log Types</string>
+    <string name="powerOn">Power On</string>
+    <string name="channelRecord">Channel Record</string>
+    <string name="videoLoss">Video Loss</string>
+    <string name="sensor">Sensor</string>
+    <string name="videoMotion">Video Motion</string>
+    <string name="userLogin">User Login</string>
+    <string name="userLogout">User Logout</string>
+    <string name="exportConfiguration">Export Configuration</string>
+    <string name="resetConfiguration">Reset Configuration</string>
+    <string name="importConfiguration">Import Configuration</string>
+    <string name="exportLogs">Export Logs</string>
+    <string name="clearLogs">Clear Logs</string>
+    <string name="changeDateTime">Change Date/Time</string>
+    <string name="chageRecordConfig">Change Record Config</string>
+    <string name="hddFormat">HDD Format</string>
+    <string name="setHddRecordFlag">Set HDD Record Flag</string>
+    <string name="systemUpgrade">System Upgrade</string>
+    <string name="setAdminPassword">Set Admin Password</string>
+    <string name="noHdd">No HDD</string>
+    <string name="hddFull">HDD Full</string>
+    <string name="hddError">HDD Error</string>
+    <string name="mcuError">MCU Error</string>
+    <string name="systemError">System Error</string>
+    <string name="writeError">Write Error</string>
+    <string name="reboot">Reboot</string>
+    <string name="videoLossStop">Video Loss Stop</string>
+    <string name="sensorStop">Sensor Stop</string>
+    <string name="videoMotionStop">Video Motion Stop</string>
+    <string name="powerOff">Power Off</string>
+    <!-- new log type -->
+    <string name="NetIn">Network In</string>
+    <string name="NetOut">Network Out</string>
+    <string name="lineDetection">Line Detection</string>
+    <string name="fieldDetection">Field Detection</string>
+    <string name="peopleCounting">People Counting</string>
+
+    <!-- test -->
+    <string name="new_fragment">new fragment....</string>
+
+    <!-- widget calendar -->
+    <string name="timeFormat">yyyy/MM/dd HH:mm:ss</string>
+
+    <!-- popup message -->
+    <string name="pleaseWaiting">Please wait....</string>
+    <string name="connectionFailedTitle">Connection Failed</string>
+    <string name="connectionFailedMessage">Please check network or user/password....</string>
+    <string name="noExternalStorage">No SD card</string>
+    <string name="confirmDeleteFile">Delete this file?</string>
+    <string name="confirmDeleteRecord">Delete this record?</string>
+    <string name="deleteFailed">Delete file Failed</string>
+    <string name="downloading">Downloading....</string>
+    <string name="downloadDone">Download completed</string>
+    <string name="notification">Notification</string>
+    <string name="connectTo">Connect to</string>
+    <string name="noRecordedData">No recorded data</string>
+    <string name="relaySwitchFailed">Relay switch failed....</string>
+    <string name="relayActivationFailed">Relay activation failed....</string>
+    <string name="errorOccured">Error Occurred</string>
+    <string name="exceedRecordTime">Exceed record time</string>
+    <string name="noBackupPermission">No Backup Permission</string>
+    <string name="twowayon">Mic On</string>
+    <string name="twowayoff">Mic Off</string>
+    <string name="emptyMess">Empty notification, please check your DVR setting</string>
+    <string name="emptyHost">Empty Host</string>
+    <string name="emptyPort">Empty Port</string>
+    <string name="networkerr">Please check network....</string>
+
+    <!-- GCM -->
+    <string name="alertGCM">Error occurred when connecting to google. Please make sure that your device is connected by google account.</string>
+    <string name="GCMFailed">Error occurred when connecting to google. Please restart your App to make sure notification feature works</string>
+
+    <!-- 3G Checker alert -->
+    <string name="alert3G">You are connecting to internet via data, you may be charged by your internet provider. Do you want to continue?</string>
+
+    <!-- Retry playback -->
+    <string name="RetryPlayBack">Will re-try to get video in : </string>
+    <string name="Second">seconds</string>
+
+    <!-- backup page files activity -->
+    <string name="videoerr">Cannot play this video</string>
+
+    <!-- gdrive -->
+    <string name="gdrive">Google Drive</string>
+    <string name="importgdrive">Import</string>
+    <string name="exportgdrive">Export</string>
+    <string name="dvrupdatefloat">DVR List Updated</string>
+    <string name="successaddinglist">Success exporting list to GDrive</string>
+    <string name="failedaddinglist">Failed exporting list to GDrive</string>
+    <string name="successupdatelist">Success to update the list into GDrive</string>
+    <string name="failedupdatelist">Failed to update the list into GDrive</string>
+    <string name="importerr">Import error</string>
+    <string name="exporterr">Export error</string>
+    <string name="retrieveerr">Problem while retrieving files</string>
+    <string name="connecteerr">Problem while connecting to google drive, please try it later.</string>
+    <string name="importverification">All current devices will be replaced by the google drives device. Are you sure you sure? (cannot be undone)</string>
+    <string name="exportverification">All google drive devices will be replaced by the current devices. Are you sure? (cannot be undone)</string>
+    <string name="version">Version Number</string>
+    <string name="connecting">Connecting to google drive</string>
+    <string name="connectingerr">Problem when login into google</string>
+    <string name="exporterr_nodvr">No dvr to export</string>
+
+    <!-- Custom -->
+    <string name="honeywell_custom">OGA</string>
+
+    <!-- RemoteDVRActivity -->
+    <string name="snapshotDone">Screenshot Saved</string>
+
+    <!-- GLPanel background -->
+    <string name="glRed">0.0</string>
+    <string name="glGreen">0.15</string>
+    <string name="glBlue">0.286</string>
+    <string name="AddZWave">ISmart+</string>
+    <string name="FailedToGetStreamAfterRetry">Cannot get stream from this CH, Please try it again after back into live mode and change to multidivision or other channel view</string>
+    <string name="FindZWave">Find</string>
+    <string name="RemoveZWave">ISmart-</string>
+    <string name="ZWaveChangeName">Change Name</string>
+    <string name="ZWaveConnTit">Connection</string>
+    <string name="ZWaveControlSensor">Unable to control</string>
+    <string name="ZWaveEnergyTit">Battery</string>
+    <string name="zwavedevice">ISmart Device</string>
+    <string name="zwaveDimmerVal">Strength</string>
+    <string name="zwaveforceremove">Remove This Device</string>
+    <string name="ZWaveFind">Find</string>
+    <string name="ZWaveGenericTit">Generic</string>
+    <string name="ZWaveInfo">Info</string>
+    <string name="zwavemode">ZWave :</string>
+    <string name="zwavemode1">Automatic Mode</string>
+    <string name="zwavemode2">Home Mode</string>
+    <string name="zwavemode3">Night Mode</string>
+    <string name="zwavemode4">Alarm Mode</string>
+    <string name="ZWaveSetup">Setup</string>
+    <string name="ZWaveSpecificTit">Specific</string>
+    <string name="ZWaveStatusTit">Status</string>
+    <string name="ZWaveTamperTit">Tamper</string>
+    <string name="ZWaveTemperatureTit">Temperature</string>
+    <string name="ZWaveTitle">ISmart</string>
+    <string name="zwaveVal">On/Off</string>
+    <string name="zwaveAuto">Auto</string>
+    <string name="stringnotsupported">Only Support English</string>
+    <string name="smart">ISmart</string>
+    <string name="smartpanel">iPanel</string>
+    <string name="nozwave">This device doesn\'t support ISmart</string>
+    <string name="offmode">OFF</string>
+    <string name="onmode">ON</string>
+    <string name="light">Light</string>
+    <string name="commandfailed">Command Failed</string>
+    <string name="alarmmode">Alarm Mode</string>
+    <string name="detectingzwave">Initializing..</string>
+
+    <string name="virtualcontrol">Virtual Control</string>
+    <string name="ir">IR</string>
+    <string name="mouse">Mouse</string>
+
+    <string name="push_scheduling">Push Scheduling</string>
+    <string name="notifyschedule">Notify Schedule</string>
+    <string name="scheduleList">Schedule List</string>
+    <string name="weekdays">Weekdays</string>
+    <string name="abbr_sunday">Sun</string>
+    <string name="abbr_monday">Mon</string>
+    <string name="abbr_tuesday">Tue</string>
+    <string name="abbr_wednesday">Wed</string>
+    <string name="abbr_thursday">Thu</string>
+    <string name="abbr_friday">Fri</string>
+    <string name="abbr_saturday">Sat</string>
+    <string name="date">Date</string>
+    <string name="type">Type</string>
+    <string name="schedule_duration">Duration</string>
+    <string name="system">System</string>
+    <string name="peopleCountingIn">People Counting In</string>
+    <string name="peopleCountingOut">People Counting Out</string>
+
+    <string name="manual_control">Manual Control</string>
+</resources>

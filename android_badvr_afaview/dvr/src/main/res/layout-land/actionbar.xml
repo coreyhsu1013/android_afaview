@@ -1,0 +1,41 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/actionbar"
+    	android:layout_width="fill_parent"
+    	android:layout_height="wrap_content"
+    	android:layout_gravity="top"
+    	android:background="@drawable/background_actionbar">
+	
+		<ImageButton android:id="@+id/button_home"
+	    	android:layout_width="48dp"
+	    	android:layout_height="48dp"
+            app:srcCompat="@drawable/selector_button_back"
+            android:background="@null"
+		    android:layout_gravity="left|center_vertical"
+            android:contentDescription="@string/back"
+		    android:gravity="center_vertical"
+		    android:paddingTop="0px"
+            android:layout_marginLeft="15dp"
+            android:layout_marginTop="2dp" />
+
+		<TextView
+	    	android:layout_width="fill_parent"
+	    	android:layout_height="wrap_content"
+	    	android:id="@+id/text_channelName"
+	    	android:textSize="24dip"
+	    	android:gravity="center"
+	    	android:layout_gravity="center" 
+	    	android:layout_weight="1" />
+
+        <ImageButton android:id="@+id/button_snapshot"
+	    	android:layout_width="48dp"
+	    	android:layout_height="48dp"
+            app:srcCompat="@drawable/selector_button_camera"
+            android:background="@null"
+            android:contentDescription="@string/camera"
+            android:layout_gravity="right|center_vertical"
+            android:gravity="center_vertical"
+            android:paddingTop="0px"
+            android:layout_marginRight="15dp"
+            android:layout_marginTop="2px" />
+	</LinearLayout>

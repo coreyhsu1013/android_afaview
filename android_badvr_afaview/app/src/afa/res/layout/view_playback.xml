@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/colorPrimary1"
+    android:clipChildren="false"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/channel_view"
+        layout="@layout/view_channels"
+        android:visibility="invisible"/>
+    
+    <LinearLayout
+        android:id="@+id/selected_ll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.5"
+        android:background="@color/colorPrimary2">
+
+        <RelativeLayout
+            android:id="@+id/start_option_rl"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <RelativeLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true">
+                
+                <LinearLayout
+                    android:id="@+id/start_first_ll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerHorizontal="true"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:src="@drawable/btn_time_start"
+                        android:layout_gravity="center_vertical"/>
+
+                    <TextView
+                        android:id="@+id/start_title_tv"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="1dp"
+                        android:layout_gravity="center_vertical"
+                        android:text="@string/Play_Time"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10dp"/>
+                </LinearLayout>
+                
+                <LinearLayout
+                    android:id="@+id/start_second_ll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerHorizontal="true"
+                    android:layout_below="@+id/start_first_ll"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:src="@drawable/btn_time_calendar"
+                        android:layout_gravity="center_vertical"/>
+
+                    <TextView
+                        android:id="@+id/start_date_tv"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="1dp"
+                        android:layout_gravity="center_vertical"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10dp"/>
+
+                    <ImageView
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:layout_marginLeft="5dp"
+                        android:src="@drawable/btn_time_select"
+                        android:layout_gravity="center_vertical" />
+
+                    <TextView
+                        android:id="@+id/start_time_tv"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="1dp"
+                        android:layout_gravity="center_vertical"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10dp"/>
+                </LinearLayout>
+            </RelativeLayout>
+        </RelativeLayout>
+
+        <RelativeLayout
+            android:id="@+id/end_option_rl"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0">
+
+            <RelativeLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true">
+
+                <LinearLayout
+                    android:id="@+id/first_ll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerHorizontal="true"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:src="@drawable/btn_time_end"
+                        android:layout_gravity="center_vertical"/>
+
+                    <TextView
+                        android:id="@+id/end_title_tv"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="1dp"
+                        android:layout_gravity="center_vertical"
+                        android:text="@string/End_Time"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/second_ll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerHorizontal="true"
+                    android:layout_below="@+id/first_ll"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:src="@drawable/btn_time_calendar"
+                        android:layout_gravity="center_vertical"/>
+
+                    <TextView
+                        android:id="@+id/end_date_tv"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="1dp"
+                        android:layout_gravity="center_vertical"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10dp"/>
+
+                    <ImageView
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:layout_marginLeft="5dp"
+                        android:src="@drawable/btn_time_select"
+                        android:layout_gravity="center_vertical" />
+
+                    <TextView
+                        android:id="@+id/end_time_tv"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="1dp"
+                        android:layout_gravity="center_vertical"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10dp"/>
+                </LinearLayout>
+            </RelativeLayout>
+        </RelativeLayout>
+    </LinearLayout>
+
+    <RelativeLayout
+        android:id="@+id/playback_time_rl"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.8"
+        android:background="@color/colorPrimary3"
+        android:clipChildren="false">
+
+        <com.icatchinc.dvr.widget.TimelineRecyclerView
+            android:id="@+id/timeline2_rv"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginLeft="22dp"
+            android:layout_marginRight="22dp"
+            android:layout_marginTop="18dp"
+            android:layout_above="@+id/bottom_line"
+            android:clipChildren="false"/>
+
+        <View
+            android:id="@+id/bottom_line"
+            android:layout_width="match_parent"
+            android:layout_height="1px"
+            android:layout_alignLeft="@+id/timeline2_rv"
+            android:layout_alignRight="@+id/timeline2_rv"
+            android:layout_alignParentBottom="true"
+            android:layout_marginBottom="18dp"
+            android:background="#000000"/>
+
+        <com.icatchinc.timelineview.PointerView
+            android:id="@+id/pointer2"
+            android:layout_width="30dp"
+            android:layout_height="match_parent"
+            android:layout_alignLeft="@+id/timeline2_rv"
+            android:layout_alignTop="@+id/timeline2_rv"
+            android:layout_alignBottom="@+id/bottom_line"
+            />
+
+        <View
+            android:id="@+id/selected_range_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_alignLeft="@+id/selected_left_range_rl"
+            android:layout_alignRight="@+id/selected_right_range_rl"
+            android:layout_alignTop="@+id/selected_left_range_rl"
+            android:layout_alignBottom="@+id/selected_left_range_rl"
+            android:layout_marginLeft="27dp"
+            android:layout_marginRight="27dp"
+            android:background="#335000B8"
+            android:visibility="invisible"/>
+
+        <RelativeLayout
+            android:id="@+id/selected_left_range_rl"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_alignTop="@+id/pointer2"
+            android:layout_alignBottom="@+id/pointer2"
+            android:layout_alignLeft="@+id/bottom_line"
+            android:layout_marginLeft="-27dp"
+            android:visibility="invisible">
+
+            <ImageView
+                android:layout_width="10dp"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="17dp"
+                android:layout_marginRight="17dp"
+                android:src="@drawable/btn_review_timebar"
+                android:scaleType="fitXY"/>
+        </RelativeLayout>
+
+        <RelativeLayout
+            android:id="@+id/selected_right_range_rl"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_alignTop="@+id/selected_left_range_rl"
+            android:layout_alignBottom="@+id/selected_left_range_rl"
+            android:layout_alignRight="@+id/bottom_line"
+            android:layout_marginRight="-27dp"
+            android:visibility="invisible">
+
+            <ImageView
+                android:layout_width="10dp"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="17dp"
+                android:layout_marginRight="17dp"
+                android:src="@drawable/btn_review_timebar"
+                android:scaleType="fitXY"/>
+        </RelativeLayout>
+    </RelativeLayout>
+
+    <include
+        android:id="@+id/playfunction_view"
+        layout="@layout/view_playfunction"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.8"/>
+</LinearLayout>

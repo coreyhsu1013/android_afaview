@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#6200EE</color>
+    <color name="colorPrimaryDark">#3700B3</color>
+    <color name="colorAccent">#03DAC5</color>
+
+    <color name="colorPrimary1">#1B1E32</color>
+    <color name="colorPrimary2">#263368</color>
+    <color name="colorPrimary3">#375394</color>
+    <color name="colorPrimary4">#6D9CC1</color>
+    <color name="colorPrimary5">#CACBCF</color>
+    <color name="colorPrimary6">#42587F</color>
+    <color name="colorPrimary7">#2C3862</color>
+
+    <drawable name="green">#ff00eebb</drawable>
+    <drawable name="gray">#ff555888</drawable>
+    <drawable name="light_gray">#ffbbbccc</drawable>
+    <drawable name="white">#ffffffff</drawable>
+    <drawable name="cyan">#ff00ffff</drawable>
+    <drawable name="transparent">#00000000</drawable>
+    <drawable name="transparent_white">#30ffffff</drawable>
+    <drawable name="transparent_gray">#80000000</drawable>
+    <drawable name="mouse_button_gray">#ff646464</drawable>
+    <drawable name="mouse_button_gray_light">#ff878787</drawable>
+    <color name="backuplist">#356586</color>
+    <color name="appbg">#01172A</color>
+    <color name="black">#000000</color>
+    <color name="dvrrow">#003b64</color>
+    <color name="tabnormal">#0A5F72</color>
+    <color name="tabpressed">#167A91</color>
+    <color name="tabtextnormal">#a6b6c5</color>
+    <color name="tabtextpressed">#FFFFFF</color>
+    <color name="textCol">#ffffffff</color>
+    <color name="pref_header_bg">#cccccc</color>
+    <color name="backup_pref_header_bg">#22303c</color>
+    <color name="calendar_week_title_bg">#4d4d4d</color>
+    <color name="dividing_line_bg">#FF909090</color>
+    <color name="blue_for_button">#346beb</color>
+    <color name="background_for_inside_page">#263540</color>
+    <color name="divider_item_decoration">#878A91</color>
+    <color name="colorText">#AAAAAA</color>
+    <color name="colorSelectText">#333333</color>
+
+    <color name="pickerview_timebtn_nor">#057dff</color>
+    <color name="pickerview_timebtn_pre">#c2daf5</color>
+    <color name="pickerview_bg_topbar">#f5f5f5</color>
+    <color name="pickerview_topbar_title">#000000</color>
+    <color name="pickerview_wheelview_textcolor_out">#a8a8a8</color>
+    <color name="pickerview_wheelview_textcolor_center">#2a2a2a</color>
+    <color name="pickerview_wheelview_textcolor_divider">#d5d5d5</color>
+    <color name="pickerview_bgColor_overlay">#60000000</color>
+    <color name="pickerview_bgColor_default">#FFFFFFFF</color>
+</resources>

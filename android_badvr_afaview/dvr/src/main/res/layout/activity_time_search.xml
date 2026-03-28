@@ -1,0 +1,77 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/appbg">
+
+	<LinearLayout
+	    android:layout_width="match_parent"
+	    android:layout_height="match_parent"
+       	android:background="@color/appbg"
+		android:orientation="vertical">
+	    
+		<RelativeLayout
+			android:layout_width="match_parent"
+        	android:layout_height="wrap_content"
+       		android:background="@drawable/background_actionbar">
+
+			<ImageButton
+				android:id="@+id/button_back"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:src="@drawable/selector_button_back"
+				android:background="@null"
+				android:layout_marginLeft="5dp"
+				android:layout_gravity="left|center_vertical"
+				android:gravity="center_vertical" />
+
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="48dp"
+				android:layout_toLeftOf="@+id/button_play"
+				android:layout_toRightOf="@+id/button_back"
+				android:textAppearance="?android:attr/textAppearanceLarge"
+				android:textSize="24sp"
+				android:gravity="center"
+				android:layout_gravity="center"
+				android:text="@string/timeSearch"
+				android:textColor="@android:color/white"/>
+
+			<ImageButton
+				android:id="@+id/button_play"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:layout_alignParentRight="true"
+				android:src="@drawable/selector_button_play_search"
+				android:background="@null"
+				android:layout_marginLeft="5dp"
+				android:layout_gravity="left|center_vertical"
+				android:gravity="center_vertical" />
+		</RelativeLayout>
+
+		<remotedvr.swiftconnection.widget.Calendar.CalendarView
+			android:id="@+id/calendar"
+			android:layout_width="match_parent"
+			android:layout_height="0dp"
+			android:layout_weight="1"
+			android:orientation="vertical"/>
+		
+		<remotedvr.swiftconnection.widget.Clock
+			android:id="@+id/clock"
+			android:layout_width="wrap_content"
+			android:layout_height="0dp"
+			android:layout_weight="1"
+			android:layout_gravity="center_horizontal"
+			android:paddingBottom="15dp"
+			android:paddingLeft="40dp"
+			android:paddingRight="40dp" />
+	</LinearLayout>
+
+	<ProgressBar
+	    android:id="@+id/progressBar"    
+	    style="?android:attr/progressBarStyleLargeInverse"   
+	    android:layout_width="wrap_content"   
+	    android:layout_height="wrap_content"  
+	    android:layout_gravity="center"
+	    android:visibility="invisible" />
+</FrameLayout>

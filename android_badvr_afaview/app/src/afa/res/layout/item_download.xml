@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="5dp"
+    android:background="@null">
+
+    <ImageView
+        android:id="@+id/downloading_status_iv"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_centerVertical="true"
+        android:src="@drawable/btn_downloading"
+        android:scaleType="fitXY"/>
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_toRightOf="@+id/downloading_status_iv"
+        android:layout_toLeftOf="@+id/buttons_ll"
+        android:layout_alignWithParentIfMissing="true"
+        android:layout_marginLeft="5dp"
+        android:layout_marginRight="5dp"
+        android:layout_centerVertical="true">
+
+        <TextView
+            android:id="@+id/downloading_file_name_tv"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_toLeftOf="@+id/downloading_file_size_tv"
+            android:layout_marginRight="5dp"
+            android:textColor="#FFFFFF"
+            android:ellipsize="end"
+            android:lines="1"
+            android:textSize="13.5dp"/>
+
+        <TextView
+            android:id="@+id/downloading_file_size_tv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentRight="true"
+            android:textColor="#6D9CC1"
+            android:textSize="13.5dp"/>
+
+        <TextView
+            android:id="@+id/downloading_progress_tv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignLeft="@+id/downloading_file_name_tv"
+            android:layout_below="@+id/downloading_file_name_tv"
+            android:textColor="#6D9CC1"
+            android:textSize="13.5dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_alignTop="@+id/downloading_progress_tv"
+            android:layout_alignBottom="@+id/downloading_progress_tv"
+            android:layout_toRightOf="@+id/downloading_progress_tv"
+            android:layout_marginLeft="5dp"
+            android:gravity="center_vertical">
+
+            <ProgressBar
+                android:id="@+id/downloading_pb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:progressTint="@color/colorPrimary1"
+                android:max="100"
+                android:progress="0"
+                style="?android:attr/progressBarStyleHorizontal"/>
+        </LinearLayout>
+
+    </RelativeLayout>
+
+    <LinearLayout
+        android:id="@+id/buttons_ll"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_alignParentRight="true"
+        android:layout_alignTop="@+id/downloading_status_iv"
+        android:layout_alignBottom="@+id/downloading_status_iv"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/stop_download_ib"
+            android:layout_width="30dp"
+            android:layout_height="match_parent"
+            android:padding="0dp"
+            android:background="@null"
+            android:src="@drawable/btn_download_pause"
+            android:scaleType="fitXY"/>
+
+        <View
+            android:id="@+id/first_divider"
+            android:layout_width="5dp"
+            android:layout_height="match_parent"
+            android:background="@null"/>
+
+        <ImageButton
+            android:id="@+id/delete_download_ib"
+            android:layout_width="30dp"
+            android:layout_height="match_parent"
+            android:padding="0dp"
+            android:background="@null"
+            android:src="@drawable/btn_download_delete"
+            android:scaleType="fitXY"/>
+    </LinearLayout>
+</RelativeLayout>

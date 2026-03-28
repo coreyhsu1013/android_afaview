@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Screenshot>
+	<!--saved file name will be renamed to this value+number+extension-->
+	<ScreenshotName>SoScreenshot</ScreenshotName>
+	
+	<!--Extension for screenshot file 
+	OPTION : 1. ".png" for png
+	         2. "uptoyou" for JPEG    (without quotes)-->
+	<ScreenshotExt>.png</ScreenshotExt>
+	
+	<!--Quality for the compressor, 0-100. 
+	0 meaning compress for small size, 
+	100 meaning compress for max quality. 
+	Some formats, like PNG which is lossless, will ignore the quality setting
+	input an integer-->
+	<ScreenshotQual>100</ScreenshotQual>
+	
+	<!--saved file name will be saved to this directory 
+	Option : 1. Ext 	(Environment.getExternalStorageDirectory())
+	         2. Root 	(Environment.getRootDirectory())
+	         3. Data 	(Environment.getDataDirectory())
+	         Default : Ext-->
+	<ScreenshotDir>Ext</ScreenshotDir>
+	
+	<!--Directory/SubDirectory-->
+	<ScreenshotSubDir>screenshot</ScreenshotSubDir>
+	
+	<!--rapid click event will be ignored with-in this threshold (500) ms-->
+	<ScreenshotClickThreshold>500</ScreenshotClickThreshold>
+	
+	<!--snapshot animation duration (200) ms (flash animation)-->
+	<ScreenshotAnimDuration>200</ScreenshotAnimDuration>
+</Screenshot>

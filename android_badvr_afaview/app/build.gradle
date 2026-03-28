@@ -1,0 +1,400 @@
+apply plugin: 'com.android.application'
+apply plugin: 'com.google.gms.google-services'
+
+android {
+    compileSdkVersion 36
+    //buildToolsVersion "29.0.2"
+    //ndkVersion '21.2.6472646'
+    ndkVersion '29.0.13599879'
+    namespace 'com.icatchinc.dvr'
+    defaultConfig {
+        multiDexEnabled true
+        applicationId "com.icatchinc"
+        minSdkVersion 23
+        //noinspection OldTargetApi
+        targetSdkVersion 36
+        versionCode 16
+        versionName "1.20"
+
+//        resValue "string", "versionName", "${defaultConfig.versionName}"
+//        resValue "string", "buildNumber", "01"
+        resValue "string", "driveExportFileName", ""
+
+        resValue "integer", "p2p", "0"
+        // 0: tutk, 1: o2m, 3: all (see also: remotedvr.swiftconnection.p2p.P2PApi)
+        resValue "integer", "enableP2pDebugLog", "0"
+        resValue "integer", "pushType", "0"
+        // 0: google, 1: baidu (see also: remotedvr.swiftconnection.push.pushType
+        resValue "integer", "initialStreamQuality", "0" // 0: LQ, 1: HQ
+
+        // config
+        resValue "bool", "enablePushNotificationHistory", "true"
+        resValue "bool", "enableHoneywellCustomFunc", "false"
+        resValue "bool", "enableGoogleDrive", "false"
+        resValue "bool", "enableRelay", "true"
+        resValue "integer", "returnButtonStyle", "0"
+        resValue "color", "backgroundOfSettingView", "#263540"
+        resValue "color", "selectedBackgroundOfSettingItem", "#004ffa"
+        resValue "color", "buttonTextColorOfDialog", "#009688"
+        buildConfigField "boolean", "showDebugInfo", "false"
+
+        // oem show
+        resValue "bool", "showDefaultNotifiation", "true"
+        resValue "bool", "showSanpshotToast", "false"
+        resValue "bool", "showPromptText", "false"
+        resValue "bool", "showTimeline", "false"
+        resValue "bool", "showInAppBilling", "false"
+        resValue "bool", "showBackup", "false"
+        resValue "bool", "enableCustomAd", "false"
+        resValue "bool", "isOnCustomRemoteIR", "false"
+        resValue "bool", "isSupportedCapital", "false"
+
+        resValue "string", "defaultPort", "80"
+        resValue "string", "defaultUser", "admin"
+        resValue "string", "defaultPwd", ""
+        resValue "string", "oem"        , "dvr"
+
+        // avoid baidu-push build error
+        resValue "string", "NotifProviderAuthority", ""
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        ndk {
+            // Filter for architectures supported by Flutter.
+            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86_64'
+            ldLibs "log"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+
+            // avoid build lyDVR error
+            aaptOptions.setProperty("cruncherEnabled", false)
+        }
+
+        debug {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+
+            // avoid build lyDVR error
+            aaptOptions.setProperty("cruncherEnabled", false)
+            buildConfigField "boolean", "showDebugInfo", "false"
+        }
+    }
+
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    // avoid build ERROR: java.lang.RuntimeException: Unexpected exception in dex writer thread
+    dexOptions {
+        javaMaxHeapSize "4g"
+        dexInProcess = true
+    }
+
+    signingConfigs {
+        badvr {
+            storeFile file('../keystore/badvr/badvr.jks')
+            storePassword('123456')
+            keyAlias('badvr')
+            keyPassword('123456')
+            v1SigningEnabled true
+            v2SigningEnabled true
+        }
+
+        afa {
+            storeFile file('../keystore/afa/afa.jks')
+            storePassword('123456')
+            keyAlias('afa')
+            keyPassword('123456')
+            v1SigningEnabled true
+            v2SigningEnabled true
+        }
+    }
+
+    // modified output apk name
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            outputFileName = "Android_${variant.name}_${variant.versionName}_${getDate()}.apk"
+        }
+    }
+
+    flavorDimensions "default"
+    productFlavors {
+        badvr {
+            signingConfig signingConfigs.badvr
+            applicationId "remote.iWatchDVR.Badvr"
+            versionCode 1901015023
+            versionName '2.7'
+            dimension "default"
+
+            resValue "string", "myAppName", "BADVR"
+            resValue "string", "providerAuthority", "remotedvr.badvr.DVRProvider"
+            resValue "string", "NotifProviderAuthority", "remotedvr.badvr.NotifProvider"
+            resValue "string", "rootPackName", "remotedvr.badvr"
+
+            // push
+//            resValue "integer", "pushType", "1" //百度的路徑
+            resValue "integer", "p2p", "0" // 0: tutk, 1: o2m
+
+            // config
+            resValue "bool", "enablePushNotificationHistory", "false"
+            resValue "integer", "returnButtonStyle", "0"
+            resValue "bool", "isOnCustomRemoteIR", "false"
+            resValue "color", "firstColor", "#FFB98A"
+            resValue "color", "secondColor", "#D8854C"
+            resValue "color", "thirdColor", "#FFDEBB"
+            resValue "bool", "showPromptText", "true"
+            resValue "bool", "showTimeline", "true"
+            resValue "bool", "showInAppBilling", "true"
+            resValue "bool", "showBackup", "true"
+            resValue "string", "oem"        , "xvr"
+
+            // debug
+            buildConfigField "boolean", "showDebugInfo", "false"
+        }
+
+        afa {
+            signingConfig signingConfigs.afa
+            applicationId "remote.iWatchDVR.AFA"
+            versionCode 143
+            versionName '1.43'
+            dimension "default"
+
+            resValue "string", "myAppName", "AFA View"
+            resValue "string", "providerAuthority", "remote.iWatchDVR.AFA.DVRProvider"
+            resValue "string", "NotifProviderAuthority", "remote.iWatchDVR.AFA.NotifProvider"
+            resValue "string", "rootPackName", "remote.iWatchDVR.AFA"
+
+            // push
+//            resValue "integer", "pushType", "1" //百度的路徑
+            resValue "integer", "p2p", "0" // 0: tutk, 1: o2m
+
+            // config
+            resValue "bool", "enablePushNotificationHistory", "false"
+            resValue "integer", "returnButtonStyle", "1"
+            resValue "bool", "isOnCustomRemoteIR", "false"
+            resValue "color", "firstColor", "#FFB98A"
+            resValue "color", "secondColor", "#D8854C"
+            resValue "color", "thirdColor", "#FFDEBB"
+            resValue "color", "backgroundOfSettingView", "#D8854C"
+            resValue "color", "selectedBackgroundOfSettingItem", "#6D9CC1"
+            resValue "color", "buttonTextColorOfDialog", "#44392E"
+            resValue "bool", "showTimeline", "true"
+            resValue "string", "oem"        , "xvr2"
+
+            // debug
+            buildConfigField "boolean", "showDebugInfo", "false"
+        }
+    }
+
+    sourceSets {
+        main { jniLibs.srcDirs = ['src/main/jniLibs'] }
+        badvr { jniLibs.srcDirs = ['src/main/jniLibs'] }
+        afa { jniLibs.srcDirs = ['src/main/jniLibs'] }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+        disable 'MissingTranslation', 'ExtraTranslation'
+    }
+
+//    packagingOptions {
+//        exclude 'META-INF/DEPENDENCIES'
+//        exclude 'META-INF/LICENSE'
+//        exclude 'META-INF/LICENSE.txt'
+//        exclude 'META-INF/license.txt'
+//        exclude 'META-INF/NOTICE'
+//        exclude 'META-INF/NOTICE.txt'
+//        exclude 'META-INF/notice.txt'
+//        exclude 'META-INF/ASL2.0'
+//        exclude("META-INF/*.kotlin_module")
+//    }
+}
+
+def getDate() {
+    def date = new Date()
+    def formattedDate = date.format('yyyy_MM_dd_HH_mm')
+    return formattedDate
+}
+
+// avoid build release ERROR: [DuplicatePlatformClasses]
+configurations {
+    all {
+        exclude module: 'httpclient'
+        exclude module: 'commons-logging'
+    }
+}
+
+dependencies {
+
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+
+
+    implementation project(":dvr")
+    implementation project(":timelineview")
+    //implementation project(":WheelPicker")
+    //implementation 'com.google.android.gms:play-services-ads:19.7.0'
+    //implementation 'com.google.android.gms:play-services-ads:19.6.0'
+
+    implementation 'com.google.android.material:material:1.11.0'
+    //implementation 'com.google.firebase:firebase-crashlytics-buildtools:2.9.9'
+    implementation 'com.google.firebase:firebase-config:21.6.0'
+    implementation files('src/main/tedpermission-2.2.3.aar')
+    implementation files('src/main/swipereveallayout-1.4.0.aar')
+    implementation files('src/main/flexbox-layout-0.3.0-alpha2.aar')
+
+    //implementation 'com.google.android.gms:play-services-ads:22.5.0'
+
+    //implementation 'com.android.billingclient:billing-ktx:8.0.0'
+    def billing_version = '8.0.0'
+    implementation "com.android.billingclient:billing:$billing_version"
+    implementation "com.android.billingclient:billing-ktx:$billing_version"
+    implementation 'com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava'
+    implementation 'com.google.guava:guava:33.0.0-jre'
+
+
+    //def lifecycle_version = "2.5.1"
+    //def arch_version = "2.1.0"
+
+    // ViewModel
+    implementation "androidx.lifecycle:lifecycle-viewmodel:2.6.2"
+    // LiveData
+    implementation "androidx.lifecycle:lifecycle-livedata:2.6.2"
+    // Lifecycles only (without ViewModel or LiveData)
+    implementation "androidx.lifecycle:lifecycle-runtime:2.6.2"
+
+    // Saved state module for ViewModel
+    implementation "androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.2"
+
+    // Annotation processor
+    annotationProcessor 'androidx.lifecycle:lifecycle-compiler:2.7.0-rc02'
+    // alternately - if using Java8, use the following instead of lifecycle-compiler
+    implementation "androidx.lifecycle:lifecycle-common-java8:2.6.2"
+
+    // optional - helpers for implementing LifecycleOwner in a Service
+    implementation "androidx.lifecycle:lifecycle-service:2.6.2"
+
+    // optional - ProcessLifecycleOwner provides a lifecycle for the whole application process
+    implementation "androidx.lifecycle:lifecycle-process:2.6.2"
+
+    // optional - ReactiveStreams support for LiveData
+    implementation "androidx.lifecycle:lifecycle-reactivestreams:2.6.2"
+
+    // optional - Test helpers for LiveData
+    testImplementation "androidx.arch.core:core-testing:2.2.0"
+
+    // optional - Test helpers for Lifecycle runtime
+    testImplementation "androidx.lifecycle:lifecycle-runtime-testing:2.6.2"
+
+
+
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+//    testImplementation 'junit:junit:4.12'
+//    androidTestImplementation 'androidx.test.ext:junit:1.1.1'
+//    androidTestImplementation 'androidx.test.espresso:espresso-core:3.2.0'
+
+    implementation "androidx.paging:paging-runtime:3.2.1"
+    implementation 'androidx.multidex:multidex:2.0.1'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+
+    implementation 'com.github.bumptech.glide:glide:5.0.0-rc01'
+    annotationProcessor 'com.github.bumptech.glide:compiler:5.0.0-rc01'
+
+    /*
+    //New Android X dependency is this -
+    implementation 'androidx.lifecycle:lifecycle-extensions:+'
+    implementation 'androidx.lifecycle:lifecycle-livedata-core:+'
+    implementation 'androidx.core:core-ktx:+'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:+'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:+'
+         */
+
+    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
+    implementation 'androidx.legacy:legacy-support-core-utils:1.0.0'
+    implementation 'com.google.android.gms:play-services-ads:22.6.0'
+
+//    implementation 'io.itimetraveler:pickerselector:0.0.0.2'
+    implementation 'androidx.work:work-runtime-ktx:2.9.0'
+    // google drive
+    //implementation 'com.google.android.gms:play-services-ads:19.0.0'
+    //implementation 'com.android.billingclient:billing:6.1.0'
+    implementation 'com.google.firebase:firebase-auth:22.3.0'
+    implementation 'com.google.firebase:firebase-database:20.3.0'
+    implementation 'com.google.android.gms:play-services-auth:20.7.0'
+    implementation 'com.google.http-client:google-http-client-gson:1.43.3'
+    implementation('com.google.api-client:google-api-client-android:2.2.0') {
+        exclude group: 'org.apache.httpcomponents'
+    }
+    implementation('com.google.apis:google-api-services-drive:v3-rev173-1.25.0') {
+        exclude group: 'org.apache.httpcomponents'
+    }
+    //implementation 'com.android.billingclient:billing:6.1.0'
+
+    // Room Architecture Components.
+    implementation 'android.arch.persistence.room:runtime:1.1.1'
+    //annotationProcessor 'android.arch.persistence.room:compiler:1.1.1'
+
+    // fcm
+    implementation 'com.firebaseui:firebase-ui-auth:8.0.2'
+    implementation 'com.google.firebase:firebase-messaging:23.4.0'
+    implementation 'com.google.firebase:firebase-functions:20.4.0'
+
+    implementation 'com.google.code.gson:gson:2.10.1'
+
+    // http client
+    implementation 'com.squareup.okhttp3:okhttp:4.9.2'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.9.2'
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+
+
+    // rx
+    implementation 'io.reactivex.rxjava2:rxjava:2.2.21'
+    implementation 'io.reactivex.rxjava2:rxandroid:2.1.1'
+
+    // xml
+    implementation 'javax.xml.stream:stax-api:1.0-2'
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.14.0'
+    implementation 'com.squareup.retrofit2:converter-jackson:2.9.0'
+    //implementation 'com.fasterxml.woodstox:woodstox-core:6.5.0'
+
+    implementation 'com.yanzhenjie.zbar:camera:1.0.0'
+
+    implementation 'uk.co.samuelwall:material-tap-target-prompt:3.3.2'
+
+    //implementation 'gun0912.ted:tedpermission:2.2.3'
+
+
+
+
+    //implementation 'androidx.navigation:navigation-safe-args-gradle-plugin:2.7.4'
+    // https://github.com/chthai64/SwipeRevealLayout
+
+    implementation 'pub.devrel:easypermissions:3.0.0'
+
+
+    //implementation 'com.contrarywind:Android-PickerView:4.1.9'
+    //implementation 'com.google.android:flexbox:0.3.0-alpha2'
+    //implementation 'com.chauthai.swipereveallayout:swipe-reveal-layout:1.4.0'
+
+    //implementation  files('src/main/tedpermission-2.2.3.aar')
+    //implementation  files('src/main/bintray-release-0.9.2.jar')
+    //implementation 'com.onesignal:OneSignal:[4.0.0, 4.99.99]'
+    //implementation 'com.facebook.android:audience-network-sdk:6.12.0'
+    def activity_version = "1.10.1"
+    // Java language implementation
+    implementation "androidx.activity:activity:$activity_version"
+    // Kotlin
+    implementation "androidx.activity:activity-ktx:$activity_version"
+}

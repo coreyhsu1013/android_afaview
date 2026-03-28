@@ -1,0 +1,178 @@
+apply plugin: 'com.android.library'
+apply plugin: 'com.google.gms.google-services'
+
+android {
+    compileSdkVersion 36
+
+    defaultConfig {
+        minSdkVersion 23
+        targetSdkVersion 36
+
+        resValue "string", "versionName", "${defaultConfig.versionName}"
+        resValue "string", "buildNumber", "01"
+        resValue "string", "rootPackName", "remotedvr.swiftconnection"
+        resValue "string", "driveExportFileName", ""
+
+        resValue "integer", "p2p", "0"
+        // 0: tutk, 1: o2m, 3: all (see also: remotedvr.swiftconnection.p2p.P2PApi)
+        resValue "integer", "enableP2pDebugLog", "0"
+        resValue "integer", "pushType", "0"
+        // 0: google, 1: baidu (see also: remotedvr.swiftconnection.push.pushType
+        resValue "integer", "initialStreamQuality", "0" // 0: LQ, 1: HQ
+        resValue "integer", "maxDivideAmount", "4"
+
+        // config
+        resValue "bool", "enablePushNotificationHistory", "true"
+        resValue "bool", "enableHoneywellCustomFunc", "false"
+        resValue "bool", "enableGoogleDrive", "false"
+        resValue "bool", "enableRelay", "true"
+        buildConfigField "boolean", "showDebugInfo", "false"
+        resValue "color", "backgroundOfDayRow", "#FFFFFF"
+        resValue "color", "selectedBackgroundOfDayRow", "#ff00ffff"
+
+        // oem show
+        resValue "bool", "showDefaultNotifiation", "true"
+        resValue "bool", "showSanpshotToast", "false"
+        resValue "bool", "isSupportedCapital", "false"
+
+        resValue "string", "defaultPort", "80"
+        resValue "string", "defaultUser", "admin"
+        resValue "string", "defaultPwd", ""
+        resValue "string", "oem"        , "dvr"
+
+        // avoid baidu-push build error
+        resValue "string", "NotifProviderAuthority", ""
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        consumerProguardFiles 'consumer-rules.pro'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    signingConfigs {
+        badvr {
+            storeFile file('../keystore/badvr/badvr.jks')
+            storePassword('123456')
+            keyAlias('badvr')
+            keyPassword('123456')
+            v1SigningEnabled true
+            v2SigningEnabled true
+        }
+
+        afa {
+            storeFile file('../keystore/afa/afa.jks')
+            storePassword('123456')
+            keyAlias('afa')
+            keyPassword('123456')
+            v1SigningEnabled true
+            v2SigningEnabled true
+        }
+    }
+
+    flavorDimensions "default"
+    productFlavors {
+        badvr {
+            signingConfig signingConfigs.badvr
+            dimension "default"
+
+            resValue "string", "appName", "BADVR"
+            resValue "string", "providerAuthority", "remotedvr.swiftconnection.dvr.DVRProvider"
+            resValue "string", "NotifProviderAuthority", "remotedvr.swiftconnection.dvr.NotifProvider"
+            resValue "string", "rootPackName", "com.icatchinc.badvr"
+
+            // push
+//            resValue "integer", "pushType", "1" //百度的路徑
+            resValue "integer", "p2p", "0" // 0: tutk, 1: o2m
+
+            // config
+            resValue "bool", "enablePushNotificationHistory", "false"
+            resValue "string", "oem"        , "xvr"
+
+            // debug
+            buildConfigField "boolean", "showDebugInfo", "false"
+        }
+
+        afa {
+            signingConfig signingConfigs.afa
+            dimension "default"
+
+            resValue "string", "appName", "AFA"
+            resValue "string", "providerAuthority", "remotedvr.swiftconnection.dvr.DVRProvider"
+            resValue "string", "NotifProviderAuthority", "remotedvr.swiftconnection.dvr.NotifProvider"
+            resValue "string", "rootPackName", "com.icatchinc.badvr"
+
+            // push
+//            resValue "integer", "pushType", "1" //百度的路徑
+            resValue "integer", "p2p", "0" // 0: tutk, 1: o2m
+
+            // config
+            resValue "bool", "enablePushNotificationHistory", "false"
+            resValue "color", "backgroundOfDayRow", "#F7C18F"
+            resValue "color", "selectedBackgroundOfDayRow", "#EDE1D9"
+            resValue "string", "oem"        , "xvr2"
+
+            // debug
+            buildConfigField "boolean", "showDebugInfo", "false"
+        }
+    }
+    namespace 'com.icatchinc.dvr.library'
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation files('src/main/tedpermission-2.2.3.aar')
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+
+    implementation 'androidx.multidex:multidex:2.0.1'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'com.github.bumptech.glide:glide:5.0.0-rc01'
+    annotationProcessor 'com.github.bumptech.glide:compiler:5.0.0-rc01'
+
+    // google drive
+    implementation 'com.google.firebase:firebase-auth:22.3.0'
+    implementation 'com.google.android.gms:play-services-auth:20.7.0'
+    implementation 'com.google.http-client:google-http-client-gson:1.43.3'
+    implementation('com.google.api-client:google-api-client-android:2.2.0') {
+        exclude group: 'org.apache.httpcomponents'
+    }
+    implementation('com.google.apis:google-api-services-drive:v3-rev173-1.25.0') {
+        exclude group: 'org.apache.httpcomponents'
+    }
+    //implementation 'com.google.android.gms:play-services-ads:22.5.0'
+    implementation 'com.google.android.gms:play-services-ads:22.6.0'
+    // fcm
+    implementation 'com.google.firebase:firebase-messaging:23.4.0'
+    implementation 'com.google.code.gson:gson:2.10.1'
+
+    // http client
+    implementation 'com.squareup.okhttp3:okhttp:4.9.2'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.9.2'
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+
+    // rx
+    implementation 'io.reactivex.rxjava2:rxjava:2.2.21'
+    implementation 'io.reactivex.rxjava2:rxandroid:2.1.1'
+
+    // xml
+    implementation 'javax.xml.stream:stax-api:1.0-2'
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.14.0'
+    implementation 'com.squareup.retrofit2:converter-jackson:2.9.0'
+    //implementation 'com.fasterxml.woodstox:woodstox-core:6.5.0'
+
+    implementation 'com.yanzhenjie.zbar:camera:1.0.0'
+
+    // check permission
+    //implementation 'gun0912.ted:tedpermission:2.2.3'
+    implementation 'pub.devrel:easypermissions:3.0.0'
+    //implementation  files('src/main/tedpermission-2.2.3.aar')
+}

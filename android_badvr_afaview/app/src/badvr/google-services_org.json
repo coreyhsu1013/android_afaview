@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1003548944504",
+    "firebase_url": "https://badvr-ac22c.firebaseio.com",
+    "project_id": "badvr-ac22c",
+    "storage_bucket": "badvr-ac22c.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1003548944504:android:4795007f9a57a5387a658d",
+        "android_client_info": {
+          "package_name": "remote.iWatchDVR.Badvr"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1003548944504-bia8233bj7ud81a3bl0gj8v0cdehcmi3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "remote.iWatchDVR.Badvr",
+            "certificate_hash": "4f75dac1fcc1f8e88eb38adf1cafd51be44bd2d7"
+          }
+        },
+        {
+          "client_id": "1003548944504-o08r0d2gr0jlh5ju0k0u80vmu5ff6o4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAvYG7fe-zFIA1oxJ2je_6icXIpPp8_pOg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1003548944504-o08r0d2gr0jlh5ju0k0u80vmu5ff6o4p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

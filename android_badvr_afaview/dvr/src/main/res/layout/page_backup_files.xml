@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+	android:background="@color/appbg">
+
+    <RelativeLayout
+		android:layout_width="match_parent"
+    	android:layout_height="wrap_content"
+		android:background="@drawable/background_actionbar">
+
+		<ImageButton
+			android:id="@+id/button_back"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:layout_gravity="left|center_vertical"
+			android:gravity="center_vertical"
+			android:background="@null"
+			android:contentDescription="@string/back"
+			android:src="@drawable/selector_button_back" />
+		
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="48dp"
+			android:layout_toRightOf="@id/button_back"
+			android:layout_toLeftOf="@id/space_view"
+			android:textAppearance="?android:attr/textAppearanceLarge"
+			android:layout_gravity="center_vertical"
+			android:gravity="center"
+			android:text="@string/backupFiles"
+			android:textColor="#FFFFFF"/>
+
+		<View
+			android:id="@+id/space_view"
+			android:layout_width="48dp"
+			android:layout_height="0dp"
+			android:layout_alignParentRight="true"/>
+	</RelativeLayout>
+
+	<ListView 
+		android:layout_width="match_parent" 
+        android:layout_height="wrap_content" 
+        android:id="@+id/list"
+    	android:background="@color/dvrrow"
+        android:cacheColorHint="@android:color/transparent" />
+</LinearLayout>	

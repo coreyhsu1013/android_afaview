@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="30dp"
+    android:background="@color/colorPrimary1">
+
+    <ImageView
+        android:id="@+id/channel_iv"
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:layout_centerVertical="true"
+        android:layout_marginLeft="13dp"
+        android:src="@drawable/btn_view"/>
+
+    <TextView
+        android:id="@+id/channel_type_tv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerVertical="true"
+        android:layout_toRightOf="@+id/channel_iv"
+        android:layout_marginLeft="2dp"
+        android:textColor="#FFFFFF"
+        android:textSize="10dp"
+        android:gravity="center"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/channel_rv"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_toRightOf="@+id/channel_type_tv"
+        android:layout_marginLeft="20dp"/>
+</RelativeLayout>

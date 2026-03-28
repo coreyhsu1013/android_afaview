@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">返回</string>
+
+    <string name="c_version">版本:</string>
+    <string name="c_build">建立:</string>
+
+    <!-- TABS Activity -->
+    <string name="tabsdvr">DVR</string>
+    <string name="tabsbackup">備份檔案</string>
+    <string name="tabsabout">關於版本</string>
+    <string name="tabsnotif">推播歷史</string>
+
+    <!-- DVR Information -->
+    <string name="c_name">名稱:</string>
+    <string name="lan_search_dvr"><u>區網搜尋 (DVR/NVR)</u></string>
+    <string name="lan_search_ip"><u>區網搜尋 (IP Camera)</u></string>
+    <string name="c_host">位址:</string>
+    <string name="c_port">埠號:</string>
+    <string name="c_user">使用者:</string>
+    <string name="c_password">密碼:</string>
+    <string name="c_connectmethod">Method:</string>
+    <string name="connectDVR">DVR</string>
+    <string name="connectONVIF">ONVIF</string>
+
+    <!-- Andi124+ LanSearch -->
+    <string name="ipsearch">IP 列表</string>
+    <string name="_new">新增</string>
+    <string name="edit">編輯</string>
+    <string name="clear">清除</string>
+    <string name="scanQRCode">掃描 QR Code</string>
+
+    <!--  Live Panel -->
+    <string name="_1x1">1CH</string>
+    <string name="_2x2">4CH</string>
+    <string name="_8ch">8CH</string>
+    <string name="_3x3">9CH</string>
+    <string name="_4x4">16CH</string>
+    <string name="mainStream">高畫質</string>
+    <string name="subStream">低畫質</string>
+    <string name="search">搜尋</string>
+    <string name="control">控制</string>
+    <string name="status">狀態</string>
+    <string name="needtochangemethod">We suggest you to change connection method for better connection speed, press OK to proceed</string>
+
+    <!-- Play Panel -->
+    <string name="rewind">倒轉</string>
+    <string name="pause">暫停</string>
+    <string name="forward">快轉</string>
+    <string name="step">格放</string>
+    <string name="division">分割</string>
+    <string name="backup">備份</string>
+    <string name="seek">時間軸</string>
+
+    <!-- Backup -->
+    <string name="markIn">開始標記</string>
+    <string name="markOut">結束標記</string>
+    <string name="goBackup">備份選單</string>
+
+    <!-- Backup List -->
+    <string name="backupFiles">備份檔案</string>
+    <string name="dvr">DVR</string>
+    <string name="about">關於</string>
+    <string name="msgNoStorage">無硬碟</string>
+
+    <!-- Notification Hist -->
+    <string name="NotifHist">推播歷史</string>
+    <string name="NotifSetting">設定</string>
+    <string name="NotifPreAlarm">警報前播放: </string>
+    <string name="DeviceNotExist">此機器在列表裡已經不存在，麻煩再次確認</string>
+
+    <!-- ZWavre Panel -->
+    <string name="ZWaveTitle">ISmart</string>
+    <string name="AddZWave">ISmart+</string>
+    <string name="RemoveZWave">ISmart-</string>
+    <string name="FindZWave">Find</string>
+    <string name="ZWaveInfo">Info</string>
+    <string name="ZWaveFind">Find</string>
+    <string name="ZWaveSetup">Setup</string>
+    <string name="ZWaveConnTit">Connection</string>
+    <string name="ZWaveEnergyTit">Battery</string>
+    <string name="ZWaveGenericTit">Generic</string>
+    <string name="ZWaveSpecificTit">Specific</string>
+    <string name="ZWaveStatusTit">Status</string>
+    <string name="ZWaveTamperTit">Tamper</string>
+    <string name="ZWaveTemperatureTit">Temperature</string>
+    <string name="zwaveAuto">Auto</string>
+    <string name="zwaveVal">On/Off</string>
+    <string name="zwaveDimmerVal">Strength</string>
+    <string name="zwaveforceremove">Remove This Device</string>
+    <string name="ZWaveChangeName">輸入姓名</string>
+    <string name="ZWaveControlSensor">無法控制警報輸出</string>
+
+
+
+    <!-- PTZ Panel -->
+    <string name="zoomIn">放大</string>
+    <string name="zoomOut">縮小</string>
+    <string name="irisOpen">光圈+</string>
+    <string name="irisClose">光圈-</string>
+    <string name="focusIn">焦距+</string>
+    <string name="focusOut">焦距-</string>
+    <string name="setPreset">設定預設點</string>
+    <string name="goPreset">前往預設點</string>
+
+    <!-- Relay Panel -->
+    <string name="relay0">警報輸出 01</string>
+    <string name="relay1">警報輸出 02</string>
+    <string name="relay2">警報輸出 03</string>
+    <string name="relay3">警報輸出 04</string>
+
+    <!-- Relay -->
+    <string name="_1sec">1秒.</string>
+    <string name="_3sec">3秒.</string>
+    <string name="_5sec">5秒.</string>
+    <string name="_8sec">8秒.</string>
+    <string name="no">關閉</string>
+    <string name="nc">開啟</string>
+    <string name="auto">自動</string>
+
+    <!-- Event Search -->
+    <string name="channels">頻道數</string>
+
+    <!-- Zoom -->
+    <string name="zoom">數位放大</string>
+
+    <!-- Time Search -->
+    <string name="timeSearch">時間搜尋</string>
+
+    <!-- Action Bar -->
+    <string name="live">即時影像</string>
+    <string name="play">回放</string>
+    <string name="done">完成</string>
+    <string name="cancel">取消</string>
+    <string name="add">增加</string>
+    <string name="delete">刪除</string>
+    <string name="save">儲存</string>
+
+    <!-- alert -->
+    <string name="error">錯誤</string>
+    <string name="ok">確定</string>
+    <string name="msg_empty_dvr_info_field">帳號、埠號、使用者、密碼區域不可空白.</string>
+
+    <!-- popup channel-->
+    <string name="ch0">CH01</string>
+    <string name="ch1">CH02</string>
+    <string name="ch2">CH03</string>
+    <string name="ch3">CH04</string>
+    <string name="ch4">CH05</string>
+    <string name="ch5">CH06</string>
+    <string name="ch6">CH07</string>
+    <string name="ch7">CH08</string>
+    <string name="ch8">CH09</string>
+    <string name="ch9">CH10</string>
+    <string name="ch10">CH11</string>
+    <string name="ch11">CH12</string>
+    <string name="ch12">CH13</string>
+    <string name="ch13">CH14</string>
+    <string name="ch14">CH15</string>
+    <string name="ch15">CH16</string>
+    <string name="ch16">CH17</string>
+    <string name="ch17">CH18</string>
+    <string name="ch18">CH19</string>
+    <string name="ch19">CH20</string>
+    <string name="ch20">CH21</string>
+    <string name="ch21">CH22</string>
+    <string name="ch22">CH23</string>
+    <string name="ch23">CH24</string>
+    <string name="ch24">CH25</string>
+    <string name="ch25">CH26</string>
+    <string name="ch26">CH27</string>
+    <string name="ch27">CH28</string>
+    <string name="ch28">CH29</string>
+    <string name="ch29">CH30</string>
+    <string name="ch30">CH31</string>
+    <string name="ch31">CH32</string>
+
+    <string name="_2x2_ch0">CH01 - CH04</string>
+    <string name="_2x2_ch1">CH05 - CH08</string>
+    <string name="_2x2_ch2">CH09 - CH12</string>
+    <string name="_2x2_ch3">CH13 - CH16</string>
+    <string name="_2x2_ch4">CH17 - CH20</string>
+    <string name="_2x2_ch5">CH21 - CH24</string>
+    <string name="_2x2_ch6">CH25 - CH28</string>
+    <string name="_2x2_ch7">CH29 - CH32</string>
+    <string name="_3x3_ch0">CH01 - CH09</string>
+    <string name="_3x3_ch1">CH08 - CH16</string>
+    <string name="_3x3_ch2">CH17 - CH24</string>
+    <string name="_3x3_ch3">CH25 - CH32</string>
+    <string name="_4x4_ch0">CH01 - CH16</string>
+    <string name="_4x4_ch1">CH17 - CH32</string>
+    <string name="_3x3_9ch_ch0">CH01 - CH09</string>
+    <string name="_3x3_10ch_ch0">CH01 - CH08</string>
+    <string name="_3x3_10ch_ch1">CH09 - CH10</string>
+    <string name="_2x2_10ch_ch0">CH01 - CH04</string>
+    <string name="_2x2_10ch_ch1">CH05 - CH08</string>
+    <string name="_2x2_10ch_ch2">CH09 - CH10</string>
+    <string name="_4x4_10ch_ch0">CH01 - CH10</string>
+
+
+    <!-- popup control -->
+    <string name="relay">警報輸出</string>
+    <string name="ptz">PTZ</string>
+    <string name="notify">通知</string>
+    <string name="unnotify">無通知</string>
+    <string name="smart">ISmart</string>
+    <string name="smartpanel">iPanel</string>
+
+    <!-- popup stream -->
+    <string name="mute">靜音</string>
+    <string name="unmute">收音中</string>
+    <string name="muteoff">靜音關閉</string>
+
+    <!-- backup -->
+    <string name="duration">備份持續時間</string>
+    <string name="startTime">開始時間</string>
+    <string name="endTime">結束時間</string>
+    <string name="minutes">分鐘</string>
+    <string name="backupChannels">備份頻道</string>
+    <string name="backupSpace">備份空間</string>
+    <string name="systemFreeSpace">系統剩餘空間</string>
+    <string name="requiredSpace">需求空間</string>
+    <string name="totolTime">總共時間</string>
+    <string name="download">下載</string>
+    <string name="calculate">計算</string>
+    <string name="noStorage">無外接硬碟!</string>
+
+    <!-- log search -->
+    <string name="logSearch">日誌搜尋</string>
+    <string name="logSearchResult">日誌搜尋結果</string>
+    <string name="range">範圍</string>
+    <string name="startTimeEnable">開始時間</string>
+    <string name="endTimeEnable">結束時間</string>
+    <string name="filter">篩選</string>
+    <string name="logTypes">事件類型</string>
+
+    <string name="all">全部</string>
+    <string name="allLogTypes">全部類型</string>
+    <string name="powerOn">開機</string>
+    <string name="channelRecord">頻道錄影</string>
+    <string name="videoLoss">影像遺失</string>
+    <string name="sensor">警報輸入</string>
+    <string name="videoMotion">影像位移</string>
+    <string name="userLogin">使用者登入</string>
+    <string name="userLogout">使用者登出</string>
+    <string name="exportConfiguration">參數匯出</string>
+    <string name="resetConfiguration">回復出廠值</string>
+    <string name="importConfiguration">參數匯入</string>
+    <string name="exportLogs">日誌匯出</string>
+    <string name="clearLogs">日誌清除</string>
+    <string name="changeDateTime">調整日期/時間</string>
+    <string name="chageRecordConfig">變更錄影設定</string>
+    <string name="hddFormat">硬碟格式化</string>
+    <string name="setHddRecordFlag">設定硬碟錄影屬性</string>
+    <string name="systemUpgrade">系統更新</string>
+    <string name="setAdminPassword">設定管理者密碼</string>
+    <string name="noHdd">無硬碟</string>
+    <string name="hddFull">硬碟已滿</string>
+    <string name="hddError">硬碟錯誤</string>
+    <string name="mcuError">MCU錯誤</string>
+    <string name="systemError">系統錯誤</string>
+    <string name="writeError">寫入錯誤</string>
+    <string name="reboot">重新開機</string>
+    <string name="videoLossStop">影像遺失停止</string>
+    <string name="sensorStop">警報輸入停止</string>
+    <string name="videoMotionStop">影像位移停止</string>
+    <string name="powerOff">關閉電源</string>
+    <!-- new log type -->
+    <string name="NetIn">建立連線</string>
+    <string name="NetOut">中斷連線</string>
+    <string name="lineDetection">警戒線偵測</string>
+    <string name="fieldDetection">區域偵測</string>
+    <string name="peopleCounting">人數統計</string>
+
+    <!-- test -->
+    <string name="new_fragment">新分段....</string>
+
+    <!-- widget calendar -->
+    <string name="timeFormat">yyyy/MM/dd HH:mm:ss</string>
+
+    <!-- popup message -->
+    <string name="pleaseWaiting">請稍等....</string>
+    <string name="connectionFailedTitle">連線失敗</string>
+    <string name="connectionFailedMessage">請確認網路或使用者帳戶與密碼....</string>	<string name="noExternalStorage">無SD卡</string>
+    <string name="confirmDeleteFile">刪除這些檔案?</string>
+    <string name="confirmDeleteRecord">刪除這些錄影資料?</string>
+    <string name="deleteFailed">刪除檔案失敗</string>
+    <string name="downloading">下載中....</string>
+    <string name="downloadDone">下載完成</string>
+    <string name="notification">通知</string>
+    <string name="connectTo">連線</string>
+    <string name="noRecordedData">無錄影資料</string>
+    <string name="relaySwitchFailed">警報輸出連接失敗....</string>
+    <string name="relayActivationFailed">警報輸出觸發失敗....</string>
+    <string name="errorOccured">發生錯誤</string>
+    <string name="exceedRecordTime">超過錄影時間</string>
+    <string name="noBackupPermission">無備份權限</string>
+    <string name="twowayon">麥克風開啟</string>
+    <string name="twowayoff">麥克風關閉</string>
+    <string name="emptyMess">空的通知, 麻煩檢查DVR設定</string>
+    <string name="emptyHost">空的位址址</string>
+    <string name="emptyPort">空的埠號</string>
+    <!-- GCM -->
+    <string name="alertGCM">Error occurred when connecting to google. Please make sure that your device is connected by google account</string>
+    <string name="GCMFailed">連線到google伺服器發生錯誤. 請重開您的程式</string>
+
+    <!-- 3G Checker alert -->
+    <string name="alert3G">You are connecting to internet via data, you may be charged by your internet provider. Do you want to continue?</string>
+
+    <!-- Retry playback -->
+    <string name="RetryPlayBack">嘗試重新取得影像 : </string>
+    <string name="Second">秒</string>
+    <string name="FailedToGetStreamAfterRetry">此頻道未搜尋到錄影資料，嘗試在即時影像改為多分割或是其他頻道進入回放</string>
+
+    <!-- backup page files activity -->
+    <string name="videoerr">無法播放影像</string>
+
+    <!-- gdrive -->
+    <string name="gdrive">Google 雲端硬碟</string>
+    <string name="importgdrive">轉入設定</string>
+    <string name="exportgdrive">轉出設定</string>
+    <string name="dvrupdatefloat">DVR設定更新</string>
+    <string name="successaddinglist">成功轉出設定至Google雲端硬碟</string>
+    <string name="failedaddinglist">轉出設定至Google雲端硬碟失敗</string>
+    <string name="successupdatelist">成功更新設定至Google雲端硬碟</string>
+    <string name="failedupdatelist">更新設定至Google雲端硬碟失敗</string>
+    <string name="importerr">轉入設定發生錯誤</string>
+    <string name="exporterr">轉出設定發生錯誤</string>
+    <string name="retrieveerr">取得檔案時發生問題</string>
+    <string name="connecteerr">連線至Google雲端硬碟時發生問題，請稍後再試</string>
+    <string name="importverification">目前所有設備會被替換為Google雲端硬碟所儲存的設定，你確定嗎? (無法中途取消)</string>
+    <string name="exportverification">Google雲端硬碟所儲存的設定會被替換為目前所有設備，你確定嗎? (無法中途取消)</string>
+    <string name="version">版本編號</string>
+    <string name="connecting">連線至Google雲端硬碟</string>
+    <string name="connectingerr">登入Google發生問題</string>
+
+    <!-- TEMP (ZWave) -->
+    <string name="zwavemode">ZWave :</string>
+    <string name="onmode">ON</string>
+    <string name="offmode">OFF</string>
+    <string name="detectingzwave">Initializing..</string>
+    <string name="nozwave">This device doesn\'t support ISmart</string>
+    <string name="zwavedevice">ISmart Device</string>
+    <string name="commandfailed">Command Failed</string>
+    <string name="zwavemode1">Automatic Mode</string>
+    <string name="zwavemode2">Home Mode</string>
+    <string name="zwavemode3">Night Mode</string>
+    <string name="zwavemode4">Alarm Mode</string>
+    <string name="stringnotsupported">只支援英文</string>
+
+    <!-- Custom -->
+    <string name="honeywell_custom">智慧環控</string>
+    <string name="virtualcontrol">虛擬控制</string>
+    <string name="manual_control">手動控制</string>
+</resources>

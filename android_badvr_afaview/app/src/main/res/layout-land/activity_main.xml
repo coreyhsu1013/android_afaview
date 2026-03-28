@@ -1,0 +1,383 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:ads="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_main"
+    tools:context=".afa.Activities.MainActivity">
+
+    <RelativeLayout
+        android:id="@+id/top_main_rl"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/logo_iv"
+            android:layout_width="177dp"
+            android:layout_height="40dp"
+            android:layout_marginLeft="13dp"
+            android:layout_marginTop="5dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/image_badvr_logo" />
+
+        <RelativeLayout
+            android:id="@+id/middle_rl"
+            android:layout_width="match_parent"
+            android:layout_height="80dp"
+            android:layout_below="@+id/logo_iv"
+            android:background="@drawable/topbar02">
+
+            <LinearLayout
+                android:id="@+id/connected_status_ll"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_alignParentRight="true"
+                android:layout_marginRight="35dp"
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <ImageView
+                    android:id="@+id/connected_status_iv"
+                    android:layout_width="31dp"
+                    android:layout_height="30dp"
+                    android:src="@drawable/image_01"/>
+
+                <TextView
+                    android:id="@+id/connected_status_time_tv"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#FFFFFF" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/dvr_name_tv"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_toLeftOf="@+id/connected_status_ll"
+                android:layout_toRightOf="@+id/left_space_of_dvr_name_tv"
+                android:textColor="#0021f7"
+                android:textStyle="bold"
+                android:textSize="25dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"/>
+
+            <View
+                android:id="@+id/left_space_of_dvr_name_tv"
+                android:layout_width="31dp"
+                android:layout_height="30dp"
+                android:layout_marginLeft="35dp"/>
+        </RelativeLayout>
+    </RelativeLayout>
+
+    <TextView
+        android:id="@+id/version_tv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentRight="true"
+        android:textColor="#FFFFFF"
+        android:visibility="invisible"/>
+
+    <RelativeLayout
+        android:id="@+id/bottom_main_rl"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/top_main_rl">
+
+        <ProgressBar
+            android:id="@+id/progressBar"
+            style="?android:attr/progressBarStyleLargeInverse"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:visibility="invisible" />
+    </RelativeLayout>
+
+    <TextView
+        android:id="@+id/channel_tv"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_centerHorizontal="true"
+        android:textColor="#FFFFFF"
+        android:textSize="18dp"
+        android:gravity="center"
+        android:maxLines="1"
+        android:ellipsize="end"/>
+
+    <ImageButton
+        android:id="@+id/snapshot_ib"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentRight="true"
+        android:scaleType="fitXY"
+        android:padding="0dp"
+        android:src="@drawable/selector_snapshot"/>
+
+
+    <TextView
+        android:id="@+id/playing_speed_tv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_above="@+id/timeline_rv"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="3dp"
+        android:textSize="18dp"
+        android:textStyle="bold"
+        android:textColor="#ebae34"
+        android:visibility="invisible"/>
+
+    <com.icatchinc.dvr.widget.TimelineRecyclerView
+        android:id="@+id/timeline_rv"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_above="@+id/functions_rv"
+        android:visibility="gone"
+        android:background="@android:color/white"
+        android:clipChildren="false"/>
+
+    <com.icatchinc.timelineview.PointerView
+        android:id="@+id/pointer"
+        android:layout_width="10dp"
+        android:layout_height="match_parent"
+        android:layout_centerHorizontal="true"
+        android:layout_alignTop="@+id/timeline_rv"
+        android:layout_alignBottom="@+id/timeline_rv"
+        android:visibility="gone"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/functions_rv"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_above="@+id/banner_AdView"
+        android:layout_alignWithParentIfMissing="true"/>
+<!--    android:layout_above="@+id/banner_AdView"-->
+
+    <LinearLayout
+        android:id="@+id/ptz_group_rl"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@+id/banner_AdView"
+        android:layout_alignWithParentIfMissing="true"
+        android:layout_marginTop="90dp"
+        android:orientation="horizontal"
+        android:baselineAligned="false"
+        android:visibility="invisible">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:layout_weight="1">
+
+            <ImageView
+                android:id="@+id/ptz_auto_iv"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:scaleType="fitCenter"
+                android:src="@drawable/selector_ptzfunction_auto" />
+
+            <ImageView
+                android:id="@+id/ptz_zoom_in_iv"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:scaleType="fitCenter"
+                android:src="@drawable/selector_ptzfunction_zoomin"/>
+
+            <ImageView
+                android:id="@+id/ptz_zoom_out_iv"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:scaleType="fitCenter"
+                android:src="@drawable/selector_ptzfunction_zoomout"/>
+
+            <ImageView
+                android:id="@+id/ptz_focusfront_iv"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:scaleType="fitCenter"
+                android:src="@drawable/selector_ptzfunction_focusfront"/>
+
+            <ImageView
+                android:id="@+id/ptz_focusbehind_iv"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:scaleType="fitCenter"
+                android:src="@drawable/selector_ptzfunction_focusbehind"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:layout_weight="1">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:id="@+id/ptz_return_iv"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:scaleType="fitCenter"
+                android:src="@drawable/selector_ptzfunction_return"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:layout_weight="9"
+            android:layout_gravity="center">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:id="@+id/ptz_control_iv"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1.2"
+                android:scaleType="fitCenter"
+                android:src="@drawable/selector_ptzfunction_control" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:layout_weight="1">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:id="@+id/ptz_osd_iv"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:scaleType="fitCenter"
+                android:src="@drawable/selector_ptzfunction_osd"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:layout_weight="1">
+
+            <ImageView
+                android:id="@+id/ptz_delete_iv"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:scaleType="fitCenter"
+                android:src="@drawable/selector_ptzfunction_trashcan"/>
+
+            <ImageView
+                android:id="@+id/ptz_set_flag_iv"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:scaleType="fitCenter"
+                android:src="@drawable/selector_ptzfunction_set_flag"/>
+
+            <ImageView
+                android:id="@+id/ptz_start_flag_iv"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:scaleType="fitCenter"
+                android:src="@drawable/selector_ptzfunction_go_flag"/>
+
+            <ImageView
+                android:id="@+id/ptz_first_camera_iv"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:scaleType="fitCenter"
+                android:src="@drawable/selector_ptzfunction_camera_1"/>
+
+            <ImageView
+                android:id="@+id/ptz_second_camera_iv"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:scaleType="fitCenter"
+                android:src="@drawable/selector_ptzfunction_camera_2"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- view for AdMob Banner Ad -->
+    <com.google.android.gms.ads.AdView
+        android:id="@+id/banner_AdView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:layout_alignParentBottom="true"
+        android:visibility="gone"
+        ads:adSize="BANNER"
+        ads:adUnitId="@string/ad_id_banner" />
+
+    <RelativeLayout
+        android:id="@+id/custom_banner_ad_rl"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_alignTop="@+id/banner_AdView"
+        android:layout_alignBottom="@+id/banner_AdView"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/custom_ad_iv"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="center"/>
+    </RelativeLayout>
+</RelativeLayout>

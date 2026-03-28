@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:orientation="vertical"
+	android:paddingBottom="5sp">
+
+	<LinearLayout
+		android:id="@+id/calendar_navigation"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center">
+
+		<Button
+			android:id="@+id/calendar_previous"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:text=" &lt; "
+			android:textColor="#FFFFFF"
+			android:background="@drawable/secondarybutton"/>
+
+		<TextView
+			android:id="@+id/calendar_now"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:gravity="center"
+			android:textColor="#FFFFFF"/>
+
+		<Button
+			android:id="@+id/calendar_next"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:text=" &gt; "
+			android:textColor="#FFFFFF"
+			android:background="@drawable/secondarybutton"/>
+	</LinearLayout>
+
+	<TableLayout
+		android:id="@+id/calendar_days"
+		android:layout_width="wrap_content"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:stretchColumns="*"
+		android:visibility="gone">
+
+		<TableRow>
+
+			<TextView style="@style/WeekTitle" />
+
+			<TextView style="@style/WeekTitle" />
+
+			<TextView style="@style/WeekTitle" />
+
+			<TextView style="@style/WeekTitle" />
+
+			<TextView style="@style/WeekTitle" />
+
+			<TextView style="@style/WeekTitle" />
+
+			<TextView style="@style/WeekTitle" />
+		</TableRow>
+
+		<TableRow style="@style/DayRow">
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+		</TableRow>
+
+		<TableRow style="@style/DayRow">
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+		</TableRow>
+
+		<TableRow style="@style/DayRow">
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+		</TableRow>
+
+		<TableRow style="@style/DayRow">
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+		</TableRow>
+
+		<TableRow style="@style/DayRow">
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+		</TableRow>
+
+		<TableRow style="@style/DayRow">
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+
+			<TextView style="@style/Day" />
+		</TableRow>
+	</TableLayout>
+</LinearLayout>

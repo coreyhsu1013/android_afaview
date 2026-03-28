@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.icatchinc.dvr.widget.InterceptGroup xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@null">
+
+    <LinearLayout
+        android:id="@+id/function_ib_ll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:orientation="vertical"
+        android:gravity="center">
+
+        <com.icatchinc.dvr.widget.PowerfulImageButton
+            android:id="@+id/function_ib"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:padding="0dp"
+            android:background="@null"
+            android:scaleType="fitXY" />
+
+        <TextView
+            android:id="@+id/function_name_tv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textSize="11dp"
+            android:gravity="center"
+            android:visibility="gone"/>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/function_tv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:textSize="18dp"
+        android:textStyle="bold"
+        android:textColor="#ebae34"
+        android:visibility="invisible" />
+</com.icatchinc.dvr.widget.InterceptGroup>

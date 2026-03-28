@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/item_system_info_rl"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@null">
+
+    <ImageView
+        android:id="@+id/system_iv"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="20dp"
+        android:layout_marginLeft="25dp"/>
+
+    <TextView
+        android:id="@+id/system_tv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toRightOf="@+id/system_iv"
+        android:layout_centerVertical="true"
+        android:layout_marginLeft="25dp"
+        android:textColor="#FFFFFF"
+        android:text="1234"
+        android:textSize="16dp" />
+
+    <TextView
+        android:id="@+id/arrow_tv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentRight="true"
+        android:layout_centerVertical="true"
+        android:layout_marginRight="25dp"
+        android:textColor="#FFFFFF"
+        android:text="&gt;"
+        android:textSize="16dp"
+        android:visibility="invisible"/>
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/system_switch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentRight="true"
+        android:layout_centerVertical="true"
+        android:layout_marginRight="25dp"
+        android:checked="false"
+        android:visibility="invisible"
+        android:theme="@style/Theme.MySwitchTheme"/>
+</RelativeLayout>

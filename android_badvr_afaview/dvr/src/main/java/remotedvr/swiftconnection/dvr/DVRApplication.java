@@ -1,0 +1,280 @@
+package remotedvr.swiftconnection.dvr;
+
+import android.content.ComponentName;
+import android.content.ContentUris;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.util.Log;
+
+import androidx.multidex.MultiDexApplication;
+
+import com.icatchinc.dvr.library.R;
+
+import remotedvr.swiftconnection.AudioRender;
+import remotedvr.swiftconnection.GLPanel;
+import remotedvr.swiftconnection.Native.Event;
+import remotedvr.swiftconnection.Native.INotification;
+import remotedvr.swiftconnection.Native.LibMedia.MediaDispatcher;
+import remotedvr.swiftconnection.Native.PeerSDK.Peer.Peer;
+import remotedvr.swiftconnection.Native.PeerSDK.Peer.Stream.PeerStream;
+
+
+public class DVRApplication extends MultiDexApplication {
+    public static final String TAG = DVRApplication.class.getName();
+
+    public Peer mPeer;
+
+    // live stream shared across activities
+    public PeerStream mStream;
+    public MediaDispatcher mDispatcher;
+    public AudioRender mAudioRender;
+    public Preference mPreference;
+    public Event mEvent;
+    boolean         mIsGotoLoginPage = true;
+    boolean         mExit            = false;
+
+    //andi025+ socket reconnect
+    int				m_nRetry = 0;		///retry counter
+    int				m_nRetryTimes = 3;	///retry max
+    public String			m_sLastID = null;
+    public String			m_sLastName = null;
+    public String			m_sLastUser = null;
+    public String			m_sLastHost = null;
+    public String			m_sLastPort = null;
+    public String			m_sLastPass = null;
+
+    //Andi109+ Onvif
+    public String			m_sLastMethod = null;
+
+    public boolean			m_bErrOccurred = false;
+
+    //andi105+ notif crash
+    public boolean		m_bForceNoDisconnect = false;
+
+    public boolean		m_bConnected = false;
+
+    public static int GetAvailableProcessorNumber() {
+        return Runtime.getRuntime().availableProcessors();
+    }
+
+    public void setPeer(Peer mPeer) {
+        this.mPeer = mPeer;
+    }
+
+    public void setStream(PeerStream mStream) {
+        this.mStream = mStream;
+    }
+
+    public void setDispatcher(MediaDispatcher mDispatcher) {
+        this.mDispatcher = mDispatcher;
+    }
+
+    public void setAudioRender(AudioRender mAudioRender) {
+        this.mAudioRender = mAudioRender;
+    }
+
+    public Peer getPeer() {
+        return mPeer;
+    }
+
+    public PeerStream getStream() {
+        return mStream;
+    }
+
+    public MediaDispatcher getDispatcher() {
+        return mDispatcher;
+    }
+
+    public Preference getPreference() {
+        return mPreference;
+    }
+
+    public AudioRender getAudioRender() {
+        return mAudioRender;
+    }
+
+    public Event getEvent() {
+        return mEvent;
+    }
+
+    public void createPeer() {
+        synchronized (this) {
+            mPeer = new Peer();
+        }
+    }
+
+    public void createPeer(DeviceType type) {
+        synchronized (this) {
+            mPeer = new Peer(type.getId());
+        }
+    }
+
+    public void disposePeer() {
+        synchronized (this) {
+            mPeer.release();
+            mPeer = null;
+        }
+    }
+
+    public void createPreference() {
+        synchronized (this) {
+            mPreference = new Preference();
+        }
+    }
+
+    public void createLiveStream(DeviceType method) {
+        synchronized (this) {
+            mStream = null;
+            mStream = new PeerStream(getApplicationContext(), method.ordinal());
+            mPeer.createLiveStream(getResources().getBoolean(R.bool.isSupportedCapital), mStream);
+            mStream.setActive(0); // for onvif
+        }
+    }
+
+    public void createMediaDispatcher(int channles, int core, GLPanel glview, AudioRender audio) {
+        synchronized (this) {
+            try {
+                if (glview == null) {
+                    Log.i(TAG, "glview is null");
+                    throw new NullPointerException("GLPanel is null");
+                }
+                if (audio == null) {
+                    Log.i(TAG, "audio is null");
+                    throw new NullPointerException("AudioRender is null");
+                }
+                mDispatcher = null;
+                mDispatcher = new MediaDispatcher(channles, core, glview.getRender(), audio);
+            }
+
+            catch (NullPointerException e) {
+                Log.e(TAG, e.getMessage());
+            }
+        }
+    }
+
+    public void createAudioRender() {
+        synchronized (this) {
+            mAudioRender = null;
+            mAudioRender = new AudioRender();
+        }
+    }
+
+    public void asynDisposeAll() {
+        synchronized (this) {
+            Log.d(TAG, "[asynDisposeAll]");
+            final PeerStream stream = mStream;
+            final MediaDispatcher dispachter = mDispatcher;
+            final Peer peer = mPeer;
+            final boolean connected = m_bConnected;
+            mStream = null;
+            mDispatcher = null;
+            mPeer = null;
+            m_bConnected = false;
+
+            new Thread() {
+                @Override
+                public void run() {
+                    // if not connected no need to release
+                    if (stream != null/* && connected*/) {
+                        stream.release();
+                        Log.i(TAG, "disposeAll: stream done");
+                    }
+                    if (dispachter != null) {
+                        dispachter.release();
+                        Log.i(TAG, "disposeAll: dispatcher done");
+                    }
+
+                    if (peer != null) {
+                        peer.release();
+                        Log.i(TAG, "disposeAll: peer done");
+                    }
+
+                }
+            }.start();
+        }
+    }
+
+    public Uri getURIBase() {
+        return Uri.parse("content://" + getResources().getString(R.string.providerAuthority));
+    }
+
+    public Uri getURI() {
+        return Uri.parse("content://" + getResources().getString(R.string.providerAuthority) + "/" + DVRProvider.DVR_PATH);
+    }
+
+    public Uri getURIById(int id) {
+        return ContentUris.withAppendedId(
+                Uri.parse("content://" + getResources().getString(R.string.providerAuthority) + "/" + DVRProvider.DVR_PATH),
+                id);
+    }
+
+    public Uri getURIByUuid(String uuid) {
+        return Uri.parse("content://" + getResources().getString(R.string.providerAuthority) + "/" + DVRProvider.DVR_PATH_UUID + "/" + uuid);
+    }
+
+    public Uri getNotifURI() {
+        return Uri.parse("content://" + getResources().getString(R.string.NotifProviderAuthority) + "/" + NotifyProvider.NOTIF_PATH);
+    }
+
+    public Uri getNotifURIByUuid(String uuid) {
+        return Uri.parse("content://" + getResources().getString(R.string.NotifProviderAuthority) + "/" + NotifyProvider.NOTIF_PATH_UUID + "/" + uuid);
+    }
+
+    public Uri getMaxIdURI() {
+        return Uri.parse("content://" + getResources().getString(R.string.providerAuthority) + "/" + DVRProvider.MAX_ID_PATH);
+    }
+
+    public void setGotoLoginPage(boolean value) {
+        mIsGotoLoginPage = value;
+    }
+
+    public boolean getGotoLoginPage() {
+        return mIsGotoLoginPage;
+    }
+
+    public boolean isExit() {
+        return mExit;
+    }
+
+    //////
+    public void OnErrorOccured() {
+        int[] flag = new int[] { Intent.FLAG_ACTIVITY_NEW_TASK };
+
+        ComponentName[] top = new ComponentName[1];
+        if (!AppUtility.getTopActivity(this, top))
+            return;
+
+        Intent notifyIntent = new Intent();
+        notifyIntent.setComponent(top[0]);
+
+        //Andi025+ reconnect when socket crashed
+        if(m_nRetry++ < m_nRetryTimes){
+            Bundle extras = new Bundle();
+            extras.putBoolean(INotification.NotificationReconnect, true);
+
+            extras.putString(DVRHosts.DVR._ID, 		m_sLastID);
+            extras.putString(DVRHosts.DVR.NAME,     m_sLastName);
+            extras.putString(DVRHosts.DVR.USER,     m_sLastUser);
+            extras.putString(DVRHosts.DVR.HOST,     m_sLastHost);
+            extras.putString(DVRHosts.DVR.PASSWORD, m_sLastPass);
+            extras.putString(DVRHosts.DVR.PORT,     m_sLastPort);
+            //Andi109+ Onvif
+            if(null != m_sLastMethod && !m_sLastMethod.equals("")){
+                extras.putString(DVRHosts.DVR.TYPE,
+                        m_sLastMethod);
+            }
+            else{
+                extras.putString(DVRHosts.DVR.TYPE,
+                        getResources().getString(R.string.connectDVR));
+            }
+            notifyIntent.putExtras(extras);
+        }
+        else{
+            notifyIntent.putExtra(INotification.NotificationFromPeerError, true);
+        }
+        notifyIntent.setFlags(flag[0]);
+        Log.i(TAG, "top=" + top[0].getPackageName() + "__" + top[0].getClassName());
+        startActivity(notifyIntent);
+    }
+}

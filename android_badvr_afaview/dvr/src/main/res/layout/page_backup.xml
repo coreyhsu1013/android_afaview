@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/appbg">
+
+	<RelativeLayout
+		android:orientation="horizontal"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+       	android:background="@drawable/background_actionbar">
+       	
+	    <ImageButton
+			android:id="@+id/button_back"
+	    	android:layout_width="48dp"
+	    	android:layout_height="48dp"
+            android:layout_gravity="left|center_vertical"
+            android:gravity="center_vertical"
+            android:background="@null"
+            android:contentDescription="@string/back"
+			android:src="@drawable/selector_button_back" />
+
+		<TextView  
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+			android:layout_toRightOf="@id/button_back"
+			android:layout_toLeftOf="@id/space_view"
+            android:gravity="center"
+			android:textAppearance="?android:attr/textAppearanceLarge"
+			android:text="@string/backup"
+			android:textColor="@android:color/white"/>
+
+		<View
+			android:id="@+id/space_view"
+			android:layout_width="48dp"
+			android:layout_height="0dp"
+			android:layout_alignParentRight="true"/>
+	</RelativeLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+	    <ScrollView
+		    android:layout_height="match_parent"
+		    android:layout_width="match_parent">
+		    <LinearLayout
+		        android:orientation="vertical" 
+		        android:layout_height="match_parent"
+		        android:layout_width="match_parent"
+		        android:id="@+id/settingContainer">
+		        
+			    <TextView 
+			        android:text="@string/duration"
+			        style="@style/BackupPreferenceHeader" />
+			    
+			    <!-- startTime -->
+				<LinearLayout android:id="@+id/backup_startTime_row"
+				    android:layout_width="match_parent"
+				    android:layout_height="wrap_content"
+				    android:gravity="center_vertical"
+				    android:paddingRight="?android:attr/scrollbarSize"
+				    android:background="@android:drawable/list_selector_background"
+				    android:orientation="vertical"
+				    android:paddingTop="10dp"
+				    android:paddingBottom="10dp"
+				    android:clickable="true">
+				    
+				        <TextView
+				            android:layout_width="wrap_content"
+				            android:layout_height="wrap_content"
+				            android:singleLine="true"
+				            android:textAppearance="?android:attr/textAppearanceLarge"
+				            android:ellipsize="marquee"
+				            android:fadingEdge="horizontal"
+				            android:text="@string/startTime"
+				            android:layout_weight="1"
+							android:textColor="@android:color/white"/>
+				            
+				        <TextView android:id="@+id/backup_startTime"
+				            android:layout_width="wrap_content"
+				            android:layout_height="wrap_content"
+				            android:gravity="right"
+				            android:textAppearance="?android:attr/textAppearanceSmall"
+				            android:maxLines="4"
+				            android:text="00:00:00"
+							android:textColor="@android:color/white"/>
+				</LinearLayout>
+				
+			    <!-- endTime -->
+				<LinearLayout android:id="@+id/backup_endTime_row"
+				    android:layout_width="match_parent"
+				    android:layout_height="wrap_content"
+				    android:gravity="center_vertical"
+				    android:paddingRight="?android:attr/scrollbarSize"
+				    android:background="@android:drawable/list_selector_background"
+				    android:orientation="vertical" 
+				    android:paddingTop="10dp"
+				    android:paddingBottom="10dp"
+				    android:clickable="true"
+				    android:duplicateParentState="true">
+				    
+				        <TextView
+				            android:layout_width="wrap_content"
+				            android:layout_height="wrap_content"
+				            android:singleLine="true"
+				            android:textAppearance="?android:attr/textAppearanceLarge"
+				            android:ellipsize="marquee"
+				            android:fadingEdge="horizontal"
+				            android:text="@string/endTime"
+				            android:layout_weight="1"
+							android:textColor="@android:color/white"/>
+				            
+				        <TextView android:id="@+id/backup_endTime"
+				            android:layout_width="wrap_content"
+				            android:layout_height="wrap_content"
+				            android:gravity="right"
+				            android:textAppearance="?android:attr/textAppearanceSmall"
+				            android:maxLines="4"
+				            android:text="00:00:00"
+							android:textColor="@android:color/white"/>
+				</LinearLayout>
+				<LinearLayout 
+				    android:layout_width="match_parent"
+				    android:layout_height="wrap_content"
+				    android:gravity="center_vertical"
+				    android:paddingRight="?android:attr/scrollbarSize"
+				    android:background="@android:drawable/list_selector_background"
+				    android:orientation="vertical"
+				    android:duplicateParentState="true">
+				    <LinearLayout 
+					    android:layout_width="match_parent"
+					    android:layout_height="wrap_content"
+					    android:gravity="center_vertical"
+					    android:paddingRight="?android:attr/scrollbarSize">
+					    <TextView
+					        android:layout_width="wrap_content"
+					        android:layout_height="wrap_content"
+					        android:singleLine="true"
+					        android:textAppearance="?android:attr/textAppearanceLarge"
+					        android:ellipsize="marquee"
+					        android:fadingEdge="horizontal"
+					        android:text="@string/duration"
+					        android:layout_weight="1"
+							android:textColor="@android:color/white"/>
+					    <TextView android:id="@+id/backup_duration"
+					        android:layout_width="wrap_content"
+					        android:layout_height="wrap_content"
+					        android:gravity="right|center_vertical"
+					        android:singleLine="true"
+					        android:textAppearance="?android:attr/textAppearanceSmall"
+					        android:ellipsize="marquee"
+					        android:fadingEdge="horizontal"
+					        android:text="0"
+					        android:layout_weight="1"
+							android:textColor="@android:color/white"/>
+					    <TextView
+					        android:layout_width="wrap_content"
+					        android:layout_height="wrap_content"
+					        android:gravity="right|center_vertical"
+					        android:singleLine="true"
+					        android:textAppearance="?android:attr/textAppearanceSmall"
+					        android:ellipsize="marquee"
+					        android:fadingEdge="horizontal"
+					        android:paddingLeft="5sp"
+					        android:text="@string/minutes"
+							android:textColor="@android:color/white"/>
+					</LinearLayout>
+				    <SeekBar android:id="@+id/backup_seekbar"
+				        android:layout_width="fill_parent"
+						android:layout_height="wrap_content"
+						android:layout_margin="10dp"
+						android:paddingBottom="10dp"
+						android:max="30"
+						android:progress="0">
+				    </SeekBar>
+				</LinearLayout>
+				
+				
+				<!-- backup channels -->
+				<TextView 
+			        android:text="@string/backupChannels"
+			        style="@style/BackupPreferenceHeader" />
+			         
+				<LinearLayout android:id="@+id/backup_channels_row"
+				    android:layout_width="match_parent"
+				    android:layout_height="wrap_content"
+				    android:gravity="center_vertical"
+				    android:paddingRight="?android:attr/scrollbarSize"
+				    android:background="@android:drawable/list_selector_background"
+				    android:orientation="vertical"
+				    android:paddingTop="20px"
+				    android:paddingBottom="20px"
+				    android:clickable="true"
+				    android:duplicateParentState="true">
+				    
+					<TextView
+					    android:layout_width="wrap_content"
+					    android:layout_height="wrap_content"
+					    android:singleLine="true"
+					    android:textAppearance="?android:attr/textAppearanceLarge"
+					    android:ellipsize="marquee"
+					    android:fadingEdge="horizontal"
+					    android:text="@string/channels"
+					    android:layout_weight="1"
+						android:textColor="@android:color/white"/>
+				</LinearLayout>
+				
+				<!-- backup space -->
+				<TextView 
+			        android:text="@string/backupSpace"
+			        style="@style/BackupPreferenceHeader" />
+			         
+				<LinearLayout android:id="@+id/backup_systemFreeSapce_row"
+				    android:layout_width="match_parent"
+				    android:layout_height="wrap_content"
+				    android:gravity="center_vertical"
+				    android:paddingRight="?android:attr/scrollbarSize"
+				    android:background="@android:drawable/list_selector_background"
+				    android:orientation="vertical" 
+				    android:paddingTop="10px"
+				    android:paddingBottom="10px">
+				    
+				        <TextView
+				            android:layout_width="wrap_content"
+				            android:layout_height="wrap_content"
+				            android:singleLine="true"
+				            android:textAppearance="?android:attr/textAppearanceLarge"
+				            android:ellipsize="marquee"
+				            android:fadingEdge="horizontal"
+				            android:text="@string/systemFreeSpace"
+				            android:layout_weight="1"
+							android:textColor="@android:color/white"/>
+				        <LinearLayout 
+						    android:layout_width="match_parent"
+						    android:layout_height="wrap_content"
+						    android:gravity="center_vertical"
+						    android:paddingRight="?android:attr/scrollbarSize">     
+					        <TextView android:id="@+id/backup_systemFreeSapce"
+					            android:layout_width="wrap_content"
+					            android:layout_height="wrap_content"
+					            android:gravity="right"
+					            android:textAppearance="?android:attr/textAppearanceSmall"
+					            android:maxLines="4"
+					            android:text="--"
+								android:textColor="@android:color/white"/>
+					        <TextView android:id="@+id/backup_systemFreeSpace"
+					            android:layout_width="wrap_content"
+					            android:layout_height="wrap_content"
+					            android:paddingLeft="5sp"
+					            android:textAppearance="?android:attr/textAppearanceSmall"
+					            android:maxLines="4"
+					            android:text="MB"
+								android:textColor="@android:color/white"/>
+						</LinearLayout>    
+				</LinearLayout>
+				<LinearLayout android:id="@+id/backup_requiredSpace_row"
+				    android:layout_width="match_parent"
+				    android:layout_height="wrap_content"
+				    android:gravity="center_vertical"
+				    android:paddingRight="?android:attr/scrollbarSize"
+				    android:background="@android:drawable/list_selector_background"
+				    android:orientation="vertical" 
+				    android:paddingTop="10px"
+				    android:paddingBottom="10px">
+
+				        <TextView
+				            android:layout_width="wrap_content"
+				            android:layout_height="wrap_content"
+				            android:singleLine="true"
+				            android:textAppearance="?android:attr/textAppearanceLarge"
+				            android:ellipsize="marquee"
+				            android:fadingEdge="horizontal"
+				            android:text="@string/requiredSpace"
+				            android:layout_weight="1"
+							android:textColor="@android:color/white"/>
+				            
+				        <TextView android:id="@+id/backup_requiredSpace"
+				            android:layout_width="wrap_content"
+				            android:layout_height="wrap_content"
+				            android:gravity="right"
+				            android:textAppearance="?android:attr/textAppearanceSmall"
+				            android:maxLines="4"
+				            android:text="--"
+							android:textColor="@android:color/white"/>
+				</LinearLayout>
+				<RelativeLayout
+			    	android:layout_width="wrap_content"
+			    	android:layout_height="wrap_content"
+			    	android:duplicateParentState="true">
+				        
+					<Button android:id="@+id/backup_calculate"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_gravity="bottom"
+						android:paddingTop="20sp"
+						android:paddingBottom="20sp"
+						android:text="@string/calculate"
+						android:textColor="#a6b6c5"
+						android:textColorHighlight="#FFF"
+		        		android:background="@drawable/secondarybutton"
+						android:duplicateParentState="true" />
+					<Button android:id="@+id/backup_download"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_gravity="bottom"
+						android:paddingTop="20sp"
+						android:paddingBottom="20sp"
+						android:text="@string/download"
+						android:textColor="#a6b6c5"
+						android:textColorHighlight="#FFF"
+		        		android:background="@drawable/secondarybutton" />
+					<ProgressBar
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						style="?android:attr/progressBarStyleHorizontal"
+						android:id="@+id/backup_progressbar"
+						android:max="100" />
+				</RelativeLayout>
+			</LinearLayout>
+		</ScrollView>
+
+	    <LinearLayout
+	        android:id="@+id/processProgressBarContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/transparent_gray"
+            android:layout_gravity="center"
+            android:visibility="invisible">
+			<ProgressBar   
+	            android:id="@+id/processProgressBar"    
+	            style="?android:attr/progressBarStyleLargeInverse"   
+	            android:layout_width="wrap_content"   
+	            android:layout_height="wrap_content"
+	            android:layout_margin="30dp"  
+	            android:layout_gravity="center" />
+		</LinearLayout>
+
+	    <LinearLayout
+	        android:id="@+id/downloadProgressBarContainer"
+	        android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/transparent_gray"
+            android:orientation="horizontal"
+            android:visibility="invisible">
+			<LinearLayout
+			    android:layout_width="match_parent"
+	            android:layout_height="wrap_content"
+	            android:layout_gravity="center"
+	            android:gravity="center"
+			    android:orientation="vertical" 
+   				 android:background="@color/appbg">
+		    
+                <TextView 
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/downloading"
+					android:textColor="@android:color/white"/>
+                     
+                <ProgressBar 
+                    android:id="@+id/downloadProgressBar"    
+                    style="?android:attr/progressBarStyleHorizontal"   
+                    android:layout_width="match_parent"   
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="20dp"
+                    android:layout_marginRight="20dp"  /> 
+                <TextView 
+                    android:id="@+id/downloadProgress"  
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+					android:textColor="@android:color/white"/>
+           </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

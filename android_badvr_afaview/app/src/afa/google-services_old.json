@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "164129886772",
+    "firebase_url": "https://afaview-android.firebaseio.com",
+    "project_id": "afaview-android",
+    "storage_bucket": "afaview-android.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:164129886772:android:cd8380ad16dc49d1d8f061",
+        "android_client_info": {
+          "package_name": "remote.iWatchDVR.AFA"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "164129886772-tdiu6qjrerhfn5ehuclj0gffvic4frm3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDWMZtnVOLSvNS1iMZCH-5IC6Wnw8Rvnb4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "164129886772-tdiu6qjrerhfn5ehuclj0gffvic4frm3.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

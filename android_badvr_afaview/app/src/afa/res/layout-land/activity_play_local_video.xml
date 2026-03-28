@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <VideoView
+        android:id="@+id/play_vv"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_centerInParent="true"/>
+
+    <RelativeLayout
+        android:id="@+id/control_rl"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignBottom="@id/play_vv">
+
+        <ImageButton
+            android:id="@+id/play_stop_ib"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:padding="0dp"
+            android:background="@null"
+            android:scaleType="fitXY"
+            android:src="@drawable/button_play_for_mpeg4player"/>
+
+        <SeekBar
+            android:id="@+id/play_sb"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_toRightOf="@+id/play_stop_ib"
+            android:layout_toLeftOf="@+id/current_play_time_tv"
+            android:layout_centerVertical="true"
+            android:thumbTint="#FFFFFF"
+            android:progressTint="#FFFFFF" />
+
+        <TextView
+            android:id="@+id/current_play_time_tv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_toLeftOf="@+id/middle_tv"
+            android:textColor="#FFFFFF" />
+
+        <TextView
+            android:id="@+id/middle_tv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_toLeftOf="@id/total_play_time_tv"
+            android:textColor="#FFFFFF"
+            android:text=" / "/>
+
+        <TextView
+            android:id="@+id/total_play_time_tv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentRight="true"
+            android:layout_centerVertical="true"
+            android:layout_marginRight="5dp"
+            android:textColor="#FFFFFF" />
+    </RelativeLayout>
+</RelativeLayout>

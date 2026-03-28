@@ -1,0 +1,29 @@
+# IDE
+.idea/
+*.iml
+
+# Gradle
+.gradle/
+**/build/
+local.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Native build
+.externalNativeBuild/
+.cxx/
+
+# Keystore (security)
+*.jks
+
+# APK / AAB
+*.apk
+*.aab
+
+# Firebase config (contains API keys)
+google-services.json
+
+# Old build outputs / archives
+*.zip

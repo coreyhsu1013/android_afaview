@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:background="@color/colorPrimary2">
+
+    <RelativeLayout
+        android:id="@+id/top_rl"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp"
+        android:background="@color/colorPrimary1">
+
+        <TextView
+            android:id="@+id/back_tv"
+            android:layout_width="80dp"
+            android:layout_height="40dp"
+            android:layout_marginLeft="5dp"
+            android:text="@string/MSG_CANCEL"
+            android:textColor="#346beb"
+            android:gravity="center"/>
+
+        <TextView
+            android:id="@+id/title_tv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:textColor="#FFFFFF"
+            android:textSize="18dp"/>
+    </RelativeLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/top_rl">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="20dp"
+            android:paddingBottom="20dp">
+
+            <RelativeLayout
+                android:id="@+id/first_rl"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="35dp">
+
+                <TextView
+                    android:id="@+id/dvr_name_tv"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_toLeftOf="@+id/dvr_name_et"
+                    android:text="@string/Device_Name"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18dp"
+                    android:gravity="center"/>
+
+                <EditText
+                    android:id="@+id/dvr_name_et"
+                    android:layout_width="180dp"
+                    android:layout_height="40dp"
+                    android:layout_centerVertical="true"
+                    android:layout_alignParentRight="true"
+                    android:background="#FFFFFF"
+                    android:textSize="20dp"
+                    android:paddingLeft="5dp"
+                    android:paddingRight="5dp"/>
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/second_rl"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/first_rl"
+                android:layout_marginTop="15dp"
+                android:layout_marginRight="35dp">
+
+                <TextView
+                    android:id="@+id/dvr_address_tv"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_toLeftOf="@+id/dvr_address_et"
+                    android:text="@string/ID_LABEL_HOST"
+                    android:textSize="18dp"
+                    android:textColor="#FFFFFF"
+                    android:gravity="center"/>
+
+                <EditText
+                    android:id="@+id/dvr_address_et"
+                    android:layout_width="130dp"
+                    android:layout_height="40dp"
+                    android:layout_centerVertical="true"
+                    android:layout_toLeftOf="@+id/dvr_qr_iv"
+                    android:layout_marginRight="10dp"
+                    android:background="#FFFFFF"
+                    android:paddingLeft="5dp"
+                    android:paddingRight="5dp"/>
+
+                <ImageView
+                    android:id="@+id/dvr_qr_iv"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_alignParentRight="true"
+                    android:src="@drawable/selector_manage_dvr_scan"
+                    android:background="#FFFFFF"
+                    android:padding="10dp"/>
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/third_rl"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/second_rl"
+                android:layout_marginTop="15dp"
+                android:layout_marginRight="35dp">
+
+                <TextView
+                    android:id="@+id/dvr_port_tv"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_toLeftOf="@+id/dvr_port_et"
+                    android:text="@string/Port"
+                    android:textSize="18dp"
+                    android:textColor="#FFFFFF"
+                    android:gravity="center"/>
+
+                <EditText
+                    android:id="@+id/dvr_port_et"
+                    android:layout_width="180dp"
+                    android:layout_height="40dp"
+                    android:layout_centerVertical="true"
+                    android:layout_alignParentRight="true"
+                    android:background="#FFFFFF"
+                    android:paddingLeft="5dp"
+                    android:paddingRight="5dp"/>
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/fourth_rl"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/third_rl"
+                android:layout_marginTop="15dp"
+                android:layout_marginRight="35dp">
+
+                <TextView
+                    android:id="@+id/user_account_tv"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_toLeftOf="@+id/user_account_et"
+                    android:text="@string/User_Name"
+                    android:textSize="18dp"
+                    android:textColor="#FFFFFF"
+                    android:gravity="center"/>
+
+                <EditText
+                    android:id="@+id/user_account_et"
+                    android:layout_width="180dp"
+                    android:layout_height="40dp"
+                    android:layout_centerVertical="true"
+                    android:layout_alignParentRight="true"
+                    android:background="#FFFFFF"
+                    android:textSize="20dp"
+                    android:paddingLeft="5dp"
+                    android:paddingRight="5dp"/>
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/fifth_rl"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/fourth_rl"
+                android:layout_marginTop="15dp"
+                android:layout_marginRight="35dp">
+
+                <TextView
+                    android:id="@+id/user_password_tv"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_toLeftOf="@+id/user_password_et"
+                    android:text="@string/Password"
+                    android:textSize="18dp"
+                    android:textColor="#FFFFFF"
+                    android:gravity="center"/>
+
+                <EditText
+                    android:id="@+id/user_password_et"
+                    android:layout_width="180dp"
+                    android:layout_height="40dp"
+                    android:layout_centerVertical="true"
+                    android:layout_alignParentRight="true"
+                    android:background="#FFFFFF"
+                    android:textSize="20dp"
+                    android:paddingLeft="5dp"
+                    android:paddingRight="5dp"/>
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/default_connecting_ll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/fifth_rl"
+                android:layout_marginTop="25dp"
+                android:layout_marginRight="35dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_toLeftOf="@+id/chechbox_rl"
+                    android:layout_centerVertical="true"
+                    android:text="@string/Default_Connection"
+                    android:textSize="18dp"
+                    android:textColor="#FFFFFF"
+                    android:gravity="center" />
+
+                <RelativeLayout
+                    android:id="@+id/chechbox_rl"
+                    android:layout_width="180dp"
+                    android:layout_height="50dp"
+                    android:layout_alignParentRight="true">
+
+                    <ImageView
+                        android:id="@+id/default_connect_checkbox_iv"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:layout_alignParentRight="true"
+                        android:layout_centerVertical="true"
+                        android:src="@drawable/checkbox_off"/>
+                </RelativeLayout>
+            </RelativeLayout>
+
+<!--            <LinearLayout-->
+<!--                android:id="@+id/show_all_views_when_connected_ll"-->
+<!--                android:layout_width="match_parent"-->
+<!--                android:layout_height="40dp"-->
+<!--                android:orientation="horizontal"-->
+<!--                android:layout_below="@+id/default_connecting_ll"-->
+<!--                android:layout_centerHorizontal="true"-->
+<!--                android:layout_marginTop="5dp"-->
+<!--                android:layout_marginLeft="15dp"-->
+<!--                android:layout_marginRight="15dp">-->
+
+<!--                <CheckBox-->
+<!--                    android:id="@+id/show_all_views_when_connected_cb"-->
+<!--                    android:layout_width="wrap_content"-->
+<!--                    android:layout_height="match_parent"-->
+<!--                    android:background="#FFFFFF" />-->
+
+<!--                <TextView-->
+<!--                    android:layout_width="match_parent"-->
+<!--                    android:layout_height="match_parent"-->
+<!--                    android:background="@android:color/darker_gray"-->
+<!--                    android:text="連線時顯示全部畫面"-->
+<!--                    android:textSize="22dp"-->
+<!--                    android:textColor="#00ffff"-->
+<!--                    android:gravity="center"/>-->
+<!--            </LinearLayout>-->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_below="@+id/default_connecting_ll"
+                android:layout_marginTop="25dp"
+                android:layout_centerHorizontal="true"
+                android:layout_marginLeft="70dp">
+
+                <TextView
+                    android:id="@+id/cancel_tv"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="50dp"
+                    android:background="#FFFFFF"
+                    android:gravity="center"
+                    android:textColor="#000000"
+                    android:text="@string/MSG_CANCEL" />
+
+                <View
+                    android:layout_width="25dp"
+                    android:layout_height="1dp"/>
+
+                <TextView
+                    android:id="@+id/save_tv"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="50dp"
+                    android:background="#FFFFFF"
+                    android:gravity="center"
+                    android:textColor="#000000"
+                    android:text="@string/Save" />
+            </LinearLayout>
+        </RelativeLayout>
+    </ScrollView>
+</RelativeLayout>

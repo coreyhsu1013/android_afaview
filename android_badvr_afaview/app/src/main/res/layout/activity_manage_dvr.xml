@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:focusable="true"
+    android:focusableInTouchMode="true">
+
+    <RelativeLayout
+        android:id="@+id/top_rl"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp">
+
+        <TextView
+            android:id="@+id/back_tv"
+            android:layout_width="80dp"
+            android:layout_height="40dp"
+            android:layout_marginLeft="5dp"
+            android:background="@drawable/drawable_blue_fillet_square"
+            android:text="@string/MSG_CANCEL"
+            android:textColor="#346beb"
+            android:gravity="center"/>
+
+        <ImageButton
+            android:id="@+id/back_ib"
+            android:layout_width="80dp"
+            android:layout_height="40dp"
+            android:layout_marginLeft="5dp"
+            android:src="@drawable/selector_manage_dvr_back"
+            android:background="@null"
+            android:padding="0dp"
+            android:scaleType="fitXY"
+            android:visibility="invisible"/>
+
+        <TextView
+            android:id="@+id/dvr_name_tv"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_toLeftOf="@+id/top_right_actions_ll"
+            android:layout_toRightOf="@+id/back_tv"
+            android:layout_marginLeft="5dp"
+            android:layout_marginRight="5dp"
+            android:textColor="#000000"
+            android:gravity="center|end"
+            android:textSize="20dp"
+            android:lines="1"
+            android:ellipsize="end"/>
+
+        <ImageView
+            android:id="@+id/top_right_actions_iv"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_alignLeft="@+id/top_right_actions_ll"
+            android:layout_alignTop="@+id/top_right_actions_ll"
+            android:layout_alignBottom="@+id/top_right_actions_ll"
+            android:layout_alignRight="@+id/top_right_actions_ll"
+            android:src="@drawable/selector_manage_dvr_connect"
+            android:scaleType="fitXY"
+            android:visibility="gone"/>
+
+        <LinearLayout
+            android:id="@+id/top_right_actions_ll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentRight="true"
+            android:layout_marginRight="5dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/notify_iv"
+                android:layout_width="80dp"
+                android:layout_height="40dp"
+                android:visibility="gone"/>
+
+            <ImageView
+                android:id="@+id/control_iv"
+                android:layout_width="80dp"
+                android:layout_height="40dp"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/top_right_actions_notify_ll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentRight="true"
+            android:layout_marginRight="5dp"
+            android:orientation="horizontal"
+            android:visibility="invisible">
+
+            <TextView
+                android:id="@+id/notify_tv"
+                android:layout_width="80dp"
+                android:layout_height="40dp"
+                android:text="通知細節"
+                android:textColor="#346beb"
+                android:gravity="center"/>
+
+            <TextView
+                android:id="@+id/hide_notify_tv"
+                android:layout_width="80dp"
+                android:layout_height="40dp"
+                android:text="隱藏"
+                android:textColor="#346beb"
+                android:gravity="center"/>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/hide_tv"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_alignLeft="@+id/top_right_actions_ll"
+            android:layout_alignRight="@+id/top_right_actions_ll"
+            android:background="@drawable/drawable_blue_fillet_square"
+            android:text="隱藏"
+            android:textColor="#346beb"
+            android:gravity="center"
+            android:visibility="invisible"/>
+    </RelativeLayout>
+
+    <EditText
+        android:id="@+id/search_et"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_below="@+id/top_rl"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/dvr_rv"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/search_et"
+        android:layout_above="@+id/action_ll"
+        android:background="@color/background_for_inside_page"/>
+
+    <LinearLayout
+        android:id="@+id/action_ll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_alignParentBottom="true"
+        android:layout_marginBottom="1dp"
+        android:gravity="center">
+
+        <ImageButton
+            android:id="@+id/add_ib"
+            android:layout_width="80dp"
+            android:layout_height="40dp"
+            android:padding="0dp"
+            android:scaleType="fitXY"
+            android:src="@drawable/selector_manage_dvr_add" />
+
+        <ImageButton
+            android:id="@+id/edit_ib"
+            android:layout_width="80dp"
+            android:layout_height="40dp"
+            android:padding="0dp"
+            android:scaleType="fitXY"
+            android:src="@drawable/selector_manage_dvr_edit" />
+
+        <ImageButton
+            android:id="@+id/arrange_ib"
+            android:layout_width="80dp"
+            android:layout_height="40dp"
+            android:padding="0dp"
+            android:scaleType="fitXY"
+            android:src="@drawable/selector_manage_dvr_arrange" />
+
+        <ImageButton
+            android:id="@+id/connect_ib"
+            android:layout_width="80dp"
+            android:layout_height="40dp"
+            android:padding="0dp"
+            android:scaleType="fitXY"
+            android:src="@drawable/selector_manage_dvr_connect" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/finish_arrange_tv"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_alignTop="@+id/action_ll"
+        android:layout_alignRight="@+id/action_ll"
+        android:layout_alignBottom="@+id/action_ll"
+        android:layout_alignLeft="@+id/action_ll"
+        android:layout_margin="3dp"
+        android:gravity="center"
+        android:background="@drawable/drawable_blue_fillet_square"
+        android:textColor="#346beb"
+        android:text="@string/ID_FINISH_ARRANGE"
+        android:visibility="invisible"/>
+</RelativeLayout>

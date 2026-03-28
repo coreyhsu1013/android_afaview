@@ -1,0 +1,4 @@
+include ':timelineview'
+rootProject.name='Badvr'
+include ':app'
+include ':dvr'

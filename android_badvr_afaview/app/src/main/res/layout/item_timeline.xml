@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:clipChildren="false">
+
+    <com.icatchinc.timelineview.TimelineView
+        android:id="@+id/timelineView"
+        android:layout_width="100dp"
+        android:layout_height="50dp"
+        app:lineOrientation="horizontal"
+        app:lineStyle="video"
+        app:startLineColor="@color/black"/>
+
+    <RelativeLayout
+        android:layout_width="wrap_content"
+        android:layout_height="20dp"
+        android:layout_below="@+id/timelineView"
+        android:clipChildren="false">
+
+        <TextView
+            android:id="@+id/time_of_day_tv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:textSize="12sp"/>
+    </RelativeLayout>
+</RelativeLayout>

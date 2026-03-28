@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--    // Common String-->
+    <string name="MSG_YES">確定</string>
+    <string name="MSG_CANCEL">取消</string>
+    <string name="MSG_DONE">完成</string>
+    <string name="MSG_ENABLE">啟用</string>
+    <string name="MSG_SEC">秒</string>
+    <string name="MSG_MIN">分</string>
+    <string name="MSG_SAVE">儲存</string>
+
+    <!--    //MainActivity-->
+    <string name="ID_SELECT_RANGE">範圍選擇</string>
+
+    <!--    // Connection List ViewController-->
+    <string name="ID_NAVBAR_DETAIL">連線設定</string>
+    <string name="ID_NAVBAR_CONN">連線清單</string>
+    <string name="ID_NAVBAR_NOTIF">推播歷史</string>
+    <string name="ID_FINISH_ARRANGE">结束编排</string>
+
+    <!--    // Top View-->
+    <string name="ID_LABEL_MAIN_STREAM">主碼流</string>
+    <string name="ID_LABEL_SUB_STREAM">子碼流</string>
+
+    <!--    // Push Notification View-->
+    <string name="ID_NAVBAR_PUSH_NOTIFICATION">推播通知</string>
+
+    <!--    //Setting ViewController-->
+    <string name="ID_NAVBAR_CONN_ADD">新增連線</string>
+    <string name="ID_NAVBAR_CONN_EDIT">連線設定</string>
+    <string name="ID_LABEL_NAME">名稱</string>
+    <string name="ID_LABEL_HOST">主機</string>
+    <string name="ID_LABEL_PORT">埠號</string>
+    <string name="ID_LABEL_USERNAME">使用者</string>
+    <string name="ID_LABEL_PASSWD">密碼</string>
+    <string name="ID_LABEL_AUTOCONN">預設連線</string>
+    <string name="ID_BUTTON_SCAN">條碼掃描</string>
+
+    <!--    //ScanQRCode ViewController-->
+    <!--    <string name="MSG_SCAN_INFO"></string>                string name "請放置於白色方框內掃描.將 >QR Code ";-->
+
+    <!--    //Audio Selected ViewController-->
+    <string name="ID_TITLE_AUDIO_IN">音源輸入</string>
+    <string name="ID_OPTION_AUDIO_IN_AUTO">自動</string>
+    <string name="ID_OPTION_AUDIO_IN_MUTE">靜音</string>
+
+    <!--    //DVR Information-->
+    <string name="ID_TITLE_CONNECTION_INFO">系統資訊</string>
+    <string name="ID_TITLE_PRO_VERSION">升級為Pro版本</string>
+    <string name="ID_TITLE_SETTING_PROMPT">提示文字</string>
+    <string name="ID_LABEL_VERSION">版本：</string>
+    <string name="ID_LABEL_UUID">識別碼：</string>
+    <string name="ID_LABEL_TOTAL_CH">頻道：</string>
+    <string name="ID_LABEL_TOTAL_SENSOR">DI總數：</string>
+    <string name="ID_LABEL_TOTAL_RELAY">DO總數：</string>
+    
+    <!--    Prompt Text-->
+    <string name="ID_PROMPT_MANAGE_DVR">管理DVR</string>
+    <string name="ID_PROMPT_MANAGE_DVR_DETAIL">新增、修改、刪除、排列儲存的DVR</string>
+
+    <string name="ID_PROMPT_RELAY_FUNCTION">Relay功能</string>
+    <string name="ID_PROMPT_RELAY_FUNCTION_DETAIL">設定、啟動Relay功能</string>
+
+    <string name="ID_PROMPT_PTZ_FUNCTION">PTZ功能</string>
+    <string name="ID_PROMPT_PTZ_FUNCTION_DETAIL">設定、啟動PTZ功能</string>
+
+    <string name="ID_PROMPT_VOICE_FUNCTION">聲音功能</string>
+    <string name="ID_PROMPT_VOICE_FUNCTION_DETAIL">接收、關閉DVR聲源</string>
+
+    <string name="ID_PROMPT_RESET_SCREEN_FUNCTION">分割畫面功能</string>
+    <string name="ID_PROMPT_RESET_SCREEN_FUNCTION_DETAIL">切換多分割畫面</string>
+
+    <string name="ID_PROMPT_QUALITY_FUNCTION">畫質功能</string>
+    <string name="ID_PROMPT_QUALITY_FUNCTION_DETAIL">切換高、低畫質</string>
+
+    <string name="ID_PROMPT_PLAY_BACK_FUNCTION">回放功能</string>
+    <string name="ID_PROMPT_PLAY_BACK_FUNCTION_DETAIL">選擇播放已錄製的影片</string>
+
+    <string name="ID_PROMPT_NOTIFICATION_FUNCTION">通知功能</string>
+    <string name="ID_PROMPT_NOTIFICATION_FUNCTION_DETAIL">開啟、關閉通知功能</string>
+
+    <string name="ID_PROMPT_MICROPHONE_FUNCTION">麥克風功能</string>
+    <string name="ID_PROMPT_MICROPHONE_FUNCTION_DETAIL">開啟、關閉麥克風功能</string>
+
+    <string name="ID_PROMPT_SETTING_FUNCTION">設定功能</string>
+    <string name="ID_PROMPT_SETTING_FUNCTION_DETAIL">顯示已連線的DVR資訊、開啟Pro功能、顯示/關閉提示文字</string>
+
+    <string name="ID_PROMPT_ADD_DVR">新增DVR</string>
+    <string name="ID_PROMPT_ADD_DVR_DETAIL">新增DVR資訊到資料庫</string>
+
+    <string name="ID_PROMPT_EDIT_DVR">編輯DVR</string>
+    <string name="ID_PROMPT_EDIT_DVR_DETAIL">編輯已選擇到的DVR</string>
+
+    <string name="ID_PROMPT_ARRANGE_DVR">排列或刪除DVR</string>
+    <string name="ID_PROMPT_ARRANGE_DVR_DETAIL">長按任一DVR後可向上拖曳或向下拖曳改變順序\n\n對任一DVR向左或向右滑可刪除該DVR</string>
+
+    <string name="ID_PROMPT_CONNECT_DVR">連線DVR</string>
+    <string name="ID_PROMPT_CONNECT_DVR_DETAIL">連線已選擇到的DVR</string>
+
+    <string name="SUBSCRIPTION">訂閱</string>
+    <string name="YEAR">年</string>
+</resources>

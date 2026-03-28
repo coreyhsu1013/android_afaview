@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<!--    <FrameLayout-->
+<!--        android:layout_width="match_parent"-->
+<!--        android:layout_height="match_parent">-->
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <Button
+                android:id="@+id/btn_ir_rec"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="136dp"
+                android:layout_marginLeft="136dp"
+                android:text="rec"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintEnd_toStartOf="@+id/btn_ir_enter_mode" />
+
+            <Button
+                android:id="@+id/btn_ir_mock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="invisible"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_rec"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_rec" />
+
+            <Button
+                android:id="@+id/btn_ir_lock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="lock"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_enter_mode"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_mock" />
+
+            <Button
+                android:id="@+id/btn_ir_01"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="1"
+                app:layout_constraintEnd_toStartOf="@+id/btn_ir_enter_mode"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_rec" />
+
+
+            <Button
+                android:id="@+id/btn_ir_02"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="2"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_01"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_01" />
+
+
+            <Button
+                android:id="@+id/btn_ir_03"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="3"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_enter_mode"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_lock" />
+
+
+            <Button
+                android:id="@+id/btn_ir_04"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="4"
+                app:layout_constraintEnd_toStartOf="@+id/btn_ir_enter_mode"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_01" />
+
+
+            <Button
+                android:id="@+id/btn_ir_05"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="5"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_04"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_04" />
+
+            <Button
+                android:id="@+id/btn_ir_06"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="6"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_enter_mode"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_05" />
+
+            <Button
+                android:id="@+id/btn_ir_07"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="7"
+                app:layout_constraintEnd_toStartOf="@+id/btn_ir_enter_mode"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_04" />
+
+            <Button
+                android:id="@+id/btn_ir_08"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="8"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_07"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_07" />
+
+            <Button
+                android:id="@+id/btn_ir_09"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_enter_mode"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_08" />
+
+            <Button
+                android:id="@+id/btn_ir_mute"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="mute"
+                app:layout_constraintEnd_toStartOf="@+id/btn_ir_enter_mode"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_07" />
+
+            <Button
+                android:id="@+id/btn_ir_00"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_mute"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_mute" />
+
+            <Button
+                android:id="@+id/btn_ir_10_plus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="10+"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_enter_mode"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_00" />
+
+            <Button
+                android:id="@+id/btn_ir_menu_pause"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="menu"
+                app:layout_constraintEnd_toStartOf="@+id/btn_ir_enter_mode"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_mute" />
+
+            <Button
+                android:id="@+id/btn_ir_esc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ESC"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_enter_mode"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_menu_pause" />
+
+
+            <Button
+                android:id="@+id/btn_ir_up_slow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="&#9650; | slow"
+                app:layout_constraintStart_toEndOf="@id/btn_ir_menu_pause"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_menu_pause" />
+
+            <Button
+                android:id="@+id/btn_ir_left_forward"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="&#9664; | &lt;&lt;"
+                app:layout_constraintEnd_toStartOf="@+id/btn_ir_enter_mode"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_up_slow" />
+
+
+            <Button
+                android:id="@+id/btn_ir_enter_mode"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="enter"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_left_forward" />
+
+            <Button
+                android:id="@+id/btn_ir_right_forward"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="&#9654; | &gt;&gt;"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_enter_mode"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_enter_mode" />
+
+            <Button
+                android:id="@+id/btn_ir_down_stop"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="&#9660; | stop"
+                app:layout_constraintStart_toStartOf="@+id/btn_ir_enter_mode"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_enter_mode" />
+
+            <Button
+                android:id="@+id/btn_ir_play"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="play"
+                app:layout_constraintStart_toStartOf="@+id/btn_ir_left_forward"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_down_stop" />
+
+            <Button
+                android:id="@+id/btn_ir_auto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="auto"
+                app:layout_constraintStart_toStartOf="@+id/btn_ir_right_forward"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_down_stop" />
+
+            <Button
+                android:id="@+id/btn_ir_pip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="pip"
+                app:layout_constraintStart_toStartOf="@+id/btn_ir_play"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_play" />
+
+            <Button
+                android:id="@+id/btn_ir_osd"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="osd"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_pip"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_pip" />
+
+            <Button
+                android:id="@+id/btn_ir_iris_open"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="iris+"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_osd"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_osd" />
+
+            <Button
+                android:id="@+id/btn_ir_zoom"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="zoom"
+                app:layout_constraintStart_toStartOf="@+id/btn_ir_pip"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_pip" />
+
+            <Button
+                android:id="@+id/btn_ir_tour"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="tour"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_zoom"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_zoom" />
+
+            <Button
+                android:id="@+id/btn_ir_iris_close"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="iris-"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_tour"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_tour" />
+
+            <Button
+                android:id="@+id/btn_ir_4_divide"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="4 divide"
+                app:layout_constraintStart_toStartOf="@+id/btn_ir_zoom"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_zoom" />
+
+            <Button
+                android:id="@+id/btn_ir_ptz"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ptz"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_4_divide"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_4_divide" />
+
+            <Button
+                android:id="@+id/btn_ir_9_divide"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="9 divide"
+                app:layout_constraintStart_toEndOf="@+id/btn_ir_ptz"
+                app:layout_constraintTop_toTopOf="@id/btn_ir_ptz" />
+
+            <Button
+                android:id="@+id/btn_ir_13_divide"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="13 divide"
+                app:layout_constraintStart_toStartOf="@+id/btn_ir_4_divide"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_4_divide" />
+
+            <Button
+                android:id="@+id/btn_ir_16_divide"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="16 divide"
+                app:layout_constraintStart_toStartOf="@+id/btn_ir_9_divide"
+                app:layout_constraintTop_toBottomOf="@id/btn_ir_9_divide" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+<!--    </FrameLayout>-->
+</androidx.constraintlayout.widget.ConstraintLayout>

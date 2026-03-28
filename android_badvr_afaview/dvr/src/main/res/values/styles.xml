@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ToolbarButton" parent="@android:style/TextAppearance">
+        <item name="android:layout_height">70dip</item>
+        <item name="android:layout_width">80dip</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:enabled">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:paddingTop">3dip</item>
+        <item name="android:drawablePadding">0dip</item>
+    </style>
+    <style name="ToolbarButton2" parent="@android:style/TextAppearance">
+        <item name="android:layout_height">70dip</item>
+        <item name="android:layout_width">70dip</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/textCol</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:enabled">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:paddingTop">3dip</item>
+        <item name="android:drawablePadding">0dip</item>
+    </style>
+    <style name="BackupPreferenceHeader">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">25dip</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textColor">#FFF</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="background">@color/backup_pref_header_bg</item>
+        <item name="android:paddingTop">6px</item>
+        <item name="android:paddingBottom">6px</item>
+        <item name="android:paddingLeft">12px</item>
+    </style>
+
+</resources>
