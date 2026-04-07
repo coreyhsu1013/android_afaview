@@ -26,6 +26,14 @@
     <string name="notif_category_motion">Motion detection</string>
     <string name="notif_category_abnormal">Abnormal / offline</string>
     <string name="notif_category_other">Other</string>
+    <string name="settings_contact_support">Contact Support</string>
+    <string name="contact_support_title">Contact Support</string>
+    <string name="contact_support_email">Email</string>
+    <string name="contact_support_line">LINE</string>
+    <string name="contact_support_email_address">support@afaview.com</string>
+    <string name="contact_support_email_subject">AFA View support request</string>
+    <string name="contact_support_line_url">https://line.me/R/ti/p/@afaview</string>
+    <string name="contact_support_no_handler">No app available to handle this action</string>
 <!--    <string name="app_name">BADVR</string>-->
     <string name="ad_app_id">ca-app-pub-1501561622309528~1472372656</string>
     <string name="ad_id_interstitial">ca-app-pub-1501561622309528/2402310948</string>

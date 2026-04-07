@@ -11,6 +11,11 @@
     <string name="notif_category_motion">移動偵測</string>
     <string name="notif_category_abnormal">異常 / 離線</string>
     <string name="notif_category_other">其他</string>
+    <string name="settings_contact_support">聯繫客服</string>
+    <string name="contact_support_title">聯繫客服</string>
+    <string name="contact_support_email">電子郵件</string>
+    <string name="contact_support_line">LINE</string>
+    <string name="contact_support_no_handler">找不到可開啟的應用程式</string>
     <string name="MSG_YES">確定</string>
     <string name="MSG_CANCEL">取消</string>
     <string name="MSG_DONE">完成</string>

@@ -4703,7 +4703,8 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                 getString(R.string.settings_quality),
                 getString(R.string.settings_ai),
                 getString(R.string.settings_event_playback),
-                getString(R.string.settings_system_info)
+                getString(R.string.settings_system_info),
+                getString(R.string.settings_contact_support)
         };
         new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.settings_button))
@@ -4727,6 +4728,36 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                         case 5:
                             openSystemInfo();
                             break;
+                        case 6:
+                            showContactSupportDialog();
+                            break;
+                    }
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
+    }
+
+    private void showContactSupportDialog() {
+        String[] options = {
+                getString(R.string.contact_support_email),
+                getString(R.string.contact_support_line)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.contact_support_title)
+                .setItems(options, (dialog, which) -> {
+                    Intent intent;
+                    if (which == 0) {
+                        intent = new Intent(Intent.ACTION_SENDTO);
+                        intent.setData(android.net.Uri.parse("mailto:" + getString(R.string.contact_support_email_address)));
+                        intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.contact_support_email_subject));
+                    } else {
+                        intent = new Intent(Intent.ACTION_VIEW,
+                                android.net.Uri.parse(getString(R.string.contact_support_line_url)));
+                    }
+                    try {
+                        startActivity(intent);
+                    } catch (android.content.ActivityNotFoundException e) {
+                        Toast.makeText(this, R.string.contact_support_no_handler, Toast.LENGTH_SHORT).show();
                     }
                 })
                 .setNegativeButton(getString(R.string.cancel), null)
