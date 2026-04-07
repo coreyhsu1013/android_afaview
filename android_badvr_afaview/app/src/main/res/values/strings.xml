@@ -21,6 +21,11 @@
     <string name="msg_calendar_need_connect">Not connected — cannot open calendar</string>
     <string name="msg_no_record_data">No Record Data.</string>
     <string name="ai_settings_local_hint">Leave blank to use local parser (no network required)</string>
+    <string name="notif_category_section">Mute by event type</string>
+    <string name="notif_category_human">Human detection</string>
+    <string name="notif_category_motion">Motion detection</string>
+    <string name="notif_category_abnormal">Abnormal / offline</string>
+    <string name="notif_category_other">Other</string>
 <!--    <string name="app_name">BADVR</string>-->
     <string name="ad_app_id">ca-app-pub-1501561622309528~1472372656</string>
     <string name="ad_id_interstitial">ca-app-pub-1501561622309528/2402310948</string>

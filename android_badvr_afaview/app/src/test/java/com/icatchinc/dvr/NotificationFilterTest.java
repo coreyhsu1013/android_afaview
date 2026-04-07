@@ -132,46 +132,72 @@ public class NotificationFilterTest {
     // ---- shouldSuppress integration ----
 
     @Test public void shouldSuppress_defaultsToFalse() {
-        assertFalse(f.shouldSuppress(1L, 1, epochAtHour(12)));
+        assertFalse(f.shouldSuppress(null, 1L, 1, epochAtHour(12)));
     }
 
     @Test public void shouldSuppress_globalMute() {
         f.setGlobalMute(true);
-        assertTrue(f.shouldSuppress(1L, 1, epochAtHour(12)));
+        assertTrue(f.shouldSuppress(null, 1L, 1, epochAtHour(12)));
     }
 
     @Test public void shouldSuppress_deviceMute() {
         f.setDeviceMuted(1L, true);
-        assertTrue(f.shouldSuppress(1L, 1, epochAtHour(12)));
+        assertTrue(f.shouldSuppress(null, 1L, 1, epochAtHour(12)));
         // Other device unaffected
-        assertFalse(f.shouldSuppress(2L, 1, epochAtHour(12)));
+        assertFalse(f.shouldSuppress(null, 2L, 1, epochAtHour(12)));
     }
 
     @Test public void shouldSuppress_channelMute() {
         f.setChannelMuted(1L, 3, true);
-        assertTrue(f.shouldSuppress(1L, 3, epochAtHour(12)));
-        assertFalse(f.shouldSuppress(1L, 4, epochAtHour(12)));
+        assertTrue(f.shouldSuppress(null, 1L, 3, epochAtHour(12)));
+        assertFalse(f.shouldSuppress(null, 1L, 4, epochAtHour(12)));
     }
 
     @Test public void shouldSuppress_channelMute_ignoredWhenChannelMissing() {
         f.setChannelMuted(1L, 0, true);
         // channel <= 0 means "no channel"; should NOT consult per-channel mute
-        assertFalse(f.shouldSuppress(1L, -1, epochAtHour(12)));
+        assertFalse(f.shouldSuppress(null, 1L, -1, epochAtHour(12)));
     }
 
     @Test public void shouldSuppress_quietHours_inside() {
         f.setQuietHours(true, 22, 7);
-        assertTrue(f.shouldSuppress(1L, 1, epochAtHour(23)));
-        assertTrue(f.shouldSuppress(1L, 1, epochAtHour(3)));
+        assertTrue(f.shouldSuppress(null, 1L, 1, epochAtHour(23)));
+        assertTrue(f.shouldSuppress(null, 1L, 1, epochAtHour(3)));
     }
 
     @Test public void shouldSuppress_quietHours_outside() {
         f.setQuietHours(true, 22, 7);
-        assertFalse(f.shouldSuppress(1L, 1, epochAtHour(12)));
+        assertFalse(f.shouldSuppress(null, 1L, 1, epochAtHour(12)));
     }
 
     @Test public void shouldSuppress_quietHours_disabled() {
         f.setQuietHours(false, 22, 7);
-        assertFalse(f.shouldSuppress(1L, 1, epochAtHour(23)));
+        assertFalse(f.shouldSuppress(null, 1L, 1, epochAtHour(23)));
+    }
+
+    // ---- category mute ----
+
+    @Test public void shouldSuppress_categoryMute_human() {
+        f.setCategoryMuted(EventTypeClassifier.Category.HUMAN, true);
+        assertTrue(f.shouldSuppress("Human detected", 1L, 1, epochAtHour(12)));
+        assertFalse(f.shouldSuppress("Motion detected", 1L, 1, epochAtHour(12)));
+    }
+
+    @Test public void shouldSuppress_categoryMute_motion() {
+        f.setCategoryMuted(EventTypeClassifier.Category.MOTION, true);
+        assertTrue(f.shouldSuppress("移動偵測", 1L, 1, epochAtHour(12)));
+        assertFalse(f.shouldSuppress("Human detected", 1L, 1, epochAtHour(12)));
+    }
+
+    @Test public void shouldSuppress_categoryMute_abnormal() {
+        f.setCategoryMuted(EventTypeClassifier.Category.ABNORMAL, true);
+        assertTrue(f.shouldSuppress("Camera offline", 1L, 1, epochAtHour(12)));
+        assertTrue(f.shouldSuppress("異常警報", 1L, 1, epochAtHour(12)));
+    }
+
+    @Test public void shouldSuppress_categoryMute_other_default() {
+        f.setCategoryMuted(EventTypeClassifier.Category.OTHER, true);
+        assertTrue(f.shouldSuppress(null, 1L, 1, epochAtHour(12)));
+        assertTrue(f.shouldSuppress("ding", 1L, 1, epochAtHour(12)));
     }
 }

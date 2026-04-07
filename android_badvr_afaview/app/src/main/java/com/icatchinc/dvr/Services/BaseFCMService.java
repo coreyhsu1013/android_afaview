@@ -161,7 +161,7 @@ public class BaseFCMService extends FirebaseMessagingService {
             NotificationFilter filter = new NotificationFilter(this);
             // PushMessage.datetime is in seconds (legacy)
             long epochMs = message.datetime * 1000L;
-            if (filter.shouldSuppress(dvrIdLong, message.channel, epochMs)) {
+            if (filter.shouldSuppress(message.alert, dvrIdLong, message.channel, epochMs)) {
                 Log.i(TAG, "[NotificationFilter] suppressed dvrId=" + dvrIdLong
                         + " ch=" + message.channel);
                 return;

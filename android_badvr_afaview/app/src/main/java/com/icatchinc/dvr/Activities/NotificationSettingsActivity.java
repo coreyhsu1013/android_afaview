@@ -12,6 +12,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.widget.SwitchCompat;
 
+import com.icatchinc.dvr.EventTypeClassifier;
 import com.icatchinc.dvr.NotificationFilter;
 import com.icatchinc.dvr.R;
 
@@ -62,7 +63,17 @@ public class NotificationSettingsActivity extends BaseActivity {
         mQuietEndTv.setOnClickListener(v -> pickHour(false));
 
         updateQuietRangeVisibility();
+        bindCategorySwitch(R.id.cat_human_sw, EventTypeClassifier.Category.HUMAN);
+        bindCategorySwitch(R.id.cat_motion_sw, EventTypeClassifier.Category.MOTION);
+        bindCategorySwitch(R.id.cat_abnormal_sw, EventTypeClassifier.Category.ABNORMAL);
+        bindCategorySwitch(R.id.cat_other_sw, EventTypeClassifier.Category.OTHER);
         buildDeviceList();
+    }
+
+    private void bindCategorySwitch(int id, EventTypeClassifier.Category cat) {
+        SwitchCompat sw = findViewById(id);
+        sw.setChecked(mFilter.isCategoryMuted(cat));
+        sw.setOnCheckedChangeListener((b, checked) -> mFilter.setCategoryMuted(cat, checked));
     }
 
     private void updateQuietRangeVisibility() {

@@ -27,6 +27,7 @@ public class NotificationFilter {
     static final String KEY_QUIET_END_HOUR = "quiet_end_hour";     // 0..23
     static final String KEY_MUTED_DEVICES = "muted_devices";       // CSV of long
     static final String KEY_MUTED_CHANNELS = "muted_channels";     // CSV of "dvrId:channel"
+    static final String KEY_TYPE_MUTE_PREFIX = "type_mute_";       // + Category.name()
 
     private final SharedPreferences prefs;
 
@@ -147,18 +148,29 @@ public class NotificationFilter {
         prefs.edit().putString(KEY_MUTED_CHANNELS, sb.toString()).apply();
     }
 
+    public boolean isCategoryMuted(EventTypeClassifier.Category cat) {
+        return prefs.getBoolean(KEY_TYPE_MUTE_PREFIX + cat.name(), false);
+    }
+
+    public void setCategoryMuted(EventTypeClassifier.Category cat, boolean muted) {
+        prefs.edit().putBoolean(KEY_TYPE_MUTE_PREFIX + cat.name(), muted).apply();
+    }
+
     /**
      * Single decision point used by {@link com.icatchinc.dvr.Services.BaseFCMService}.
      *
+     * @param alert      raw FCM title/alert text used for category classification
      * @param dvrId      local DVR row id from DVRProvider
      * @param channel    1-based channel from FCM payload (-1 if none)
      * @param epochMs    notification timestamp in ms (uses Calendar default tz)
      * @return true if the notification should be silently dropped
      */
-    public boolean shouldSuppress(long dvrId, int channel, long epochMs) {
+    public boolean shouldSuppress(String alert, long dvrId, int channel, long epochMs) {
         if (isGlobalMute()) return true;
         if (isDeviceMuted(dvrId)) return true;
         if (channel > 0 && isChannelMuted(dvrId, channel)) return true;
+        EventTypeClassifier.Category cat = EventTypeClassifier.classify(alert);
+        if (isCategoryMuted(cat)) return true;
         if (isQuietEnabled()) {
             Calendar cal = Calendar.getInstance();
             cal.setTimeInMillis(epochMs);
