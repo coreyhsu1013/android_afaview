@@ -111,17 +111,8 @@ public class DvrAdapter extends BaseCursorAdapter<DvrAdapter.DvrViewHolder> impl
         if (mSiteManager != null) {
             long dvrIdForSite = cursor.getLong(cursor.getColumnIndexOrThrow(DVRHosts.DVR._ID));
             int siteId = mSiteManager.getDeviceSiteId(dvrIdForSite);
-            if (siteId != SiteManager.UNASSIGNED) {
-                java.util.List<SiteManager.Site> allSites = mSiteManager.getSites();
-                for (SiteManager.Site s : allSites) {
-                    if (s.id == siteId) {
-                        holder.dvr_name_tv.setText(userName + "  [" + s.name + "]");
-                        break;
-                    }
-                }
-            } else {
-                holder.dvr_name_tv.setText(userName);
-            }
+            holder.dvr_name_tv.setText(com.icatchinc.dvr.playback.SiteLabel.format(
+                    userName, siteId, mSiteManager.getSites()));
 
             // Long-press to assign device to site
             holder.front_layout.setOnLongClickListener(v -> {
