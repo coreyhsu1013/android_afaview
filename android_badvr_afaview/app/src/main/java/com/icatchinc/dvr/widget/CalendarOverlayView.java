@@ -45,7 +45,7 @@ public class CalendarOverlayView extends FrameLayout {
         void onDateSelected(Calendar cal);
     }
 
-    private static final String PREFS = "calendar_recording_days";
+    private static final String PREFS = CalendarRecordingDayCache.PREFS;
 
     private final Calendar mViewMonth = Calendar.getInstance();
     private final Calendar mSelectedDay = Calendar.getInstance();
@@ -267,41 +267,11 @@ public class CalendarOverlayView extends FrameLayout {
         return getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    private String cacheKey(int year, int month) {
-        return "rec_" + mDvrId + "_" + year + "_" + month;
-    }
-
     private int[] readCache(int year, int month) {
-        SharedPreferences p = prefs();
-        String csv = p.getString(cacheKey(year, month), null);
-        long ts = p.getLong(cacheKey(year, month) + "_ts", 0);
-        if (csv == null) return null;
-        // expire if cached on a different calendar day
-        Calendar cachedCal = Calendar.getInstance();
-        cachedCal.setTimeInMillis(ts);
-        Calendar now = Calendar.getInstance();
-        if (cachedCal.get(Calendar.YEAR) != now.get(Calendar.YEAR)
-                || cachedCal.get(Calendar.DAY_OF_YEAR) != now.get(Calendar.DAY_OF_YEAR)) {
-            return null;
-        }
-        if (csv.isEmpty()) return new int[0];
-        String[] parts = csv.split(",");
-        int[] out = new int[parts.length];
-        for (int i = 0; i < parts.length; i++) {
-            try { out[i] = Integer.parseInt(parts[i]); } catch (NumberFormatException ignore) {}
-        }
-        return out;
+        return CalendarRecordingDayCache.read(prefs(), mDvrId, year, month, System.currentTimeMillis());
     }
 
     private void writeCache(int year, int month, int[] days) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < days.length; i++) {
-            if (i > 0) sb.append(',');
-            sb.append(days[i]);
-        }
-        prefs().edit()
-                .putString(cacheKey(year, month), sb.toString())
-                .putLong(cacheKey(year, month) + "_ts", System.currentTimeMillis())
-                .apply();
+        CalendarRecordingDayCache.write(prefs(), mDvrId, year, month, days, System.currentTimeMillis());
     }
 }
