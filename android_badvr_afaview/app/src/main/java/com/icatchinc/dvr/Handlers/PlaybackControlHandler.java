@@ -62,6 +62,11 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
     public View jump_next_ib;
     public View back_to_live_tv;
 
+    // Phase 5: Day navigation
+    public View prev_day_ib;
+    public View next_day_ib;
+    public TextView day_label_tv;
+
     public View view_playback;
     public TimelineRecyclerView timeline_rv;
     public View pointer;
@@ -130,6 +135,14 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
         this.jump_next_ib = this.view_playback.findViewById(R.id.jump_next_ib);
         if (this.jump_prev_ib != null) this.jump_prev_ib.setOnClickListener(this);
         if (this.jump_next_ib != null) this.jump_next_ib.setOnClickListener(this);
+
+        // Phase 5: Day navigation bar
+        this.prev_day_ib = this.view_playback.findViewById(R.id.prev_day_ib);
+        this.next_day_ib = this.view_playback.findViewById(R.id.next_day_ib);
+        this.day_label_tv = this.view_playback.findViewById(R.id.day_label_tv);
+        if (this.prev_day_ib != null) this.prev_day_ib.setOnClickListener(this);
+        if (this.next_day_ib != null) this.next_day_ib.setOnClickListener(this);
+        if (this.day_label_tv != null) this.day_label_tv.setOnClickListener(this);
 
         // Back to LIVE button
         this.back_to_live_tv = this.view_playback.findViewById(R.id.back_to_live_tv);
@@ -464,7 +477,47 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                 jumpToAdjacentSegment(true);
                 break;
             }
+            // Phase 5: Day navigation
+            case R.id.prev_day_ib: {
+                shiftDay(-1);
+                break;
+            }
+            case R.id.next_day_ib: {
+                shiftDay(+1);
+                break;
+            }
+            case R.id.day_label_tv: {
+                this.mActivity.showCalendarOverlay();
+                break;
+            }
         }
+    }
+
+    /**
+     * Phase 5: Move current playback day by ±1 and reload that day's spans.
+     * Won't go past today.
+     */
+    public void shiftDay(int delta) {
+        Calendar cal = Calendar.getInstance();
+        cal.set(this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth - 1, this.mActivity.mCurrentDay);
+        cal.add(Calendar.DAY_OF_MONTH, delta);
+
+        Calendar today = Calendar.getInstance();
+        if (cal.after(today)) {
+            return; // don't allow future days
+        }
+
+        this.mActivity.mCurrentYear = cal.get(Calendar.YEAR);
+        this.mActivity.mCurrentMonth = cal.get(Calendar.MONTH) + 1;
+        this.mActivity.mCurrentDay = cal.get(Calendar.DAY_OF_MONTH);
+        updateDayLabel();
+        this.mActivity.goToTheDateForPlaying(cal);
+    }
+
+    public void updateDayLabel() {
+        if (this.day_label_tv == null) return;
+        this.day_label_tv.setText(String.format("%04d/%02d/%02d",
+                this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth, this.mActivity.mCurrentDay));
     }
 
     /**

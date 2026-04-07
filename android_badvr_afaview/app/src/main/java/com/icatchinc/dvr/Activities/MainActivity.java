@@ -2030,7 +2030,8 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                         if (!RemoteDVRActivity.isPlayingMode) {
                             switch (BuildConfig.FLAVOR) {
                                 case "afa":
-                                    showPlaybackSelector();
+                                    // Phase 5: skip selector overlay, go straight into playback
+                                    enterPlaybackAtMostRecent();
                                     break;
                                 default:
                                     if (getResources().getBoolean(R.bool.showPromptText)
@@ -2694,6 +2695,74 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
         msg.what = Event.PEERSTREAM_SET_ACTIVE;
         msg.arg1 = app.getPreference().getStreamActive() == 0 ? 1 : 0; //1為高畫質; 0為低畫質
         app.getEvent().sendMessage(msg);
+    }
+
+    /**
+     * Phase 5: Enter playback mode and auto-seek to the most recent recording.
+     * Replaces the AFA selector overlay flow.
+     */
+    public void enterPlaybackAtMostRecent() {
+        showPlaybackFunction(true, false);
+        // Defer auto-seek so the playback view has finished initializing
+        new Handler(Looper.getMainLooper()).postDelayed(this::autoSeekMostRecentRecording, 800);
+    }
+
+    /**
+     * Phase 5: Find the most recent day with recordings (back up to 12 months)
+     * via PeerRecordList.getRecordedDaysOfMonth, then load that day and seek
+     * to the latest segment.
+     */
+    public void autoSeekMostRecentRecording() {
+        DVRApplication app = (DVRApplication) getApplication();
+        if (app == null || !app.m_bConnected || app.getPeer() == null) return;
+
+        new Thread(() -> {
+            try {
+                remotedvr.swiftconnection.Native.PeerSDK.Peer.RecordList.PeerRecordList rl =
+                        new remotedvr.swiftconnection.Native.PeerSDK.Peer.RecordList.PeerRecordList();
+                Calendar cal = Calendar.getInstance();
+                int fy = -1, fm = -1, fd = -1;
+                for (int i = 0; i < 12; i++) {
+                    int y = cal.get(Calendar.YEAR);
+                    int m = cal.get(Calendar.MONTH) + 1;
+                    int[] days = rl.getRecordedDaysOfMonth(y, m);
+                    if (days != null && days.length > 0) {
+                        // pick max day that is <= today (in case current month)
+                        int todayDay = (i == 0) ? Calendar.getInstance().get(Calendar.DAY_OF_MONTH) : 31;
+                        int chosen = -1;
+                        for (int d : days) if (d <= todayDay && d > chosen) chosen = d;
+                        if (chosen > 0) {
+                            fy = y; fm = m; fd = chosen;
+                            break;
+                        }
+                    }
+                    cal.add(Calendar.MONTH, -1);
+                }
+                if (fy < 0) return;
+
+                final int foundYear = fy, foundMonth = fm, foundDay = fd;
+                final Calendar target = Calendar.getInstance();
+                target.set(foundYear, foundMonth - 1, foundDay, 0, 0, 0);
+                runOnUiThread(() -> {
+                    this.mCurrentYear = foundYear;
+                    this.mCurrentMonth = foundMonth;
+                    this.mCurrentDay = foundDay;
+                    if (this.mPlaybackControlHandler != null) {
+                        this.mPlaybackControlHandler.updateDayLabel();
+                    }
+                    this.goToTheDateForPlaying(target);
+                });
+            } catch (Throwable t) {
+                Log.e(TAG, "autoSeekMostRecentRecording failed", t);
+            }
+        }, "auto-seek-recent").start();
+    }
+
+    /**
+     * Phase 5: stub for calendar overlay (to be implemented in next batch).
+     */
+    public void showCalendarOverlay() {
+        Toast.makeText(this, "Calendar overlay coming next batch", Toast.LENGTH_SHORT).show();
     }
 
     public void showPlaybackFunction(boolean isFromStartBtn, boolean isForEventPlayback) {
