@@ -32,7 +32,8 @@
             android:scaleType="fitXY"
             android:padding="0dp"
             android:src="@drawable/selector_snapshot"
-            android:background="@null"/>
+            android:background="@null"
+            android:contentDescription="Snapshot"/>
 
         <ImageButton
             android:id="@+id/service_ib"
@@ -43,7 +44,8 @@
             android:scaleType="fitXY"
             android:padding="0dp"
             android:src="@drawable/selector_service"
-            android:background="@null"/>
+            android:background="@null"
+            android:contentDescription="@string/system_button"/>
     </RelativeLayout>
 
     <LinearLayout
