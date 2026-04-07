@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/calendar_overlay_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#A0000000"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="320dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="#FF263238"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- month header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/cal_prev_month_ib"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackground"
+                android:src="@drawable/ic_skip_prev"
+                android:scaleType="fitCenter"
+                android:padding="8dp"/>
+
+            <TextView
+                android:id="@+id/cal_month_label_tv"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:text="----"/>
+
+            <ImageButton
+                android:id="@+id/cal_next_month_ib"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackground"
+                android:src="@drawable/ic_skip_next"
+                android:scaleType="fitCenter"
+                android:padding="8dp"/>
+        </LinearLayout>
+
+        <!-- weekday header -->
+        <LinearLayout
+            android:id="@+id/cal_weekday_ll"
+            android:layout_width="match_parent"
+            android:layout_height="28dp"
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp"/>
+
+        <!-- day grid 7 cols x 6 rows = filled by code -->
+        <androidx.gridlayout.widget.GridLayout
+            android:id="@+id/cal_day_grid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            app:columnCount="7"
+            app:rowCount="6"
+            xmlns:app="http://schemas.android.com/apk/res-auto"/>
+
+        <!-- loading spinner -->
+        <ProgressBar
+            android:id="@+id/cal_loading_pb"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="8dp"
+            android:visibility="gone"/>
+
+        <!-- buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/cal_cancel_btn"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@android:string/cancel"
+                android:textColor="#80CBC4"/>
+
+            <Button
+                android:id="@+id/cal_confirm_btn"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="8dp"
+                android:text="@android:string/ok"
+                android:textColor="#80CBC4"/>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

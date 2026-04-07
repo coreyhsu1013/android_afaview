@@ -2759,10 +2759,37 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
     }
 
     /**
-     * Phase 5: stub for calendar overlay (to be implemented in next batch).
+     * Phase 5: show calendar overlay to pick a playback day.
      */
+    private com.icatchinc.dvr.widget.CalendarOverlayView mCalendarOverlay;
+
     public void showCalendarOverlay() {
-        Toast.makeText(this, "Calendar overlay coming next batch", Toast.LENGTH_SHORT).show();
+        if (mCalendarOverlay == null) {
+            mCalendarOverlay = new com.icatchinc.dvr.widget.CalendarOverlayView(this);
+            android.view.ViewGroup root = findViewById(android.R.id.content);
+            root.addView(mCalendarOverlay,
+                    new android.view.ViewGroup.LayoutParams(
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+        Calendar initial = Calendar.getInstance();
+        initial.set(this.mCurrentYear, this.mCurrentMonth - 1, this.mCurrentDay);
+        long dvrId = 0;
+        try {
+            DVRApplication app = (DVRApplication) getApplication();
+            if (app != null && app.getPreference() != null) {
+                dvrId = app.getPreference().getID();
+            }
+        } catch (Throwable ignore) {}
+        mCalendarOverlay.show(initial, dvrId, picked -> {
+            this.mCurrentYear = picked.get(Calendar.YEAR);
+            this.mCurrentMonth = picked.get(Calendar.MONTH) + 1;
+            this.mCurrentDay = picked.get(Calendar.DAY_OF_MONTH);
+            if (this.mPlaybackControlHandler != null) {
+                this.mPlaybackControlHandler.updateDayLabel();
+            }
+            this.goToTheDateForPlaying(picked);
+        });
     }
 
     public void showPlaybackFunction(boolean isFromStartBtn, boolean isForEventPlayback) {
