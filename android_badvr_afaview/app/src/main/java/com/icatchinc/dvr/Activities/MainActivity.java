@@ -2731,6 +2731,19 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
         if (mDownloadStatusBar != null) mDownloadStatusBar.setVisibility(View.GONE);
     }
 
+    /**
+     * Task H: when in multi-panel mode (divide > 1), hide single-channel-only
+     * controls (quick download/playback, speed). They re-appear in single view.
+     * Mute/snapshot/layout-switch stay visible regardless.
+     */
+    private void updateControlsForLayoutMode(int divide) {
+        boolean isSingleView = (divide == 1);
+        int single = isSingleView ? View.VISIBLE : View.GONE;
+        if (this.quick_download_ib != null) this.quick_download_ib.setVisibility(single);
+        if (this.quick_playback_ib != null) this.quick_playback_ib.setVisibility(single);
+        if (this.playing_speed_tv != null) this.playing_speed_tv.setVisibility(single);
+    }
+
     private void showDownloadError() {
         ensureDownloadStatusViews();
         if (mDownloadStatusBar == null) return;
@@ -3718,6 +3731,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                                     MainActivity.this.channel_tv.setText(intent.getStringExtra(remotedvr.swiftconnection.Meta.CHANNEL_NAME_KEY));
 //                            MainActivity.this.setChannelText();
                                 }
+                                MainActivity.this.updateControlsForLayoutMode(MainActivity.this.mChannelDivide);
                             }
                         });
                         break;
