@@ -4396,7 +4396,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
     private static final String KEY_NO_VIDEO = "debug_no_video";
 
     private boolean isDebugNoVideo() {
-        return getSharedPreferences(DEV_PREFS, MODE_PRIVATE).getBoolean(KEY_NO_VIDEO, false);
+        return getSharedPreferences(DEV_PREFS, MODE_PRIVATE).getBoolean(KEY_NO_VIDEO, true);
     }
 
     public void toggleDebugNoVideo() {

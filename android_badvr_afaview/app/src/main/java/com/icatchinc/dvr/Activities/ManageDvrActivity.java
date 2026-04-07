@@ -188,6 +188,17 @@ public class ManageDvrActivity extends BaseActivity implements View.OnClickListe
         };
         ItemTouchHelper itemTouchHelper = new ItemTouchHelper(simpleItemTouchCallback);
         itemTouchHelper.attachToRecyclerView(this.dvr_rv);
+
+        // Debug: auto-connect first DVR for phase-1 testing (no-video mode)
+        if (cursor != null && cursor.getCount() > 0) {
+            this.dvr_rv.postDelayed(() -> {
+                if (this.mSelectedRow < 0) {
+                    this.mSelectedRow = 0;
+                    this.mDvrAdapter.setSelectedRow(0);
+                    handleConnectDvrFunction();
+                }
+            }, 500);
+        }
     }
 
     @Override
