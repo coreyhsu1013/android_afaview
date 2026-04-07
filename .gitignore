@@ -28,3 +28,6 @@ google-services.json
 # Old build outputs / archives
 *.zip
 .claude/
+
+# Project docs (kept locally, not version-controlled)
+docs/
