@@ -9,10 +9,15 @@ import static remotedvr.swiftconnection.Meta.UPLOAD_DATE_KEY;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.TimePickerDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Point;
@@ -35,9 +40,11 @@ import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 import android.view.WindowMetrics;
+import android.widget.CheckBox;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
@@ -67,6 +74,10 @@ import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.FirebaseApp;
 import com.icatchinc.dvr.AdUtil;
+import com.icatchinc.dvr.LineNotifyHelper;
+import com.icatchinc.dvr.ai.AiCommand;
+import com.icatchinc.dvr.ai.AiCommandDispatcher;
+import com.icatchinc.dvr.ai.AiCommandService;
 import com.icatchinc.dvr.Adapters.FunctionsAdapter;
 import com.icatchinc.dvr.Adapters.RootTimelineAdapter;
 import com.icatchinc.dvr.Adapters.SpacesItemDecoration;
@@ -116,6 +127,7 @@ import okhttp3.Response;
 import remotedvr.swiftconnection.GLPanel;
 import remotedvr.swiftconnection.Native.DisplayActivity;
 import remotedvr.swiftconnection.Native.Event;
+import remotedvr.swiftconnection.Native.PeerSDK.Peer.IO.PeerRelay;
 import remotedvr.swiftconnection.Native.PushNotificationWatchType;
 import remotedvr.swiftconnection.dvr.AppUtility;
 import remotedvr.swiftconnection.dvr.BackupActivity;
@@ -205,6 +217,21 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
     public EventPlaybackControlHandler mEventPlaybackControlHandler;
     public PTZControlHandler mPtzControlHandler;
     public PTZHorizontalControlHandler mPtzHorizontalControlHandler;
+
+    // Phase 1: New UI elements
+    LinearLayout speed_control_ll;
+    TextView speed_1x_tv, speed_2x_tv, speed_4x_tv, speed_8x_tv;
+    ImageButton quick_playback_ib, quick_download_ib;
+    ImageButton voice_search_ib;
+    private boolean m_is_muted = false;
+
+    // Phase 2: Auto quality adjustment
+    private Handler mAutoQualityHandler;
+    private Runnable mAutoQualityRunnable;
+    private boolean mAutoQualityEnabled = true;
+    private static final long AUTO_QUALITY_CHECK_INTERVAL = 5000; // 5 sec
+    private static final long LOW_BANDWIDTH_THRESHOLD = 50000; // 50KB/s → switch to LQ
+    private static final long HIGH_BANDWIDTH_THRESHOLD = 150000; // 150KB/s → switch to HQ
 
     TextView dvr_name_tv;
     TextView channel_tv;
@@ -599,6 +626,21 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
 
         setContentView(R.layout.activity_main);
         this.initUI(false, newConfig.orientation);
+
+        // Phase 1: Auto fullscreen in landscape
+        if (newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            getWindow().getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+            if (this.top_main_rl != null) this.top_main_rl.setVisibility(View.GONE);
+            if (this.bottom_rl != null) this.bottom_rl.setVisibility(View.GONE);
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            if (this.top_main_rl != null) this.top_main_rl.setVisibility(View.VISIBLE);
+            if (this.bottom_rl != null) this.bottom_rl.setVisibility(View.VISIBLE);
+        }
+
         super.onConfigurationChanged(newConfig);
     }
 
@@ -626,6 +668,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
             Log.e(TAG, ex.toString());
         }
 
+        this.stopAutoQualityMonitor();
         this.handleDisconnectedAction();
         super.onDestroy();
     }
@@ -727,6 +770,12 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                 case Meta.GO_TO_SYSTEM_INFO_VIEW_REQUEST:
 
                     break;
+
+                case REQUEST_VOICE_SEARCH:
+                    if (data != null) {
+                        handleVoiceResult(data);
+                    }
+                    break;
             }
         }
         super.onActivityResult(requestCode, resultCode, newIntent);
@@ -786,6 +835,12 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
         this.connected_status_time_tv = this.findViewById(R.id.connected_status_time_tv);
         this.top_main_rl = this.findViewById(R.id.top_main_rl);
         this.logo_iv = this.findViewById(R.id.logo_iv);
+        this.logo_iv.setOnLongClickListener(v -> {
+            showSettingsDialog();
+            return true;
+        });
+        this.mIsSeniorMode = UI_MODE_SENIOR.equals(
+                getSharedPreferences(UI_MODE_PREFS, MODE_PRIVATE).getString(UI_MODE_KEY, UI_MODE_NORMAL));
         this.bottom_rl = this.findViewById(R.id.bottom_rl);
 
         this.resetGLView(orientation);
@@ -818,6 +873,40 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                 }
 
                 this.mEventPlaybackControlHandler.setDate();
+
+                // Phase 1: Init speed control bar
+                this.speed_control_ll = this.findViewById(R.id.speed_control_ll);
+                this.speed_1x_tv = this.findViewById(R.id.speed_1x_tv);
+                this.speed_2x_tv = this.findViewById(R.id.speed_2x_tv);
+                this.speed_4x_tv = this.findViewById(R.id.speed_4x_tv);
+                this.speed_8x_tv = this.findViewById(R.id.speed_8x_tv);
+                if (this.speed_1x_tv != null) this.speed_1x_tv.setOnClickListener(this);
+                if (this.speed_2x_tv != null) this.speed_2x_tv.setOnClickListener(this);
+                if (this.speed_4x_tv != null) this.speed_4x_tv.setOnClickListener(this);
+                if (this.speed_8x_tv != null) this.speed_8x_tv.setOnClickListener(this);
+
+                // Phase 1: Init quick action buttons
+                this.quick_playback_ib = this.findViewById(R.id.quick_playback_ib);
+                this.quick_download_ib = this.findViewById(R.id.quick_download_ib);
+                if (this.quick_playback_ib != null) this.quick_playback_ib.setOnClickListener(this);
+                if (this.quick_download_ib != null) this.quick_download_ib.setOnClickListener(this);
+
+                // Phase 4: Voice AI search button
+                this.voice_search_ib = this.findViewById(R.id.voice_search_ib);
+                if (this.voice_search_ib != null) this.voice_search_ib.setOnClickListener(this);
+
+                // Phase 1: Restore mute state
+                this.m_is_muted = this.getSharedPreferences("afa_prefs", MODE_PRIVATE)
+                        .getBoolean("is_muted", false);
+
+                // Phase 2: Start auto quality monitor
+                startAutoQualityMonitor();
+
+                // Phase 3: Apply UI mode (normal/senior)
+                if (this.mIsSeniorMode) {
+                    applySeniorMode();
+                }
+
                 break;
             case "badvr":
                 this.pointer = this.findViewById(R.id.pointer);
@@ -903,6 +992,13 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                 if (this.kbps_rl != null) {
                     this.kbps_rl.setVisibility(View.GONE);
                 }
+            }
+        }
+        else if (!app.m_bConnected && !app.m_bErrOccurred && this.mPendingConnectionDVRname != null) {
+            // Phase 1: Yellow connecting state (retrying / not yet connected, no error)
+            Glide.with(this).load(R.drawable.btn_connecting).into(this.connected_status_iv);
+            if (this.dvr_name_tv != null) {
+                this.dvr_name_tv.setText(this.getString(R.string.connection_unstable));
             }
         }
         else {
@@ -1321,6 +1417,16 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
             case BottomType_Live:
                 MainActivity.this.bottom_rl.setVisibility(View.VISIBLE);
                 MainActivity.this.functions_rv.setVisibility(View.VISIBLE);
+                // Phase 1: Hide speed control, show quick playback, hide quick download
+                if (MainActivity.this.speed_control_ll != null) {
+                    MainActivity.this.speed_control_ll.setVisibility(View.GONE);
+                }
+                if (MainActivity.this.quick_playback_ib != null) {
+                    MainActivity.this.quick_playback_ib.setVisibility(View.VISIBLE);
+                }
+                if (MainActivity.this.quick_download_ib != null) {
+                    MainActivity.this.quick_download_ib.setVisibility(View.GONE);
+                }
                 if (currentOrientation == Configuration.ORIENTATION_PORTRAIT) {
                     /*
                     banner_AdView.setVisibility(View.VISIBLE);
@@ -1340,6 +1446,24 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                         break;
                     case "afa":
                         MainActivity.this.mPlaybackControlHandler.view_playback.setVisibility(View.VISIBLE);
+                        // Hide old time selection UI — use unified DayTimelineView selector instead
+                        if (MainActivity.this.mPlaybackControlHandler.selected_ll != null) {
+                            MainActivity.this.mPlaybackControlHandler.selected_ll.setVisibility(View.GONE);
+                        }
+                        if (MainActivity.this.mPlaybackControlHandler.playback_time_rl != null) {
+                            MainActivity.this.mPlaybackControlHandler.playback_time_rl.setVisibility(View.GONE);
+                        }
+                        // Phase 1: Show speed control + quick download, hide quick playback
+                        if (MainActivity.this.speed_control_ll != null) {
+                            MainActivity.this.speed_control_ll.setVisibility(View.VISIBLE);
+                            updateSpeedButtonHighlight(1.0);
+                        }
+                        if (MainActivity.this.quick_playback_ib != null) {
+                            MainActivity.this.quick_playback_ib.setVisibility(View.GONE);
+                        }
+                        if (MainActivity.this.quick_download_ib != null) {
+                            MainActivity.this.quick_download_ib.setVisibility(View.VISIBLE);
+                        }
                         break;
                 }
                 break;
@@ -1439,6 +1563,20 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                 }
                 if (MainActivity.this.mPtzHorizontalControlHandler != null) {
                     MainActivity.this.mPtzHorizontalControlHandler.view_ptz.setVisibility(View.INVISIBLE);
+                }
+                // Phase 1: Hide speed control bar and quick action buttons
+                if (MainActivity.this.speed_control_ll != null) {
+                    MainActivity.this.speed_control_ll.setVisibility(View.GONE);
+                }
+                if (MainActivity.this.quick_playback_ib != null) {
+                    MainActivity.this.quick_playback_ib.setVisibility(View.GONE);
+                }
+                if (MainActivity.this.quick_download_ib != null) {
+                    MainActivity.this.quick_download_ib.setVisibility(View.GONE);
+                }
+                // Hide playback selector
+                if (MainActivity.this.mPlaybackSelectorView != null) {
+                    MainActivity.this.mPlaybackSelectorView.setVisibility(View.INVISIBLE);
                 }
                 break;
         }
@@ -1624,6 +1762,40 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                 break;
             }
 
+            // Phase 1: Speed control buttons
+            case R.id.speed_1x_tv: {
+                setPlaybackSpeed(app, 1.0);
+                break;
+            }
+            case R.id.speed_2x_tv: {
+                setPlaybackSpeed(app, 2.0);
+                break;
+            }
+            case R.id.speed_4x_tv: {
+                setPlaybackSpeed(app, 4.0);
+                break;
+            }
+            case R.id.speed_8x_tv: {
+                setPlaybackSpeed(app, 8.0);
+                break;
+            }
+
+            // Phase 1: Quick action buttons
+            case R.id.quick_playback_ib: {
+                startQuickPlayback();
+                break;
+            }
+            case R.id.quick_download_ib: {
+                startQuickDownload();
+                break;
+            }
+
+            // Phase 4: Voice AI search
+            case R.id.voice_search_ib: {
+                startVoiceSearch();
+                break;
+            }
+
             case R.id.function_ib: {
                 if (this.isNeedToFilterClicking) {
                     return;
@@ -1668,36 +1840,31 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                     }
                     case 1: {
                         if (!RemoteDVRActivity.isPlayingMode) {
-                            if (getResources().getBoolean(R.bool.showPromptText)
-                                    && Utilities.getPromptTextSwitch(this)) {
-                                View rootView = this.findViewById(android.R.id.content).getRootView();
-                                new MaterialTapTargetPrompt.Builder(this)
-                                        .setTarget(v)
-                                        .setClipToView(rootView)
-                                        .setPrimaryText(this.getString(R.string.ID_PROMPT_RELAY_FUNCTION))
-                                        .setSecondaryText(this.getString(R.string.ID_PROMPT_RELAY_FUNCTION_DETAIL))
-                                        .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
-                                            @Override
-                                            public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
-                                                if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
-                                                    //ToDo Something
+                            // Phase 2: Show relay (gate) control dialog
+                            if ("afa".equals(BuildConfig.FLAVOR)) {
+                                showRelayControlDialog(app);
+                            } else {
+                                if (getResources().getBoolean(R.bool.showPromptText)
+                                        && Utilities.getPromptTextSwitch(this)) {
+                                    View rootView = this.findViewById(android.R.id.content).getRootView();
+                                    new MaterialTapTargetPrompt.Builder(this)
+                                            .setTarget(v)
+                                            .setClipToView(rootView)
+                                            .setPrimaryText(this.getString(R.string.ID_PROMPT_RELAY_FUNCTION))
+                                            .setSecondaryText(this.getString(R.string.ID_PROMPT_RELAY_FUNCTION_DETAIL))
+                                            .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
+                                                @Override
+                                                public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
                                                 }
-                                            }
-                                        })
-                                        .show();
+                                            })
+                                            .show();
+                                }
                             }
                         } else {
                             Message msg = Message.obtain();
                             msg.what = Event.PEERSTREAM_REWIND_RESTORE;
                             app.getEvent().sendMessage(msg);
                         }
-//                        else {
-//                            if (!this.isShowingRelay) {
-//
-//                            } else {
-//
-//                            }
-//                        }
                         break;
                     }
                     case 2: {
@@ -1731,7 +1898,10 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                     }
                     case 3:
                         if (!RemoteDVRActivity.isPlayingMode) {
-                            if (getResources().getBoolean(R.bool.showPromptText)
+                            // Phase 1: Simple mute toggle for AFA
+                            if ("afa".equals(BuildConfig.FLAVOR)) {
+                                this.toggleMute();
+                            } else if (getResources().getBoolean(R.bool.showPromptText)
                                     && Utilities.getPromptTextSwitch(this)) {
                                 View rootView = this.findViewById(android.R.id.content).getRootView();
                                 new MaterialTapTargetPrompt.Builder(this)
@@ -1783,98 +1953,100 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                         }
                         break;
                     case 4:
-                        if (!RemoteDVRActivity.isPlayingMode) {
-                            if (getResources().getBoolean(R.bool.showPromptText)
-                                    && Utilities.getPromptTextSwitch(this)) {
-                                View rootView = this.findViewById(android.R.id.content).getRootView();
-                                new MaterialTapTargetPrompt.Builder(this)
-                                        .setTarget(v)
-                                        .setClipToView(rootView)
-                                        .setPrimaryText(this.getString(R.string.ID_PROMPT_RESET_SCREEN_FUNCTION))
-                                        .setSecondaryText(this.getString(R.string.ID_PROMPT_RESET_SCREEN_FUNCTION_DETAIL))
-                                        .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
-                                            @Override
-                                            public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
-                                                if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
-                                                    MainActivity.this.showResetScreenFunction();
-                                                }
-                                            }
-                                        })
-                                        .show();
-                            } else {
-                                MainActivity.this.showResetScreenFunction();
-                            }
-                        } else {
-                            if (Configuration.ORIENTATION_LANDSCAPE == this.getResources().getConfiguration().orientation) {
-                                this.stopPlayingMode();
-                            } else {
+                        switch (BuildConfig.FLAVOR) {
+                            case "afa":
+                                toggleSplitScreen();
+                                break;
+                            default:
+                                if (!RemoteDVRActivity.isPlayingMode) {
+                                    if (getResources().getBoolean(R.bool.showPromptText)
+                                            && Utilities.getPromptTextSwitch(this)) {
+                                        View rootView = this.findViewById(android.R.id.content).getRootView();
+                                        new MaterialTapTargetPrompt.Builder(this)
+                                                .setTarget(v)
+                                                .setClipToView(rootView)
+                                                .setPrimaryText(this.getString(R.string.ID_PROMPT_RESET_SCREEN_FUNCTION))
+                                                .setSecondaryText(this.getString(R.string.ID_PROMPT_RESET_SCREEN_FUNCTION_DETAIL))
+                                                .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
+                                                    @Override
+                                                    public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
+                                                        if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
+                                                            MainActivity.this.showResetScreenFunction();
+                                                        }
+                                                    }
+                                                })
+                                                .show();
+                                    } else {
+                                        MainActivity.this.showResetScreenFunction();
+                                    }
+                                } else {
+                                    if (Configuration.ORIENTATION_LANDSCAPE == this.getResources().getConfiguration().orientation) {
+                                        this.stopPlayingMode();
+                                    } else {
+                                        MainActivity.this.showResetScreenFunction();
+                                    }
+                                }
+                                break;
+                        }
+                        break;
+                    case 5: {
+                        switch (BuildConfig.FLAVOR) {
+                            case "afa":
+                                startVoiceSearch();
+                                break;
+                            default:
                                 if (getResources().getBoolean(R.bool.showPromptText)
                                         && Utilities.getPromptTextSwitch(this)) {
                                     View rootView = this.findViewById(android.R.id.content).getRootView();
                                     new MaterialTapTargetPrompt.Builder(this)
                                             .setTarget(v)
                                             .setClipToView(rootView)
-                                            .setPrimaryText(this.getString(R.string.ID_PROMPT_RESET_SCREEN_FUNCTION))
-                                            .setSecondaryText(this.getString(R.string.ID_PROMPT_RESET_SCREEN_FUNCTION_DETAIL))
+                                            .setPrimaryText(this.getString(R.string.ID_PROMPT_QUALITY_FUNCTION))
+                                            .setSecondaryText(this.getString(R.string.ID_PROMPT_QUALITY_FUNCTION_DETAIL))
                                             .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
                                                 @Override
                                                 public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
                                                     if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
-                                                        MainActivity.this.showResetScreenFunction();
+                                                        MainActivity.this.showQualityFunction();
                                                     }
                                                 }
                                             })
                                             .show();
                                 } else {
-                                    MainActivity.this.showResetScreenFunction();
+                                    MainActivity.this.showQualityFunction();
                                 }
-                            }
-                        }
-                        break;
-                    case 5: {
-                        if (getResources().getBoolean(R.bool.showPromptText)
-                                && Utilities.getPromptTextSwitch(this)) {
-                            View rootView = this.findViewById(android.R.id.content).getRootView();
-                            new MaterialTapTargetPrompt.Builder(this)
-                                    .setTarget(v)
-                                    .setClipToView(rootView)
-                                    .setPrimaryText(this.getString(R.string.ID_PROMPT_QUALITY_FUNCTION))
-                                    .setSecondaryText(this.getString(R.string.ID_PROMPT_QUALITY_FUNCTION_DETAIL))
-                                    .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
-                                        @Override
-                                        public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
-                                            if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
-                                                MainActivity.this.showQualityFunction();
-                                            }
-                                        }
-                                    })
-                                    .show();
-                        } else {
-                            MainActivity.this.showQualityFunction();
+                                break;
                         }
                         break;
                     }
                     case 6: {
                         if (!RemoteDVRActivity.isPlayingMode) {
-                            if (getResources().getBoolean(R.bool.showPromptText)
-                                    && Utilities.getPromptTextSwitch(this)) {
-                                View rootView = this.findViewById(android.R.id.content).getRootView();
-                                new MaterialTapTargetPrompt.Builder(this)
-                                        .setTarget(v)
-                                        .setClipToView(rootView)
-                                        .setPrimaryText(this.getString(R.string.ID_PROMPT_PLAY_BACK_FUNCTION))
-                                        .setSecondaryText(this.getString(R.string.ID_PROMPT_PLAY_BACK_FUNCTION_DETAIL))
-                                        .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
-                                            @Override
-                                            public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
-                                                if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
-                                                    MainActivity.this.showPlaybackFunction(true, false);
-                                                }
-                                            }
-                                        })
-                                        .show();
-                            } else {
-                                MainActivity.this.showPlaybackFunction(true, false);
+                            switch (BuildConfig.FLAVOR) {
+                                case "afa":
+                                    showPlaybackSelector();
+                                    break;
+                                default:
+                                    if (getResources().getBoolean(R.bool.showPromptText)
+                                            && Utilities.getPromptTextSwitch(this)) {
+                                        View rootView = this.findViewById(android.R.id.content).getRootView();
+                                        new MaterialTapTargetPrompt.Builder(this)
+                                                .setTarget(v)
+                                                .setClipToView(rootView)
+                                                .setPrimaryText(this.getString(R.string.ID_PROMPT_PLAY_BACK_FUNCTION))
+                                                .setSecondaryText(this.getString(R.string.ID_PROMPT_PLAY_BACK_FUNCTION_DETAIL))
+                                                .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
+                                                    @Override
+                                                    public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
+                                                        if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
+                                                            MainActivity.this.showPlaybackFunction(true, false);
+                                                        }
+                                                    }
+                                                })
+                                                .show();
+                                    } else {
+                                        MainActivity.this.showPlaybackFunction(true, false);
+                                    }
+                                    break;
                             }
                         } else {
                             if (Configuration.ORIENTATION_LANDSCAPE == this.getResources().getConfiguration().orientation) {
@@ -1913,7 +2085,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                                     }
                                     break;
                                 case "afa":
-                                    MainActivity.this.showPlaybackFunction(true, true);
+                                    MainActivity.this.showVoiceFunction();
                                     break;
                             }
 
@@ -1944,108 +2116,104 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                         break;
                     }
                     case 8: {
-                        if (RemoteDVRActivity.isPlayingMode) {
-                            if (Configuration.ORIENTATION_LANDSCAPE == this.getResources().getConfiguration().orientation) {
-                                if (getResources().getBoolean(R.bool.showPromptText)
-                                        && Utilities.getPromptTextSwitch(this)) {
-                                    View rootView = this.findViewById(android.R.id.content).getRootView();
-                                    new MaterialTapTargetPrompt.Builder(this)
-                                            .setTarget(v)
-                                            .setClipToView(rootView)
-                                            .setPrimaryText(this.getString(R.string.ID_PROMPT_RESET_SCREEN_FUNCTION))
-                                            .setSecondaryText(this.getString(R.string.ID_PROMPT_RESET_SCREEN_FUNCTION_DETAIL))
-                                            .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
-                                                @Override
-                                                public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
-                                                    if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
-                                                        MainActivity.this.showResetScreenFunction();
-                                                    }
-                                                }
-                                            })
-                                            .show();
-                                } else {
-                                    MainActivity.this.showResetScreenFunction();
+                        switch (BuildConfig.FLAVOR) {
+                            case "afa":
+                                startQuickDownload();
+                                break;
+                            default:
+                                if (RemoteDVRActivity.isPlayingMode) {
+                                    if (Configuration.ORIENTATION_LANDSCAPE == this.getResources().getConfiguration().orientation) {
+                                        if (getResources().getBoolean(R.bool.showPromptText)
+                                                && Utilities.getPromptTextSwitch(this)) {
+                                            View rootView = this.findViewById(android.R.id.content).getRootView();
+                                            new MaterialTapTargetPrompt.Builder(this)
+                                                    .setTarget(v)
+                                                    .setClipToView(rootView)
+                                                    .setPrimaryText(this.getString(R.string.ID_PROMPT_RESET_SCREEN_FUNCTION))
+                                                    .setSecondaryText(this.getString(R.string.ID_PROMPT_RESET_SCREEN_FUNCTION_DETAIL))
+                                                    .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
+                                                        @Override
+                                                        public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
+                                                            if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
+                                                                MainActivity.this.showResetScreenFunction();
+                                                            }
+                                                        }
+                                                    })
+                                                    .show();
+                                        } else {
+                                            MainActivity.this.showResetScreenFunction();
+                                        }
+                                    } else {
+                                        if (app == null || !app.m_bConnected) {
+                                            return;
+                                        }
+                                        this.showBackupFunction();
+                                    }
                                 }
-                            } else {
-                                if (app == null || !app.m_bConnected) {
-                                    return;
-                                }
-
-                                this.showBackupFunction();
-                            }
+                                break;
                         }
                         break;
                     }
                     case 9: {
-                        if (!RemoteDVRActivity.isPlayingMode) {
-                            if (AppUtility.getBooleanForNeedingFilterHardwareDecoding(this) && !app.m_bConnected) {
-                                return;
-                            }
-
-                            if (getResources().getBoolean(R.bool.showPromptText)
-                                    && Utilities.getPromptTextSwitch(this)) {
-                                View rootView = this.findViewById(android.R.id.content).getRootView();
-                                new MaterialTapTargetPrompt.Builder(this)
-                                        .setTarget(v)
-                                        .setClipToView(rootView)
-                                        .setPrimaryText(this.getString(R.string.ID_PROMPT_SETTING_FUNCTION))
-                                        .setSecondaryText(this.getString(R.string.ID_PROMPT_SETTING_FUNCTION_DETAIL))
-                                        .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
-                                            @Override
-                                            public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
-                                                if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
-                                                    if (app.m_bConnected) {
-                                                        HashMap<String, Object> sentMap = new HashMap<>();
-
-                                                        String key = "";
-                                                        switch (BuildConfig.FLAVOR) {
-                                                            case "badvr":
-                                                                key = remotedvr.swiftconnection.Meta.IS_NEEDED_TO_SHOW_SETTING_PROMPT;
-                                                                break;
-                                                            case "afa":
-                                                                key = remotedvr.swiftconnection.Meta.IS_NEEDED_TO_SHOW_SYSTEM_INFO;
-                                                                break;
-                                                        }
-                                                        sentMap.put(key, Boolean.valueOf(true));
-                                                        MainActivity.this.pauseStreamView(true, sentMap);
-                                                    }
-                                                    else {
-                                                        Intent intent1 = new Intent(MainActivity.this, SystemInfoViewActivity.class);
-                                                        intent1.putExtra(Meta.IS_PUSH_NOTIFICATION_REGISTERED_KEY, MainActivity.this.IsPushNotificationRegistered());
-                                                        MainActivity.this.startActivityForResult(intent1, Meta.GO_TO_SYSTEM_INFO_VIEW_REQUEST);
-                                                    }
-                                                }
-                                            }
-                                        })
-                                        .show();
-                            } else {
-                                if (app.m_bConnected) {
-                                    HashMap<String, Object> sentMap = new HashMap<>();
-                                    String key = "";
-                                    switch (BuildConfig.FLAVOR) {
-                                        case "badvr":
-                                            key = remotedvr.swiftconnection.Meta.IS_NEEDED_TO_SHOW_SETTING_PROMPT;
-                                            break;
-                                        case "afa":
-                                            key = remotedvr.swiftconnection.Meta.IS_NEEDED_TO_SHOW_SYSTEM_INFO;
-                                            break;
+                        switch (BuildConfig.FLAVOR) {
+                            case "afa":
+                                showSettingsDialog();
+                                break;
+                            default:
+                                if (!RemoteDVRActivity.isPlayingMode) {
+                                    if (AppUtility.getBooleanForNeedingFilterHardwareDecoding(this) && !app.m_bConnected) {
+                                        return;
                                     }
-                                    sentMap.put(key, Boolean.valueOf(true));
-                                    MainActivity.this.pauseStreamView(true, sentMap);
+
+                                    if (getResources().getBoolean(R.bool.showPromptText)
+                                            && Utilities.getPromptTextSwitch(this)) {
+                                        View rootView = this.findViewById(android.R.id.content).getRootView();
+                                        new MaterialTapTargetPrompt.Builder(this)
+                                                .setTarget(v)
+                                                .setClipToView(rootView)
+                                                .setPrimaryText(this.getString(R.string.ID_PROMPT_SETTING_FUNCTION))
+                                                .setSecondaryText(this.getString(R.string.ID_PROMPT_SETTING_FUNCTION_DETAIL))
+                                                .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
+                                                    @Override
+                                                    public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
+                                                        if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
+                                                            if (app.m_bConnected) {
+                                                                HashMap<String, Object> sentMap = new HashMap<>();
+                                                                String key = remotedvr.swiftconnection.Meta.IS_NEEDED_TO_SHOW_SETTING_PROMPT;
+                                                                sentMap.put(key, Boolean.valueOf(true));
+                                                                MainActivity.this.pauseStreamView(true, sentMap);
+                                                            }
+                                                            else {
+                                                                Intent intent1 = new Intent(MainActivity.this, SystemInfoViewActivity.class);
+                                                                intent1.putExtra(Meta.IS_PUSH_NOTIFICATION_REGISTERED_KEY, MainActivity.this.IsPushNotificationRegistered());
+                                                                MainActivity.this.startActivityForResult(intent1, Meta.GO_TO_SYSTEM_INFO_VIEW_REQUEST);
+                                                            }
+                                                        }
+                                                    }
+                                                })
+                                                .show();
+                                    } else {
+                                        if (app.m_bConnected) {
+                                            HashMap<String, Object> sentMap = new HashMap<>();
+                                            String key = remotedvr.swiftconnection.Meta.IS_NEEDED_TO_SHOW_SETTING_PROMPT;
+                                            sentMap.put(key, Boolean.valueOf(true));
+                                            MainActivity.this.pauseStreamView(true, sentMap);
+                                        }
+                                        else {
+                                            Intent intent1 = new Intent(MainActivity.this, SystemInfoViewActivity.class);
+                                            intent1.putExtra(Meta.IS_PUSH_NOTIFICATION_REGISTERED_KEY, MainActivity.this.IsPushNotificationRegistered());
+                                            MainActivity.this.startActivityForResult(intent1, Meta.GO_TO_SYSTEM_INFO_VIEW_REQUEST);
+                                        }
+                                    }
+                                } else {
+                                    if (Configuration.ORIENTATION_LANDSCAPE == this.getResources().getConfiguration().orientation) {
+                                    } else {
+                                        ChosenOptionTwoDialog forwardDialog = new ChosenOptionTwoDialog(this, R.layout.dialog_choose_option_two, ChosenOptionTwoDialog.ChosenType.Forward);
+                                        forwardDialog.setCancelable(false);
+                                        forwardDialog.show();
+                                    }
                                 }
-                                else {
-                                    Intent intent1 = new Intent(MainActivity.this, SystemInfoViewActivity.class);
-                                    intent1.putExtra(Meta.IS_PUSH_NOTIFICATION_REGISTERED_KEY, MainActivity.this.IsPushNotificationRegistered());
-                                    MainActivity.this.startActivityForResult(intent1, Meta.GO_TO_SYSTEM_INFO_VIEW_REQUEST);
-                                }
-                            }
-                        } else {
-                            if (Configuration.ORIENTATION_LANDSCAPE == this.getResources().getConfiguration().orientation) {
-                            } else {
-                                ChosenOptionTwoDialog forwardDialog = new ChosenOptionTwoDialog(this, R.layout.dialog_choose_option_two, ChosenOptionTwoDialog.ChosenType.Forward);
-                                forwardDialog.setCancelable(false);
-                                forwardDialog.show();
-                            }
+                                break;
                         }
                         break;
                     }
@@ -2202,6 +2370,299 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                 msg.what = Event.PEERSTREAM_SOUND_OFF;
                 app.getEvent().sendMessage(msg);
             }
+        }
+    }
+
+    /**
+     * Unified playback dialog — 24-hour timeline with quick buttons and date navigation.
+     * Replaces the old calendar-based flow for AFA flavor.
+     */
+    private Calendar mPlaybackDialogDate = Calendar.getInstance();
+
+    private View mPlaybackSelectorView;
+
+    private void showPlaybackSelector() {
+        DVRApplication app = (DVRApplication) this.getApplication();
+        if (app == null || !app.m_bConnected) return;
+
+        mPlaybackDialogDate = Calendar.getInstance();
+
+        // Hide function grid, show inline selector
+        if (this.functions_rv != null) this.functions_rv.setVisibility(View.INVISIBLE);
+
+        mPlaybackSelectorView = this.findViewById(R.id.view_playback_selector);
+        if (mPlaybackSelectorView == null) return;
+        mPlaybackSelectorView.setVisibility(View.VISIBLE);
+
+        com.icatchinc.dvr.widget.DayTimelineView timeline = mPlaybackSelectorView.findViewById(R.id.sel_day_timeline);
+        TextView dateLabelTv = mPlaybackSelectorView.findViewById(R.id.sel_date_label_tv);
+        TextView prevDayTv = mPlaybackSelectorView.findViewById(R.id.sel_prev_day_tv);
+        TextView nextDayTv = mPlaybackSelectorView.findViewById(R.id.sel_next_day_tv);
+        TextView selectedTimeTv = mPlaybackSelectorView.findViewById(R.id.sel_selected_time_tv);
+        TextView quick10m = mPlaybackSelectorView.findViewById(R.id.sel_quick_10m_tv);
+        TextView quick30m = mPlaybackSelectorView.findViewById(R.id.sel_quick_30m_tv);
+        TextView quick1h = mPlaybackSelectorView.findViewById(R.id.sel_quick_1h_tv);
+        TextView quick3h = mPlaybackSelectorView.findViewById(R.id.sel_quick_3h_tv);
+        TextView cancelTv = mPlaybackSelectorView.findViewById(R.id.sel_cancel_tv);
+        TextView playTv = mPlaybackSelectorView.findViewById(R.id.sel_play_tv);
+        TextView liveTv = mPlaybackSelectorView.findViewById(R.id.sel_live_tv);
+        View quickButtonsLl = mPlaybackSelectorView.findViewById(R.id.sel_quick_buttons_ll);
+
+        final int[] pickedHour = {-1};
+        final int[] pickedMinute = {0};
+        final int[] pickedSecond = {0};
+
+        // Close selector and restore function grid
+        Runnable closeSelector = () -> {
+            if (mPlaybackSelectorView != null) mPlaybackSelectorView.setVisibility(View.INVISIBLE);
+            if (this.functions_rv != null) this.functions_rv.setVisibility(View.VISIBLE);
+        };
+
+        // Switch selector to "playing" mode — keep timeline, hide selection UI, show LIVE button
+        Runnable enterPlayingMode = () -> {
+            if (quickButtonsLl != null) quickButtonsLl.setVisibility(View.GONE);
+            if (cancelTv != null) cancelTv.setVisibility(View.GONE);
+            if (playTv != null) playTv.setVisibility(View.GONE);
+            if (liveTv != null) liveTv.setVisibility(View.VISIBLE);
+        };
+
+        // Restore selector to "selection" mode
+        Runnable enterSelectionMode = () -> {
+            if (quickButtonsLl != null) quickButtonsLl.setVisibility(View.VISIBLE);
+            if (cancelTv != null) cancelTv.setVisibility(View.VISIBLE);
+            if (playTv != null) playTv.setVisibility(View.VISIBLE);
+            if (liveTv != null) liveTv.setVisibility(View.GONE);
+        };
+
+        // Load recording data for timeline
+        Runnable loadTimelineData = () -> {
+            new Thread(() -> {
+                try {
+                    DVRApplication dvrApp = (DVRApplication) getApplication();
+                    if (dvrApp == null || !dvrApp.m_bConnected || dvrApp.getPeer() == null) return;
+
+                    int year = mPlaybackDialogDate.get(Calendar.YEAR);
+                    int month = mPlaybackDialogDate.get(Calendar.MONTH) + 1;
+                    int day = mPlaybackDialogDate.get(Calendar.DAY_OF_MONTH);
+
+                    remotedvr.swiftconnection.Native.PeerSDK.Peer.RecordList.PeerRecordList recordList =
+                            new remotedvr.swiftconnection.Native.PeerSDK.Peer.RecordList.PeerRecordList();
+                    dvrApp.getPeer().createRecordList(recordList);
+
+                    remotedvr.swiftconnection.Native.PeerSDK.Type.TimeSpan[] spans =
+                            recordList.getRecordedMinutesOfDay(year, month, day);
+
+                    java.util.List<com.icatchinc.dvr.widget.DayTimelineView.TimeSegment> recSegments = new java.util.ArrayList<>();
+                    if (spans != null && spans.length > 0) {
+                        int segStart = spans[0].getHours() * 60 + spans[0].getMinutes();
+                        int prevMin = segStart;
+                        for (int i = 1; i < spans.length; i++) {
+                            int curMin = spans[i].getHours() * 60 + spans[i].getMinutes();
+                            if (curMin > prevMin + 1) {
+                                recSegments.add(new com.icatchinc.dvr.widget.DayTimelineView.TimeSegment(
+                                        segStart * 60, (prevMin + 1) * 60));
+                                segStart = curMin;
+                            }
+                            prevMin = curMin;
+                        }
+                        recSegments.add(new com.icatchinc.dvr.widget.DayTimelineView.TimeSegment(
+                                segStart * 60, (prevMin + 1) * 60));
+                    }
+
+                    java.util.List<com.icatchinc.dvr.widget.DayTimelineView.TimeSegment> eventSegments = new java.util.ArrayList<>();
+                    try {
+                        remotedvr.swiftconnection.Native.PeerSDK.Peer.LogList.PeerLog[] logs = dvrApp.getPeer().getLogList();
+                        if (logs != null) {
+                            for (remotedvr.swiftconnection.Native.PeerSDK.Peer.LogList.PeerLog log : logs) {
+                                remotedvr.swiftconnection.Native.PeerSDK.Type.DateTime logTime = log.getTime();
+                                if (logTime != null && logTime.getYear() == year
+                                        && logTime.getMonth() == month && logTime.getDay() == day) {
+                                    int sec = logTime.getHour() * 3600 + logTime.getMinute() * 60 + logTime.getSecond();
+                                    eventSegments.add(new com.icatchinc.dvr.widget.DayTimelineView.TimeSegment(sec, sec + 60));
+                                }
+                            }
+                        }
+                    } catch (Exception e) {
+                        Log.w(TAG, "Failed to load event logs: " + e.getMessage());
+                    }
+
+                    recordList.release();
+
+                    final java.util.List<com.icatchinc.dvr.widget.DayTimelineView.TimeSegment> finalRec = recSegments;
+                    final java.util.List<com.icatchinc.dvr.widget.DayTimelineView.TimeSegment> finalEvt = eventSegments;
+                    runOnUiThread(() -> {
+                        timeline.setRecordings(finalRec);
+                        timeline.setEvents(finalEvt);
+                    });
+                } catch (Exception e) {
+                    Log.w(TAG, "Failed to load timeline data: " + e.getMessage());
+                }
+            }).start();
+        };
+
+        // Update date label
+        Runnable updateDateLabel = () -> {
+            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy/MM/dd", java.util.Locale.getDefault());
+            String dateStr = sdf.format(mPlaybackDialogDate.getTime());
+            Calendar today = Calendar.getInstance();
+            Calendar yesterday = Calendar.getInstance();
+            yesterday.add(Calendar.DAY_OF_MONTH, -1);
+            if (isSameDay(mPlaybackDialogDate, today)) {
+                dateLabelTv.setText(dateStr + " (" + getString(R.string.playback_today) + ")");
+            } else if (isSameDay(mPlaybackDialogDate, yesterday)) {
+                dateLabelTv.setText(dateStr + " (" + getString(R.string.playback_yesterday) + ")");
+            } else {
+                dateLabelTv.setText(dateStr);
+            }
+            nextDayTv.setAlpha(isSameDay(mPlaybackDialogDate, today) ? 0.3f : 1.0f);
+            loadTimelineData.run();
+        };
+        updateDateLabel.run();
+        selectedTimeTv.setText(getString(R.string.playback_hint));
+
+        // Timeline: drag updates pointer, release (ACTION_UP) starts playback
+        timeline.setOnTimeSelectedListener((hour, minute, second) -> {
+            pickedHour[0] = hour;
+            pickedMinute[0] = minute;
+            pickedSecond[0] = second;
+            selectedTimeTv.setText(getString(R.string.playback_selected,
+                    String.format("%02d:%02d", hour, minute)));
+            // Play on finger release — keep selector visible in playing mode
+            enterPlayingMode.run();
+            startPlaybackAtTime(
+                    mPlaybackDialogDate.get(Calendar.YEAR),
+                    mPlaybackDialogDate.get(Calendar.MONTH) + 1,
+                    mPlaybackDialogDate.get(Calendar.DAY_OF_MONTH),
+                    hour, minute, second);
+        });
+
+        // Date navigation
+        prevDayTv.setOnClickListener(v -> {
+            mPlaybackDialogDate.add(Calendar.DAY_OF_MONTH, -1);
+            updateDateLabel.run();
+            timeline.clearSelection();
+            pickedHour[0] = -1;
+            selectedTimeTv.setText(getString(R.string.playback_hint));
+        });
+        nextDayTv.setOnClickListener(v -> {
+            Calendar today = Calendar.getInstance();
+            if (!isSameDay(mPlaybackDialogDate, today)) {
+                mPlaybackDialogDate.add(Calendar.DAY_OF_MONTH, 1);
+                updateDateLabel.run();
+                timeline.clearSelection();
+                pickedHour[0] = -1;
+                selectedTimeTv.setText(getString(R.string.playback_hint));
+            }
+        });
+
+        // Quick time buttons → auto-play
+        View.OnClickListener quickClickListener = v -> {
+            Calendar now = Calendar.getInstance();
+            int minAgo = 10;
+            if (v == quick10m) minAgo = 10;
+            else if (v == quick30m) minAgo = 30;
+            else if (v == quick1h) minAgo = 60;
+            else if (v == quick3h) minAgo = 180;
+
+            now.add(Calendar.MINUTE, -minAgo);
+            int h = now.get(Calendar.HOUR_OF_DAY);
+            int m = now.get(Calendar.MINUTE);
+            int s = now.get(Calendar.SECOND);
+
+            mPlaybackDialogDate.set(Calendar.YEAR, now.get(Calendar.YEAR));
+            mPlaybackDialogDate.set(Calendar.MONTH, now.get(Calendar.MONTH));
+            mPlaybackDialogDate.set(Calendar.DAY_OF_MONTH, now.get(Calendar.DAY_OF_MONTH));
+
+            // Auto-play immediately — keep selector in playing mode
+            enterPlayingMode.run();
+            startPlaybackAtTime(
+                    mPlaybackDialogDate.get(Calendar.YEAR),
+                    mPlaybackDialogDate.get(Calendar.MONTH) + 1,
+                    mPlaybackDialogDate.get(Calendar.DAY_OF_MONTH),
+                    h, m, s);
+        };
+        quick10m.setOnClickListener(quickClickListener);
+        quick30m.setOnClickListener(quickClickListener);
+        quick1h.setOnClickListener(quickClickListener);
+        quick3h.setOnClickListener(quickClickListener);
+
+        // Play button (manual)
+        playTv.setOnClickListener(v -> {
+            if (pickedHour[0] < 0) {
+                Toast.makeText(this, getString(R.string.playback_hint), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            enterPlayingMode.run();
+            startPlaybackAtTime(
+                    mPlaybackDialogDate.get(Calendar.YEAR),
+                    mPlaybackDialogDate.get(Calendar.MONTH) + 1,
+                    mPlaybackDialogDate.get(Calendar.DAY_OF_MONTH),
+                    pickedHour[0], pickedMinute[0], pickedSecond[0]);
+        });
+
+        // Cancel button
+        cancelTv.setOnClickListener(v -> closeSelector.run());
+
+        // LIVE button — stop playback, close selector, back to live
+        if (liveTv != null) {
+            liveTv.setOnClickListener(v -> {
+                enterSelectionMode.run();
+                closeSelector.run();
+                stopPlayingMode();
+            });
+        }
+    }
+
+    private void startPlaybackAtTime(int year, int month, int day, int hour, int minute, int second) {
+        DVRApplication app = (DVRApplication) this.getApplication();
+        if (app == null || !app.m_bConnected) return;
+
+        this.mCurrentYear = year;
+        this.mCurrentMonth = month;
+        this.mCurrentDay = day;
+        this.mCurrentHour = hour;
+        this.mCurrentMinute = minute;
+        this.mCurrentSecond = second;
+
+        this.setBottomType(BottomType.BottomType_Playback);
+
+        Message msg = Message.obtain();
+        msg.what = Event.PEER_PLAYING_INIT;
+        app.getEvent().sendMessage(msg);
+
+        Toast.makeText(this, getString(R.string.voice_result_playback,
+                String.format("%02d/%02d %02d:%02d", month, day, hour, minute)),
+                Toast.LENGTH_SHORT).show();
+    }
+
+    private boolean isSameDay(Calendar a, Calendar b) {
+        return a.get(Calendar.YEAR) == b.get(Calendar.YEAR)
+                && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR);
+    }
+
+    /**
+     * Toggle between single channel view and multi-channel (4-split) view.
+     */
+    private void toggleSplitScreen() {
+        DVRApplication app = (DVRApplication) this.getApplication();
+        if (app == null || !app.m_bConnected) return;
+
+        try {
+            if (this.mChannelDivide == 1) {
+                // Currently single → switch to 4-split
+                this.gotoNextVisual(remotedvr.swiftconnection.Meta.MAX_DIVIDE_AMOUNT, 0);
+                Toast.makeText(this, getString(R.string.split_multi), Toast.LENGTH_SHORT).show();
+            } else {
+                // Currently multi → switch to single (current channel)
+                int currentVisualId = RemoteDVRActivity.mChannelVisualId;
+                this.gotoNextVisual(1, currentVisualId);
+                Toast.makeText(this, getString(R.string.split_single), Toast.LENGTH_SHORT).show();
+            }
+        } catch (NullPointerException e) {
+            Log.w(TAG, "toggleSplitScreen: device not ready yet");
+        }
+        if (this.mFunctionsAdapter != null) {
+            this.mFunctionsAdapter.notifyDataSetChanged();
         }
     }
 
@@ -2430,12 +2891,16 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
             super.mGLView.setZoomable(super.mGLView.isZoomable());
 
             DVRApplication mApp = (DVRApplication) MainActivity.this.getApplication();
-            if (mApp.m_bConnected) {
+            if (mApp != null && mApp.m_bConnected) {
                 mGLView.changeBackgroundColor(Color.TRANSPARENT);
                 if (!isPlayingMode && !isEventPlayingMode && !isEventPlayingPlayingMode) {
-                    mApp.getDispatcher().setVideoRender(mGLView.getRender());
+                    if (mApp.getDispatcher() != null) {
+                        mApp.getDispatcher().setVideoRender(mGLView.getRender());
+                    }
                 } else {
-                    mDispatcherForPlayingMode.setVideoRender(mGLView.getRender());
+                    if (mDispatcherForPlayingMode != null) {
+                        mDispatcherForPlayingMode.setVideoRender(mGLView.getRender());
+                    }
                 }
             }
         }
@@ -3394,6 +3859,8 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                         new Handler(Looper.getMainLooper()).post(new Runnable() {
                             @Override
                             public void run() {
+                                // AFA: always show bottom bar, skip hide/show toggle
+                                if ("afa".equals(BuildConfig.FLAVOR)) return;
                                 if (!MainActivity.this.isHidingFunctions) {
                                     MainActivity.this.isHidingFunctions = true;
                                     MainActivity.this.functions_rv.setVisibility(View.INVISIBLE);
@@ -3845,5 +4312,869 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                     break;
             }
         }
+    }
+
+    // ==================== Phase 1: Helper Methods ====================
+
+    /**
+     * Set playback speed and update UI highlight
+     */
+    private void setPlaybackSpeed(DVRApplication app, double speed) {
+        if (!RemoteDVRActivity.isPlayingMode) return;
+        Message msg = Message.obtain();
+        msg.what = Event.PEERSTREAM_SET_SPEED;
+        Bundle bundle = new Bundle();
+        bundle.putDouble("speed", speed);
+        msg.setData(bundle);
+        app.getEvent().sendMessage(msg);
+        mPlaySpeedForForward = speed;
+        mPlaySpeedInString = String.format("%.1fx", speed);
+        updateSpeedButtonHighlight(speed);
+    }
+
+    /**
+     * Update speed button visual highlight
+     */
+    private void updateSpeedButtonHighlight(double speed) {
+        if (speed_1x_tv == null) return;
+        int activeColor = 0xFFFFFFFF;
+        int inactiveColor = 0x80FFFFFF;
+        speed_1x_tv.setTextColor(speed == 1.0 ? activeColor : inactiveColor);
+        speed_1x_tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, speed == 1.0 ? 16 : 14);
+        if (speed_2x_tv != null) {
+            speed_2x_tv.setTextColor(speed == 2.0 ? activeColor : inactiveColor);
+            speed_2x_tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, speed == 2.0 ? 16 : 14);
+        }
+        if (speed_4x_tv != null) {
+            speed_4x_tv.setTextColor(speed == 4.0 ? activeColor : inactiveColor);
+            speed_4x_tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, speed == 4.0 ? 16 : 14);
+        }
+        if (speed_8x_tv != null) {
+            speed_8x_tv.setTextColor(speed == 8.0 ? activeColor : inactiveColor);
+            speed_8x_tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, speed == 8.0 ? 16 : 14);
+        }
+    }
+
+    /**
+     * Quick playback: switch from LIVE to recorded stream 10 minutes ago
+     */
+    public void startQuickPlayback() {
+        DVRApplication app = (DVRApplication) this.getApplication();
+        if (app == null || !app.m_bConnected) return;
+
+        Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.MINUTE, -10);
+
+        this.mCurrentYear = cal.get(Calendar.YEAR);
+        this.mCurrentMonth = cal.get(Calendar.MONTH) + 1;
+        this.mCurrentDay = cal.get(Calendar.DAY_OF_MONTH);
+        this.mCurrentHour = cal.get(Calendar.HOUR_OF_DAY);
+        this.mCurrentMinute = cal.get(Calendar.MINUTE);
+        this.mCurrentSecond = cal.get(Calendar.SECOND);
+
+        this.setBottomType(BottomType.BottomType_Playback);
+
+        Message msg = Message.obtain();
+        msg.what = Event.PEER_PLAYING_INIT;
+        app.getEvent().sendMessage(msg);
+    }
+
+    /**
+     * Quick download: backup ±30 seconds around current playback position
+     */
+    public void startQuickDownload() {
+        DVRApplication app = (DVRApplication) this.getApplication();
+        if (app == null || !app.m_bConnected) return;
+        if (!RemoteDVRActivity.isPlayingMode) return;
+
+        Calendar cal = Calendar.getInstance();
+        cal.set(this.mCurrentYear, this.mCurrentMonth - 1, this.mCurrentDay,
+                this.mCurrentHour, this.mCurrentMinute, this.mCurrentSecond);
+
+        // Start = current - 30s
+        Calendar startCal = (Calendar) cal.clone();
+        startCal.add(Calendar.SECOND, -30);
+        this.mCurrentYear = startCal.get(Calendar.YEAR);
+        this.mCurrentMonth = startCal.get(Calendar.MONTH) + 1;
+        this.mCurrentDay = startCal.get(Calendar.DAY_OF_MONTH);
+        this.mCurrentHour = startCal.get(Calendar.HOUR_OF_DAY);
+        this.mCurrentMinute = startCal.get(Calendar.MINUTE);
+        this.mCurrentSecond = startCal.get(Calendar.SECOND);
+
+        // End = current + 30s
+        Calendar endCal = (Calendar) cal.clone();
+        endCal.add(Calendar.SECOND, 30);
+        this.mEndYear = endCal.get(Calendar.YEAR);
+        this.mEndMonth = endCal.get(Calendar.MONTH) + 1;
+        this.mEndDay = endCal.get(Calendar.DAY_OF_MONTH);
+        this.mEndHour = endCal.get(Calendar.HOUR_OF_DAY);
+        this.mEndMinute = endCal.get(Calendar.MINUTE);
+        this.mEndSecond = endCal.get(Calendar.SECOND);
+
+        Message msg = Message.obtain();
+        msg.what = Event.PEERSTREAM_DO_BACKUP;
+        app.getEvent().sendMessage(msg);
+
+        Toast.makeText(this, getString(R.string.quick_download_toast), Toast.LENGTH_SHORT).show();
+    }
+
+    /**
+     * Toggle mute state and persist
+     */
+    public void toggleMute() {
+        DVRApplication app = (DVRApplication) this.getApplication();
+        if (app == null || !app.m_bConnected) return;
+
+        m_is_muted = !m_is_muted;
+        this.getSharedPreferences("afa_prefs", MODE_PRIVATE)
+                .edit().putBoolean("is_muted", m_is_muted).apply();
+
+        if (m_is_muted) {
+            // Mute: set audio channel mask to 0
+            Message msg = Message.obtain();
+            msg.what = Event.PEERSTREAM_SET_CHANNELS_MASK;
+            msg.arg1 = app.getPreference().getVideoChbits();
+            msg.arg2 = 0;
+            app.getEvent().sendMessage(msg);
+            Toast.makeText(this, getString(R.string.mute_on), Toast.LENGTH_SHORT).show();
+        } else {
+            // Unmute: restore audio
+            Message msg = Message.obtain();
+            msg.what = Event.PEERSTREAM_SET_CHANNELS_MASK;
+            msg.arg1 = app.getPreference().getVideoChbits();
+            msg.arg2 = app.getPreference().getAudioChBits();
+            app.getEvent().sendMessage(msg);
+            Toast.makeText(this, getString(R.string.mute_off), Toast.LENGTH_SHORT).show();
+        }
+
+        if (this.mFunctionsAdapter != null) {
+            this.mFunctionsAdapter.notifyDataSetChanged();
+        }
+    }
+
+    /**
+     * Phase 2: Start periodic auto quality monitoring.
+     * Checks download rate every 5 seconds and switches between HQ/LQ.
+     */
+    public void startAutoQualityMonitor() {
+        if (mAutoQualityHandler == null) {
+            mAutoQualityHandler = new Handler(Looper.getMainLooper());
+        }
+        mAutoQualityRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (!mAutoQualityEnabled) {
+                    mAutoQualityHandler.postDelayed(this, AUTO_QUALITY_CHECK_INTERVAL);
+                    return;
+                }
+
+                DVRApplication app = (DVRApplication) getApplication();
+                if (app == null || !app.m_bConnected || app.getStream() == null) {
+                    mAutoQualityHandler.postDelayed(this, AUTO_QUALITY_CHECK_INTERVAL);
+                    return;
+                }
+
+                // Only auto-adjust in LIVE mode, not playback
+                if (RemoteDVRActivity.isPlayingMode) {
+                    mAutoQualityHandler.postDelayed(this, AUTO_QUALITY_CHECK_INTERVAL);
+                    return;
+                }
+
+                long downloadRate = app.getStream().getDownloadRate();
+                int currentActive = app.getPreference().getStreamActive();
+
+                if (downloadRate < LOW_BANDWIDTH_THRESHOLD && currentActive == 1) {
+                    // Network slow, switch to LQ
+                    Message msg = Message.obtain();
+                    msg.what = Event.PEERSTREAM_SET_ACTIVE;
+                    msg.arg1 = 0; // LQ
+                    app.getEvent().sendMessage(msg);
+                } else if (downloadRate > HIGH_BANDWIDTH_THRESHOLD && currentActive == 0) {
+                    // Network good, switch to HQ
+                    Message msg = Message.obtain();
+                    msg.what = Event.PEERSTREAM_SET_ACTIVE;
+                    msg.arg1 = 1; // HQ
+                    app.getEvent().sendMessage(msg);
+                }
+
+                mAutoQualityHandler.postDelayed(this, AUTO_QUALITY_CHECK_INTERVAL);
+            }
+        };
+        mAutoQualityHandler.postDelayed(mAutoQualityRunnable, AUTO_QUALITY_CHECK_INTERVAL);
+    }
+
+    public void stopAutoQualityMonitor() {
+        if (mAutoQualityHandler != null && mAutoQualityRunnable != null) {
+            mAutoQualityHandler.removeCallbacks(mAutoQualityRunnable);
+        }
+    }
+
+    /**
+     * Phase 2: Show relay (gate door) control dialog.
+     * Lists available relays and provides activate/switch buttons.
+     */
+    public void showRelayControlDialog(DVRApplication app) {
+        if (app == null || app.getPeer() == null) {
+            Toast.makeText(this, getString(R.string.device_offline_message), Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!app.getPeer().isRelaySupported()) {
+            Toast.makeText(this, getString(R.string.relay_not_supported), Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        PeerRelay[] relays = app.getPeer().getRelays();
+        if (relays == null || relays.length == 0) {
+            Toast.makeText(this, getString(R.string.relay_not_supported), Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String[] relayNames = new String[relays.length];
+        for (int i = 0; i < relays.length; i++) {
+            int pole = relays[i].getPole();
+            String status = (pole == 1) ? getString(R.string.relay_status_closed) : getString(R.string.relay_status_open);
+            relayNames[i] = getString(R.string.relay_gate_label, (i + 1)) + " - " + status;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.relay_control_title))
+                .setItems(relayNames, (dialog, which) -> {
+                    showRelaySingleControl(app, relays[which], which);
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
+    }
+
+    private void showRelaySingleControl(DVRApplication app, PeerRelay relay, int index) {
+        int currentPole = relay.getPole();
+        String statusText = (currentPole == 1)
+                ? getString(R.string.relay_status_closed)
+                : getString(R.string.relay_status_open);
+
+        String[] actions = {
+                getString(R.string.relay_action_activate_5s),
+                getString(R.string.relay_action_activate_10s),
+                getString(R.string.relay_action_toggle)
+        };
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.relay_gate_label, (index + 1)) + " (" + statusText + ")")
+                .setItems(actions, (dialog, which) -> {
+                    switch (which) {
+                        case 0:
+                            relay.activate(5);
+                            Toast.makeText(this, getString(R.string.relay_activated, 5), Toast.LENGTH_SHORT).show();
+                            break;
+                        case 1:
+                            relay.activate(10);
+                            Toast.makeText(this, getString(R.string.relay_activated, 10), Toast.LENGTH_SHORT).show();
+                            break;
+                        case 2:
+                            int newPole = (currentPole == 1) ? 0 : 1;
+                            relay.doSwitch(newPole);
+                            String newStatus = (newPole == 1)
+                                    ? getString(R.string.relay_status_closed)
+                                    : getString(R.string.relay_status_open);
+                            Toast.makeText(this, newStatus, Toast.LENGTH_SHORT).show();
+                            break;
+                    }
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
+    }
+
+    /**
+     * Phase 3: UI mode dialog — switch between normal and senior (large text) mode.
+     * Triggered by long-press on logo.
+     */
+    // Phase 3: UI mode (normal / senior)
+    private static final String UI_MODE_PREFS = "ui_mode_prefs";
+    private static final String UI_MODE_KEY = "ui_mode";
+    public static final String UI_MODE_NORMAL = "normal";
+    public static final String UI_MODE_SENIOR = "senior";
+    private boolean mIsSeniorMode = false;
+    private static final float SENIOR_TEXT_SCALE = 1.4f;
+    private static final float SENIOR_BUTTON_SCALE = 1.25f;
+
+    /**
+     * Settings dialog — main entry point from function grid position 9 (AFA).
+     * Contains: UI mode, notification, quality, AI settings, system info.
+     */
+    private void showSettingsDialog() {
+        String[] items = {
+                getString(R.string.settings_ui_mode),
+                getString(R.string.settings_notification),
+                getString(R.string.settings_quality),
+                getString(R.string.settings_ai),
+                getString(R.string.settings_event_playback),
+                getString(R.string.settings_system_info)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.settings_button))
+                .setItems(items, (dialog, which) -> {
+                    switch (which) {
+                        case 0:
+                            showUiModeDialog();
+                            break;
+                        case 1:
+                            showNotificationSettingsDialog();
+                            break;
+                        case 2:
+                            showQualityFunction();
+                            break;
+                        case 3:
+                            showAiSettingsDialog();
+                            break;
+                        case 4:
+                            showNotificationFunction();
+                            break;
+                        case 5:
+                            openSystemInfo();
+                            break;
+                    }
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
+    }
+
+    private void openSystemInfo() {
+        DVRApplication app = (DVRApplication) getApplication();
+        if (app != null && app.m_bConnected) {
+            HashMap<String, Object> sentMap = new HashMap<>();
+            sentMap.put(remotedvr.swiftconnection.Meta.IS_NEEDED_TO_SHOW_SYSTEM_INFO, Boolean.valueOf(true));
+            this.pauseStreamView(true, sentMap);
+        } else {
+            Intent intent1 = new Intent(this, SystemInfoViewActivity.class);
+            intent1.putExtra(Meta.IS_PUSH_NOTIFICATION_REGISTERED_KEY, this.IsPushNotificationRegistered());
+            this.startActivityForResult(intent1, Meta.GO_TO_SYSTEM_INFO_VIEW_REQUEST);
+        }
+    }
+
+    private void showUiModeDialog() {
+        String currentMode = getSharedPreferences(UI_MODE_PREFS, MODE_PRIVATE)
+                .getString(UI_MODE_KEY, UI_MODE_NORMAL);
+        int checkedIndex = UI_MODE_SENIOR.equals(currentMode) ? 1 : 0;
+
+        String[] modes = {
+                getString(R.string.ui_mode_normal),
+                getString(R.string.ui_mode_senior)
+        };
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.ui_mode_title))
+                .setSingleChoiceItems(modes, checkedIndex, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    int selected = ((AlertDialog) dialog).getListView().getCheckedItemPosition();
+                    String newMode = (selected == 1) ? UI_MODE_SENIOR : UI_MODE_NORMAL;
+                    if (!newMode.equals(currentMode)) {
+                        getSharedPreferences(UI_MODE_PREFS, MODE_PRIVATE)
+                                .edit().putString(UI_MODE_KEY, newMode).apply();
+                        Toast.makeText(this,
+                                getString(R.string.ui_mode_switched, modes[selected]),
+                                Toast.LENGTH_SHORT).show();
+                        recreate();
+                    }
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
+    }
+
+    private void applySeniorMode() {
+        // Scale main screen text views
+        scaleTextView(this.dvr_name_tv, SENIOR_TEXT_SCALE);
+        scaleTextView(this.channel_tv, SENIOR_TEXT_SCALE);
+        scaleTextView(this.connected_status_time_tv, SENIOR_TEXT_SCALE);
+
+        // Scale top bar buttons
+        scaleViewSize(this.logo_iv, SENIOR_BUTTON_SCALE);
+        scaleViewSize(findViewById(R.id.snapshot_ib), SENIOR_BUTTON_SCALE);
+        scaleViewSize(findViewById(R.id.service_ib), SENIOR_BUTTON_SCALE);
+
+        // Scale quick action buttons
+        if (this.quick_playback_ib != null) scaleViewSize(this.quick_playback_ib, SENIOR_BUTTON_SCALE);
+        if (this.quick_download_ib != null) scaleViewSize(this.quick_download_ib, SENIOR_BUTTON_SCALE);
+
+        // Scale speed control text
+        if (this.speed_1x_tv != null) scaleTextView(this.speed_1x_tv, SENIOR_TEXT_SCALE);
+        if (this.speed_2x_tv != null) scaleTextView(this.speed_2x_tv, SENIOR_TEXT_SCALE);
+        if (this.speed_4x_tv != null) scaleTextView(this.speed_4x_tv, SENIOR_TEXT_SCALE);
+        if (this.speed_8x_tv != null) scaleTextView(this.speed_8x_tv, SENIOR_TEXT_SCALE);
+
+        // Scale playback control views
+        if (this.mPlaybackControlHandler != null) {
+            scaleTextView(this.mPlaybackControlHandler.zoom_level_tv, SENIOR_TEXT_SCALE);
+            scaleTextView(this.mPlaybackControlHandler.zoom_in_tv, SENIOR_TEXT_SCALE);
+            scaleTextView(this.mPlaybackControlHandler.zoom_out_tv, SENIOR_TEXT_SCALE);
+            scaleViewSize(this.mPlaybackControlHandler.jump_prev_ib, SENIOR_BUTTON_SCALE);
+            scaleViewSize(this.mPlaybackControlHandler.jump_next_ib, SENIOR_BUTTON_SCALE);
+
+            // Scale time labels in playback view
+            View playbackView = findViewById(R.id.view_playback);
+            if (playbackView != null) {
+                scaleTextView(playbackView.findViewById(R.id.start_title_tv), SENIOR_TEXT_SCALE);
+                scaleTextView(playbackView.findViewById(R.id.start_date_tv), SENIOR_TEXT_SCALE);
+                scaleTextView(playbackView.findViewById(R.id.start_time_tv), SENIOR_TEXT_SCALE);
+                scaleTextView(playbackView.findViewById(R.id.end_title_tv), SENIOR_TEXT_SCALE);
+                scaleTextView(playbackView.findViewById(R.id.end_date_tv), SENIOR_TEXT_SCALE);
+                scaleTextView(playbackView.findViewById(R.id.end_time_tv), SENIOR_TEXT_SCALE);
+            }
+        }
+    }
+
+    private void scaleTextView(TextView tv, float scale) {
+        if (tv == null) return;
+        float currentSize = tv.getTextSize(); // in pixels
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, currentSize * scale);
+    }
+
+    private void scaleViewSize(View v, float scale) {
+        if (v == null) return;
+        android.view.ViewGroup.LayoutParams lp = v.getLayoutParams();
+        if (lp.width > 0) lp.width = (int) (lp.width * scale);
+        if (lp.height > 0) lp.height = (int) (lp.height * scale);
+        v.setLayoutParams(lp);
+    }
+
+    /**
+     * Phase 2: Show notification settings dialog.
+     * Allows user to enable/disable push, set quiet hours, and select event types.
+     */
+
+    private static final String NOTIF_PREFS = "notification_settings";
+    private static final String NOTIF_KEY_ENABLED = "notif_enabled";
+    private static final String NOTIF_KEY_QUIET_BEGIN_H = "notif_quiet_begin_h";
+    private static final String NOTIF_KEY_QUIET_BEGIN_M = "notif_quiet_begin_m";
+    private static final String NOTIF_KEY_QUIET_END_H = "notif_quiet_end_h";
+    private static final String NOTIF_KEY_QUIET_END_M = "notif_quiet_end_m";
+    private static final String NOTIF_KEY_MOTION = "notif_motion";
+    private static final String NOTIF_KEY_SENSOR = "notif_sensor";
+    private static final String NOTIF_KEY_ALARM = "notif_alarm";
+    private static final String NOTIF_KEY_VLOSS = "notif_vloss";
+    private static final String NOTIF_KEY_TAMPER = "notif_tamper";
+    private static final String NOTIF_KEY_SYSTEM = "notif_system";
+
+    private void showNotificationSettingsDialog() {
+        SharedPreferences prefs = getSharedPreferences(NOTIF_PREFS, MODE_PRIVATE);
+
+        boolean enabled = prefs.getBoolean(NOTIF_KEY_ENABLED, true);
+        int quietBeginH = prefs.getInt(NOTIF_KEY_QUIET_BEGIN_H, 22);
+        int quietBeginM = prefs.getInt(NOTIF_KEY_QUIET_BEGIN_M, 0);
+        int quietEndH = prefs.getInt(NOTIF_KEY_QUIET_END_H, 7);
+        int quietEndM = prefs.getInt(NOTIF_KEY_QUIET_END_M, 0);
+        boolean motion = prefs.getBoolean(NOTIF_KEY_MOTION, true);
+        boolean sensor = prefs.getBoolean(NOTIF_KEY_SENSOR, true);
+        boolean alarm = prefs.getBoolean(NOTIF_KEY_ALARM, true);
+        boolean vloss = prefs.getBoolean(NOTIF_KEY_VLOSS, false);
+        boolean tamper = prefs.getBoolean(NOTIF_KEY_TAMPER, false);
+        boolean system = prefs.getBoolean(NOTIF_KEY_SYSTEM, false);
+
+        int dp16 = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16, getResources().getDisplayMetrics());
+        int dp8 = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 8, getResources().getDisplayMetrics());
+
+        ScrollView scrollView = new ScrollView(this);
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(dp16, dp16, dp16, dp8);
+
+        // Enable toggle
+        CheckBox enableCb = new CheckBox(this);
+        enableCb.setText(getString(R.string.notif_enable));
+        enableCb.setChecked(enabled);
+        enableCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        layout.addView(enableCb);
+
+        // Quiet hours section
+        TextView quietLabel = new TextView(this);
+        quietLabel.setText(getString(R.string.notif_quiet_hours));
+        quietLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        quietLabel.setPadding(0, dp16, 0, dp8);
+        quietLabel.setTextColor(Color.DKGRAY);
+        layout.addView(quietLabel);
+
+        final int[] beginH = {quietBeginH};
+        final int[] beginM = {quietBeginM};
+        final int[] endH = {quietEndH};
+        final int[] endM = {quietEndM};
+
+        TextView quietTimeText = new TextView(this);
+        quietTimeText.setText(getString(R.string.notif_quiet_hours_desc,
+                String.format(java.util.Locale.getDefault(), "%02d:%02d", beginH[0], beginM[0]),
+                String.format(java.util.Locale.getDefault(), "%02d:%02d", endH[0], endM[0])));
+        quietTimeText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        quietTimeText.setPadding(dp8, 0, 0, 0);
+
+        LinearLayout quietRow = new LinearLayout(this);
+        quietRow.setOrientation(LinearLayout.HORIZONTAL);
+
+        TextView beginBtn = new TextView(this);
+        beginBtn.setText(getString(R.string.notif_quiet_begin) + ": " +
+                String.format(java.util.Locale.getDefault(), "%02d:%02d", beginH[0], beginM[0]));
+        beginBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        beginBtn.setPadding(dp8, dp8, dp16, dp8);
+        beginBtn.setTextColor(Color.parseColor("#1976D2"));
+        beginBtn.setOnClickListener(v -> {
+            new TimePickerDialog(this, (view, hourOfDay, minute) -> {
+                beginH[0] = hourOfDay;
+                beginM[0] = minute;
+                beginBtn.setText(getString(R.string.notif_quiet_begin) + ": " +
+                        String.format(java.util.Locale.getDefault(), "%02d:%02d", hourOfDay, minute));
+            }, beginH[0], beginM[0], true).show();
+        });
+        quietRow.addView(beginBtn);
+
+        TextView endBtn = new TextView(this);
+        endBtn.setText(getString(R.string.notif_quiet_end) + ": " +
+                String.format(java.util.Locale.getDefault(), "%02d:%02d", endH[0], endM[0]));
+        endBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        endBtn.setPadding(dp8, dp8, dp8, dp8);
+        endBtn.setTextColor(Color.parseColor("#1976D2"));
+        endBtn.setOnClickListener(v -> {
+            new TimePickerDialog(this, (view, hourOfDay, minute) -> {
+                endH[0] = hourOfDay;
+                endM[0] = minute;
+                endBtn.setText(getString(R.string.notif_quiet_end) + ": " +
+                        String.format(java.util.Locale.getDefault(), "%02d:%02d", hourOfDay, minute));
+            }, endH[0], endM[0], true).show();
+        });
+        quietRow.addView(endBtn);
+        layout.addView(quietRow);
+
+        // Event types section
+        TextView eventLabel = new TextView(this);
+        eventLabel.setText(getString(R.string.notif_event_types));
+        eventLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        eventLabel.setPadding(0, dp16, 0, dp8);
+        eventLabel.setTextColor(Color.DKGRAY);
+        layout.addView(eventLabel);
+
+        CheckBox motionCb = new CheckBox(this);
+        motionCb.setText(getString(R.string.notif_event_motion));
+        motionCb.setChecked(motion);
+        layout.addView(motionCb);
+
+        CheckBox sensorCb = new CheckBox(this);
+        sensorCb.setText(getString(R.string.notif_event_sensor));
+        sensorCb.setChecked(sensor);
+        layout.addView(sensorCb);
+
+        CheckBox alarmCb = new CheckBox(this);
+        alarmCb.setText(getString(R.string.notif_event_alarm));
+        alarmCb.setChecked(alarm);
+        layout.addView(alarmCb);
+
+        CheckBox vlossCb = new CheckBox(this);
+        vlossCb.setText(getString(R.string.notif_event_vloss));
+        vlossCb.setChecked(vloss);
+        layout.addView(vlossCb);
+
+        CheckBox tamperCb = new CheckBox(this);
+        tamperCb.setText(getString(R.string.notif_event_tamper));
+        tamperCb.setChecked(tamper);
+        layout.addView(tamperCb);
+
+        CheckBox systemCb = new CheckBox(this);
+        systemCb.setText(getString(R.string.notif_event_system));
+        systemCb.setChecked(system);
+        layout.addView(systemCb);
+
+        // Phase 3: LINE Notify section
+        LineNotifyHelper lineHelper = new LineNotifyHelper(this);
+
+        TextView lineLabel = new TextView(this);
+        lineLabel.setText(getString(R.string.line_notify_title));
+        lineLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        lineLabel.setPadding(0, dp16, 0, dp8);
+        lineLabel.setTextColor(Color.DKGRAY);
+        layout.addView(lineLabel);
+
+        CheckBox lineEnableCb = new CheckBox(this);
+        lineEnableCb.setText(getString(R.string.line_notify_enable));
+        lineEnableCb.setChecked(lineHelper.isEnabled());
+        layout.addView(lineEnableCb);
+
+        android.widget.EditText lineTokenEt = new android.widget.EditText(this);
+        lineTokenEt.setHint(getString(R.string.line_notify_token_hint));
+        lineTokenEt.setText(lineHelper.getToken());
+        lineTokenEt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        lineTokenEt.setSingleLine(true);
+        layout.addView(lineTokenEt);
+
+        TextView lineTestBtn = new TextView(this);
+        lineTestBtn.setText(getString(R.string.line_notify_test));
+        lineTestBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        lineTestBtn.setTextColor(Color.parseColor("#1976D2"));
+        lineTestBtn.setPadding(dp8, dp8, dp8, dp8);
+        lineTestBtn.setOnClickListener(v -> {
+            String token = lineTokenEt.getText().toString().trim();
+            if (token.isEmpty()) {
+                Toast.makeText(this, getString(R.string.line_notify_no_token), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            lineHelper.setToken(token);
+            new Thread(() -> {
+                boolean success = lineHelper.sendNotification(getString(R.string.line_notify_test_message));
+                runOnUiThread(() -> {
+                    if (success) {
+                        Toast.makeText(this, getString(R.string.line_notify_test_ok), Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(this, getString(R.string.line_notify_test_fail), Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }).start();
+        });
+        layout.addView(lineTestBtn);
+
+        scrollView.addView(layout);
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.notif_settings_title))
+                .setView(scrollView)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    saveNotificationSettings(prefs,
+                            enableCb.isChecked(),
+                            beginH[0], beginM[0], endH[0], endM[0],
+                            motionCb.isChecked(), sensorCb.isChecked(), alarmCb.isChecked(),
+                            vlossCb.isChecked(), tamperCb.isChecked(), systemCb.isChecked());
+                    // Save LINE Notify settings
+                    lineHelper.setEnabled(lineEnableCb.isChecked());
+                    lineHelper.setToken(lineTokenEt.getText().toString().trim());
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
+    }
+
+    private void saveNotificationSettings(SharedPreferences prefs,
+                                          boolean enabled,
+                                          int beginH, int beginM, int endH, int endM,
+                                          boolean motion, boolean sensor, boolean alarm,
+                                          boolean vloss, boolean tamper, boolean system) {
+        prefs.edit()
+                .putBoolean(NOTIF_KEY_ENABLED, enabled)
+                .putInt(NOTIF_KEY_QUIET_BEGIN_H, beginH)
+                .putInt(NOTIF_KEY_QUIET_BEGIN_M, beginM)
+                .putInt(NOTIF_KEY_QUIET_END_H, endH)
+                .putInt(NOTIF_KEY_QUIET_END_M, endM)
+                .putBoolean(NOTIF_KEY_MOTION, motion)
+                .putBoolean(NOTIF_KEY_SENSOR, sensor)
+                .putBoolean(NOTIF_KEY_ALARM, alarm)
+                .putBoolean(NOTIF_KEY_VLOSS, vloss)
+                .putBoolean(NOTIF_KEY_TAMPER, tamper)
+                .putBoolean(NOTIF_KEY_SYSTEM, system)
+                .apply();
+
+        Toast.makeText(this, getString(R.string.notif_saved), Toast.LENGTH_SHORT).show();
+
+        // Toggle push notification registration on DVR
+        DVRApplication app = (DVRApplication) getApplication();
+        if (app != null && app.m_bConnected) {
+            Message msg = Message.obtain();
+            msg.what = Event.PEER_NOTIFICATION_ENABLE;
+            msg.obj = enabled;
+            app.getEvent().sendMessage(msg);
+        }
+    }
+
+    // ============================================================
+    // Phase 4: AI Voice Search
+    // ============================================================
+    private static final int REQUEST_VOICE_SEARCH = 9901;
+
+    private void startVoiceSearch() {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            Toast.makeText(this, getString(R.string.voice_not_available), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "zh-TW");
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_listening));
+        try {
+            startActivityForResult(intent, REQUEST_VOICE_SEARCH);
+        } catch (Exception e) {
+            Toast.makeText(this, getString(R.string.voice_not_available), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void handleVoiceResult(Intent data) {
+        java.util.ArrayList<String> results = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        if (results == null || results.isEmpty()) {
+            Toast.makeText(this, getString(R.string.voice_no_speech), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String spokenText = results.get(0);
+        Toast.makeText(this, getString(R.string.voice_processing) + " \"" + spokenText + "\"", Toast.LENGTH_SHORT).show();
+
+        AiCommandService service = AiCommandDispatcher.getService(this);
+        service.parseCommand(spokenText, new AiCommandService.CommandCallback() {
+            @Override
+            public void onResult(AiCommand cmd) {
+                runOnUiThread(() -> executeAiCommand(cmd));
+            }
+
+            @Override
+            public void onError(String error) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, error, Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
+    private void executeAiCommand(AiCommand cmd) {
+        if (!cmd.isValid()) {
+            String msg = cmd.errorMessage != null && !cmd.errorMessage.isEmpty()
+                    ? cmd.errorMessage
+                    : getString(R.string.voice_result_unknown);
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        DVRApplication app = (DVRApplication) this.getApplication();
+        if (app == null || !app.m_bConnected) {
+            Toast.makeText(this, getString(R.string.device_disconnected), Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        switch (cmd.action) {
+            case PLAYBACK: {
+                if (cmd.datetime <= 0) {
+                    Toast.makeText(this, getString(R.string.voice_result_unknown), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Calendar cal = Calendar.getInstance();
+                cal.setTimeInMillis(cmd.datetime);
+
+                this.mCurrentYear = cal.get(Calendar.YEAR);
+                this.mCurrentMonth = cal.get(Calendar.MONTH) + 1;
+                this.mCurrentDay = cal.get(Calendar.DAY_OF_MONTH);
+                this.mCurrentHour = cal.get(Calendar.HOUR_OF_DAY);
+                this.mCurrentMinute = cal.get(Calendar.MINUTE);
+                this.mCurrentSecond = cal.get(Calendar.SECOND);
+
+                this.setBottomType(BottomType.BottomType_Playback);
+
+                Message msg = Message.obtain();
+                msg.what = Event.PEER_PLAYING_INIT;
+                app.getEvent().sendMessage(msg);
+
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("MM/dd HH:mm", java.util.Locale.getDefault());
+                String timeStr = sdf.format(cal.getTime());
+                Toast.makeText(this, getString(R.string.voice_result_playback, timeStr), Toast.LENGTH_SHORT).show();
+                break;
+            }
+
+            case LIVE: {
+                if (RemoteDVRActivity.isPlayingMode || RemoteDVRActivity.isEventPlayingMode) {
+                    this.setBottomType(BottomType.BottomType_Live);
+                    Message msg = Message.obtain();
+                    msg.what = Event.PLAYING_MODE_RELEASE;
+                    app.getEvent().sendMessage(msg);
+                }
+                Toast.makeText(this, getString(R.string.voice_result_live), Toast.LENGTH_SHORT).show();
+                break;
+            }
+
+            case SWITCH_CAMERA: {
+                if (cmd.camera < 1) break;
+                int channelBit = 1 << (cmd.camera - 1);
+                Message msg = Message.obtain();
+                msg.what = Event.PEERSTREAM_SET_CHANNELS_MASK;
+                msg.arg1 = channelBit;
+                msg.arg2 = app.getPreference().getAudioChBits();
+                app.getEvent().sendMessage(msg);
+                Toast.makeText(this, getString(R.string.voice_result_camera, cmd.camera), Toast.LENGTH_SHORT).show();
+                break;
+            }
+
+            case RELAY_ACTIVATE: {
+                showRelayControlDialog(app);
+                Toast.makeText(this, getString(R.string.voice_result_relay), Toast.LENGTH_SHORT).show();
+                break;
+            }
+
+            case SNAPSHOT: {
+                Message msg = Message.obtain();
+                msg.what = Event.SNAPSHOT;
+                app.getEvent().sendMessage(msg);
+                Toast.makeText(this, getString(R.string.voice_result_snapshot), Toast.LENGTH_SHORT).show();
+                break;
+            }
+
+            case DOWNLOAD: {
+                if (RemoteDVRActivity.isPlayingMode) {
+                    startQuickDownload();
+                    Toast.makeText(this, getString(R.string.voice_result_download), Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(this, getString(R.string.voice_result_unknown), Toast.LENGTH_SHORT).show();
+                }
+                break;
+            }
+
+            default:
+                Toast.makeText(this, getString(R.string.voice_result_unknown), Toast.LENGTH_LONG).show();
+                break;
+        }
+    }
+
+    /**
+     * Show AI endpoint settings dialog (engineer-level setting).
+     * Triggered from long-press menu alongside UI mode.
+     */
+    private void showAiSettingsDialog() {
+        String currentEndpoint = AiCommandDispatcher.getEndpoint(this);
+        String currentApiKey = AiCommandDispatcher.getApiKey(this);
+
+        int dp16 = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16, getResources().getDisplayMetrics());
+        int dp8 = dp16 / 2;
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(dp16, dp8, dp16, dp8);
+
+        TextView endpointLabel = new TextView(this);
+        endpointLabel.setText("API Endpoint:");
+        endpointLabel.setTextColor(Color.WHITE);
+        layout.addView(endpointLabel);
+
+        android.widget.EditText endpointInput = new android.widget.EditText(this);
+        endpointInput.setHint("https://api.deepseek.com/v1");
+        endpointInput.setText(currentEndpoint);
+        endpointInput.setTextColor(Color.WHITE);
+        endpointInput.setHintTextColor(Color.GRAY);
+        endpointInput.setTextSize(13);
+        layout.addView(endpointInput);
+
+        TextView keyLabel = new TextView(this);
+        keyLabel.setText("API Key:");
+        keyLabel.setTextColor(Color.WHITE);
+        keyLabel.setPadding(0, dp8, 0, 0);
+        layout.addView(keyLabel);
+
+        android.widget.EditText keyInput = new android.widget.EditText(this);
+        keyInput.setHint("sk-...");
+        keyInput.setText(currentApiKey);
+        keyInput.setTextColor(Color.WHITE);
+        keyInput.setHintTextColor(Color.GRAY);
+        keyInput.setTextSize(13);
+        layout.addView(keyInput);
+
+        TextView infoLabel = new TextView(this);
+        infoLabel.setText("留空則使用本地解析（不需網路）");
+        infoLabel.setTextColor(Color.GRAY);
+        infoLabel.setTextSize(11);
+        infoLabel.setPadding(0, dp8, 0, 0);
+        layout.addView(infoLabel);
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.ai_settings_title))
+                .setView(layout)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    String endpoint = endpointInput.getText().toString().trim();
+                    String apiKey = keyInput.getText().toString().trim();
+                    AiCommandDispatcher.setEndpoint(this, endpoint);
+                    AiCommandDispatcher.setApiKey(this, apiKey);
+                    Toast.makeText(this, getString(R.string.ai_endpoint_saved), Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
     }
 }

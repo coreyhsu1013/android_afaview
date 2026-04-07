@@ -275,10 +275,10 @@
     <string name="timeFormat">yyyy/MM/dd HH:mm:ss</string>
 
     <!-- popup message -->
-    <string name="pleaseWaiting">Please wait....</string>
-    <string name="connectionFailedTitle">Connection Failed</string>
-    <string name="connectionFailedMessage">Please check network or user/password....</string>
-    <string name="noExternalStorage">No SD card</string>
+    <string name="pleaseWaiting">Loading…</string>
+    <string name="connectionFailedTitle">Unable to Connect</string>
+    <string name="connectionFailedMessage">Please check your network connection and try again.</string>
+    <string name="noExternalStorage">No storage available</string>
     <string name="confirmDeleteFile">Delete this file?</string>
     <string name="confirmDeleteRecord">Delete this record?</string>
     <string name="deleteFailed">Delete file Failed</string>
@@ -286,10 +286,10 @@
     <string name="downloadDone">Download completed</string>
     <string name="notification">Notification</string>
     <string name="connectTo">Connect to</string>
-    <string name="noRecordedData">No recorded data</string>
-    <string name="relaySwitchFailed">Relay switch failed....</string>
-    <string name="relayActivationFailed">Relay activation failed....</string>
-    <string name="errorOccured">Error Occurred</string>
+    <string name="noRecordedData">No recordings found for this time period</string>
+    <string name="relaySwitchFailed">Control command failed. Please try again.</string>
+    <string name="relayActivationFailed">Control command failed. Please try again.</string>
+    <string name="errorOccured">Something went wrong</string>
     <string name="exceedRecordTime">Exceed record time</string>
     <string name="noBackupPermission">No Backup Permission</string>
     <string name="twowayon">Mic On</string>
@@ -297,14 +297,14 @@
     <string name="emptyMess">Empty notification, please check your DVR setting</string>
     <string name="emptyHost">Empty Host</string>
     <string name="emptyPort">Empty Port</string>
-    <string name="networkerr">Please check network....</string>
+    <string name="networkerr">Network issue. Please check your connection.</string>
 
     <!-- GCM -->
-    <string name="alertGCM">Error occurred when connecting to google. Please make sure that your device is connected by google account.</string>
-    <string name="GCMFailed">Error occurred when connecting to google. Please restart your App to make sure notification feature works</string>
+    <string name="alertGCM">Unable to enable notifications. Please check your Google account settings.</string>
+    <string name="GCMFailed">Notification setup failed. Please restart the app to try again.</string>
 
     <!-- 3G Checker alert -->
-    <string name="alert3G">You are connecting to internet via data, you may be charged by your internet provider. Do you want to continue?</string>
+    <string name="alert3G">You are using mobile data. Continue?</string>
 
     <!-- Retry playback -->
     <string name="RetryPlayBack">Will re-try to get video in : </string>
@@ -344,7 +344,7 @@
     <string name="glGreen">0.15</string>
     <string name="glBlue">0.286</string>
     <string name="AddZWave">ISmart+</string>
-    <string name="FailedToGetStreamAfterRetry">Cannot get stream from this CH, Please try it again after back into live mode and change to multidivision or other channel view</string>
+    <string name="FailedToGetStreamAfterRetry">Unable to load this camera. Please go back to live view and try a different camera.</string>
     <string name="FindZWave">Find</string>
     <string name="RemoveZWave">ISmart-</string>
     <string name="ZWaveChangeName">Change Name</string>
@@ -461,7 +461,7 @@
     <string name="Download_Failed">Download Failed</string>
     <string name="Have_Added_Selected_Backup_Data_To_Download_List">Have added the selected backup data to download List.</string>
     <string name="Backup_Failed">Backup Failed</string>
-    <string name="Please_Confirm_Whether_Delete_The_Download">Please confirm whether delete %@ download?</string>
+    <string name="Please_Confirm_Whether_Delete_The_Download">Please confirm whether delete %s download?</string>
     <string name="Please_Confirm_Whether_Delete_All_Download">Please confirm whether delete All download?</string>
     <string name="Date_Format_1">HH:mm, EEEE, MM.dd.yyyy</string>
     <string name="Please_Confirm_Whether_Delete_The_File">Please confirm whether delete the file?</string>
@@ -531,6 +531,123 @@
     <string name="Hardware_Acceleration_Title">Hardware Acceleration</string>
     <string name="Not_Register_Yet">Not Register Yet</string>
     <string name="Has_Registered">Has Registered</string>
+
+    <!-- Phase 1: New UI strings -->
+    <string name="status_online">Online</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_offline">Offline</string>
+    <string name="quick_playback">Playback 10min</string>
+    <string name="quick_download">Download Clip</string>
+    <string name="quick_download_toast">Downloading last 30 seconds…</string>
+    <string name="quick_download_done">Clip saved</string>
+    <string name="mute_on">Muted</string>
+    <string name="mute_off">Sound On</string>
+    <string name="speed_1x">1x</string>
+    <string name="speed_2x">2x</string>
+    <string name="speed_4x">4x</string>
+    <string name="speed_8x">8x</string>
+    <string name="connection_unstable">Connection unstable, reconnecting…</string>
+    <string name="device_offline_message">Device is offline. Please check the device or contact support.</string>
+    <string name="connection_failed_friendly">Unable to connect. Please check your network connection.</string>
+
+    <!-- Phase 2: Relay (Gate) control -->
+    <string name="relay_control_title">Gate Control</string>
+    <string name="relay_gate_label">Gate %1$d</string>
+    <string name="relay_status_open">Open</string>
+    <string name="relay_status_closed">Closed</string>
+    <string name="relay_not_supported">This device does not support gate control</string>
+    <string name="relay_action_activate_5s">Activate (5 sec)</string>
+    <string name="relay_action_activate_10s">Activate (10 sec)</string>
+    <string name="relay_action_toggle">Toggle Open/Close</string>
+    <string name="relay_activated">Gate activated for %1$d seconds</string>
+
+    <!-- Notification Settings -->
+    <string name="notif_settings_title">通知設定</string>
+    <string name="notif_enable">啟用推播通知</string>
+    <string name="notif_quiet_hours">勿擾時段</string>
+    <string name="notif_quiet_hours_desc">%1$s ~ %2$s</string>
+    <string name="notif_quiet_begin">開始時間</string>
+    <string name="notif_quiet_end">結束時間</string>
+    <string name="notif_event_types">通知事件類型</string>
+    <string name="notif_event_motion">移動偵測</string>
+    <string name="notif_event_sensor">感應器</string>
+    <string name="notif_event_alarm">警報</string>
+    <string name="notif_event_vloss">訊號遺失</string>
+    <string name="notif_event_tamper">遮蔽偵測</string>
+    <string name="notif_event_system">系統事件</string>
+    <string name="notif_saved">通知設定已儲存</string>
+    <string name="notif_synced">已同步至設備</string>
+    <string name="notif_sync_failed">同步失敗，設定僅儲存於本地</string>
+    <string name="notif_not_registered">推播尚未註冊，請先連線設備</string>
+
+    <!-- LINE Notify -->
+    <string name="line_notify_title">LINE 通知</string>
+    <string name="line_notify_enable">啟用 LINE 通知</string>
+    <string name="line_notify_token_hint">輸入 LINE Notify Token</string>
+    <string name="line_notify_test">傳送測試訊息</string>
+    <string name="line_notify_test_message">[AFA View] 測試通知 — LINE 串接成功！</string>
+    <string name="line_notify_test_ok">LINE 測試訊息已發送</string>
+    <string name="line_notify_test_fail">LINE 發送失敗，請檢查 Token</string>
+    <string name="line_notify_no_token">請先輸入 LINE Notify Token</string>
+
+    <!-- UI Mode -->
+    <string name="ui_mode_title">顯示模式</string>
+    <string name="ui_mode_normal">一般模式</string>
+    <string name="ui_mode_senior">長輩模式（大字體）</string>
+    <string name="ui_mode_switched">已切換至 %1$s</string>
+    <string name="ui_mode_hint">長按左上 Logo 可切換顯示模式</string>
+
+    <!-- Multi-Site Management -->
+    <string name="site_all">全部場域</string>
+    <string name="site_unassigned">未分類</string>
+    <string name="site_manage_title">場域管理</string>
+    <string name="site_add_title">新增場域</string>
+    <string name="site_rename_title">重新命名</string>
+    <string name="site_delete_confirm">確定要刪除場域「%1$s」嗎？\n設備不會被刪除，僅移回未分類。</string>
+    <string name="site_name_hint">輸入場域名稱（如：總店、分店A）</string>
+    <string name="site_added">已新增場域「%1$s」</string>
+    <string name="site_deleted">已刪除場域</string>
+    <string name="site_renamed">已重新命名</string>
+    <string name="site_assign_title">指定場域</string>
+    <string name="site_name_empty">場域名稱不能空白</string>
+    <string name="site_delete">刪除</string>
+
+    <!-- Voice AI Search -->
+    <string name="voice_search">語音搜尋</string>
+    <string name="voice_listening">請說話…</string>
+    <string name="voice_processing">正在理解…</string>
+    <string name="voice_no_speech">沒有偵測到語音，請再試一次</string>
+    <string name="voice_error">語音辨識失敗</string>
+    <string name="voice_not_available">此裝置不支援語音辨識</string>
+    <string name="voice_result_playback">正在播放 %1$s 的錄影</string>
+    <string name="voice_result_camera">正在切換到第 %1$d 台攝影機</string>
+    <string name="voice_result_live">正在切換到即時影像</string>
+    <string name="voice_result_relay">正在啟動門控</string>
+    <string name="voice_result_snapshot">已截圖</string>
+    <string name="voice_result_download">正在下載</string>
+    <string name="voice_result_unknown">無法理解指令</string>
+    <string name="ai_settings_title">AI 設定</string>
+    <string name="ai_endpoint_hint">AI 伺服器網址（留空使用本地解析）</string>
+    <string name="ai_endpoint_saved">AI 設定已儲存</string>
+    <string name="device_disconnected">裝置未連線</string>
+    <string name="settings_button">設定</string>
+    <string name="settings_ui_mode">顯示模式</string>
+    <string name="settings_notification">通知設定</string>
+    <string name="settings_quality">畫質切換</string>
+    <string name="settings_ai">AI 設定</string>
+    <string name="settings_event_playback">事件回放</string>
+    <string name="quick_download_button">快速下載</string>
+    <string name="settings_system_info">系統資訊</string>
+    <string name="ai_search_button">AI 搜尋</string>
+    <string name="split_toggle_button">畫面切換</string>
+    <string name="split_single">單畫面</string>
+    <string name="split_multi">多畫面</string>
+    <string name="playback_title">回放</string>
+    <string name="playback_today">今天</string>
+    <string name="playback_yesterday">昨天</string>
+    <string name="playback_selected">已選擇 %1$s — 點「播放」開始</string>
+    <string name="playback_hint">點選時間軸或使用快捷按鈕選擇時間</string>
+    <string name="playback_start">播放</string>
 
     <string name="pickerview_cancel">取消</string>
     <string name="pickerview_submit">确定</string>

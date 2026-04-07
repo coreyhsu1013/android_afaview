@@ -1,5 +1,6 @@
 package com.icatchinc.dvr.Adapters;
 
+import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.util.TypedValue;
@@ -148,6 +149,15 @@ public class FunctionsAdapter extends RecyclerView.Adapter<FunctionsAdapter.Func
         holder.function_name_tv.setTextColor(Color.WHITE);
         holder.function_name_tv.setText(Utilities.getNameWithFunction(this.mActivity, position));
         holder.function_name_tv.setVisibility(View.VISIBLE);
+
+        // Phase 3: Scale text for senior mode
+        boolean isSenior = "senior".equals(
+                this.mActivity.getSharedPreferences("ui_mode_prefs", Context.MODE_PRIVATE)
+                        .getString("ui_mode", "normal"));
+        if (isSenior) {
+            holder.function_name_tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        }
+
         holder.function_name_tv.measure(0, 0);
         int textSize = holder.function_name_tv.getMeasuredHeight();
         int textInterval = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 2, this.mActivity.getResources().getDisplayMetrics());

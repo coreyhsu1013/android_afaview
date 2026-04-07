@@ -206,6 +206,54 @@
                     android:visibility="invisible"/>
             </RelativeLayout>
 
+            <!-- Phase 4: Voice AI search button -->
+            <ImageButton
+                android:id="@+id/voice_search_ib"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_alignBottom="@+id/bottom_main_rl"
+                android:layout_alignParentRight="true"
+                android:layout_marginRight="8dp"
+                android:layout_marginBottom="8dp"
+                android:src="@drawable/ic_voice_search"
+                android:background="#80000000"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:contentDescription="@string/voice_search"
+                android:visibility="visible"/>
+
+            <!-- Phase 1: Quick playback button (LIVE mode) -->
+            <ImageButton
+                android:id="@+id/quick_playback_ib"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_alignBottom="@+id/bottom_main_rl"
+                android:layout_alignParentLeft="true"
+                android:layout_marginLeft="8dp"
+                android:layout_marginBottom="8dp"
+                android:src="@drawable/ic_quick_playback"
+                android:background="#80000000"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:contentDescription="@string/quick_playback"
+                android:visibility="gone"/>
+
+            <!-- Phase 1: Quick download button (Playback mode) -->
+            <ImageButton
+                android:id="@+id/quick_download_ib"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_alignBottom="@+id/bottom_main_rl"
+                android:layout_alignParentLeft="true"
+                android:layout_marginLeft="8dp"
+                android:layout_marginBottom="8dp"
+                android:src="@drawable/ic_quick_download"
+                android:background="#80000000"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:contentDescription="@string/quick_download"
+                android:visibility="gone"/>
+
             <ImageButton
                 android:id="@+id/ptz_prompt_ib"
                 android:layout_width="35dp"
@@ -268,11 +316,71 @@
                 android:visibility="invisible"/>
 
             <include
+                android:id="@+id/view_playback_selector"
+                layout="@layout/view_playback_selector"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="invisible"/>
+
+            <include
                 android:id="@+id/view_ptz"
                 layout="@layout/view_ptz"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:visibility="invisible"/>
+
+            <!-- Phase 1: Speed control bar (shown in playback mode) -->
+            <LinearLayout
+                android:id="@+id/speed_control_ll"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:layout_alignParentBottom="true"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:background="#80000000"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/speed_1x_tv"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="@string/speed_1x"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold"
+                    android:gravity="center"
+                    android:background="?attr/selectableItemBackground"/>
+
+                <TextView
+                    android:id="@+id/speed_2x_tv"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="@string/speed_2x"
+                    android:textColor="#80FFFFFF"
+                    android:gravity="center"
+                    android:background="?attr/selectableItemBackground"/>
+
+                <TextView
+                    android:id="@+id/speed_4x_tv"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="@string/speed_4x"
+                    android:textColor="#80FFFFFF"
+                    android:gravity="center"
+                    android:background="?attr/selectableItemBackground"/>
+
+                <TextView
+                    android:id="@+id/speed_8x_tv"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="@string/speed_8x"
+                    android:textColor="#80FFFFFF"
+                    android:gravity="center"
+                    android:background="?attr/selectableItemBackground"/>
+            </LinearLayout>
         </RelativeLayout>
     </LinearLayout>
 

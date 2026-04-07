@@ -66,32 +66,34 @@ public class Utilities {
                 }
                 break;
             case 4:
-                infos.add(R.drawable.selector_homefunction_split_screen);
+                switch (BuildConfig.FLAVOR) {
+                    case "afa":
+                        // Show different icon based on current split state
+                        if (app != null && app.getPreference() != null && app.getPreference().getDivide() == 1) {
+                            infos.add(R.drawable.selector_homefunction_split_screen);
+                        } else {
+                            infos.add(R.drawable.selector_homefunction_split_screen);
+                        }
+                        break;
+                    default:
+                        infos.add(R.drawable.selector_homefunction_split_screen);
+                        break;
+                }
                 break;
             case 5:
-                if (app != null && app.getPreference() != null) {
-                    if (app.getPreference().getStreamActive() == 1) {
-                        switch (BuildConfig.FLAVOR) {
-                            case "badvr":
+                switch (BuildConfig.FLAVOR) {
+                    case "afa":
+                        infos.add(R.drawable.ic_voice_search);
+                        break;
+                    default:
+                        if (app != null && app.getPreference() != null) {
+                            if (app.getPreference().getStreamActive() == 1) {
                                 infos.add(R.drawable.selector_homefunction_lq2hq);
-                                break;
-
-                            default:
+                            } else {
                                 infos.add(R.drawable.selector_homefunction_hq2lq);
-                                break;
+                            }
                         }
-                    }
-                    else {
-                        switch (BuildConfig.FLAVOR) {
-                            case "badvr":
-                                infos.add(R.drawable.selector_homefunction_hq2lq);
-                                break;
-
-                            default:
-                                infos.add(R.drawable.selector_homefunction_lq2hq);
-                                break;
-                        }
-                    }
+                        break;
                 }
                 break;
             case 6:
@@ -103,12 +105,19 @@ public class Utilities {
                         infos.add(R.drawable.selector_homefunction_notification);
                         break;
                     case "afa":
-                        infos.add(R.drawable.btn_event);
+                        infos.add(R.drawable.selector_homefunction_voice);
                         break;
                 }
                 break;
             case 8:
-                infos.add(R.drawable.selector_homefunction_voice);
+                switch (BuildConfig.FLAVOR) {
+                    case "badvr":
+                        infos.add(R.drawable.selector_homefunction_voice);
+                        break;
+                    case "afa":
+                        infos.add(R.drawable.selector_playfunction_download_start);
+                        break;
+                }
                 break;
             case 9:
                 infos.add(R.drawable.selector_homefunction_setting);
@@ -136,9 +145,19 @@ public class Utilities {
             case 3:
                 return activity.getString(R.string.sound_button);
             case 4:
-                return activity.getString(R.string.multi_screen_button);
+                switch (BuildConfig.FLAVOR) {
+                    case "afa":
+                        return activity.getString(R.string.split_toggle_button);
+                    default:
+                        return activity.getString(R.string.multi_screen_button);
+                }
             case 5:
-                return activity.getString(R.string.quality_button);
+                switch (BuildConfig.FLAVOR) {
+                    case "afa":
+                        return activity.getString(R.string.ai_search_button);
+                    default:
+                        return activity.getString(R.string.quality_button);
+                }
             case 6:
                 return activity.getString(R.string.playback_button);
             case 7:
@@ -146,13 +165,22 @@ public class Utilities {
                     case "badvr":
                         return activity.getString(R.string.notification_button);
                     case "afa":
-                        return activity.getString(R.string.EventPlayback);
+                        return activity.getString(R.string.voice_button);
                 }
-
             case 8:
-                return activity.getString(R.string.voice_button);
+                switch (BuildConfig.FLAVOR) {
+                    case "afa":
+                        return activity.getString(R.string.quick_download_button);
+                    default:
+                        return activity.getString(R.string.voice_button);
+                }
             case 9:
-                return activity.getString(R.string.system_button);
+                switch (BuildConfig.FLAVOR) {
+                    case "afa":
+                        return activity.getString(R.string.settings_button);
+                    default:
+                        return activity.getString(R.string.system_button);
+                }
             default:
                 return "";
         }

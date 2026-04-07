@@ -44,6 +44,24 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
     public int mHeightOfTopMainRL = 0;
     public float mLeftOffset = 0;
 
+    // Phase 2: Drag-to-play debounce
+    private Handler mDragSeekHandler;
+    private Runnable mDragSeekRunnable;
+    private static final long DRAG_SEEK_DELAY_MS = 400;
+
+    // Phase 2: Timeline zoom
+    public static final int[] ZOOM_HOURS = {24, 12, 6, 1};
+    public int mZoomIndex = 0; // index into ZOOM_HOURS
+    public int mZoomCenterHour = 12; // center hour for zoomed view
+    public TextView zoom_level_tv;
+    public TextView zoom_in_tv;
+    public TextView zoom_out_tv;
+
+    // Phase 2: Event jump buttons
+    public View jump_prev_ib;
+    public View jump_next_ib;
+    public View back_to_live_tv;
+
     public View view_playback;
     public TimelineRecyclerView timeline_rv;
     public View pointer;
@@ -74,6 +92,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
     public PlaybackControlHandler(MainActivity mActivity) {
         this.mActivity = mActivity;
         this.mUI_Handler = new Handler(Looper.getMainLooper());
+        this.mDragSeekHandler = new Handler(Looper.getMainLooper());
         this.view_playback = this.mActivity.findViewById(R.id.view_playback);
         this.mRootView = this.view_playback;
         PlaybackControlHandler.this.pointer = this.view_playback.findViewById(R.id.pointer2);
@@ -98,6 +117,27 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
         this.end_date_tv = this.view_playback.findViewById(R.id.end_date_tv);
         this.end_time_tv = this.view_playback.findViewById(R.id.end_time_tv);
         this.playfunction_view = this.view_playback.findViewById(R.id.playfunction_view);
+
+        // Phase 2: Zoom controls
+        this.zoom_level_tv = this.view_playback.findViewById(R.id.zoom_level_tv);
+        this.zoom_in_tv = this.view_playback.findViewById(R.id.zoom_in_tv);
+        this.zoom_out_tv = this.view_playback.findViewById(R.id.zoom_out_tv);
+        if (this.zoom_in_tv != null) this.zoom_in_tv.setOnClickListener(this);
+        if (this.zoom_out_tv != null) this.zoom_out_tv.setOnClickListener(this);
+
+        // Phase 2: Event jump buttons
+        this.jump_prev_ib = this.view_playback.findViewById(R.id.jump_prev_ib);
+        this.jump_next_ib = this.view_playback.findViewById(R.id.jump_next_ib);
+        if (this.jump_prev_ib != null) this.jump_prev_ib.setOnClickListener(this);
+        if (this.jump_next_ib != null) this.jump_next_ib.setOnClickListener(this);
+
+        // Back to LIVE button
+        this.back_to_live_tv = this.view_playback.findViewById(R.id.back_to_live_tv);
+        if (this.back_to_live_tv != null) {
+            this.back_to_live_tv.setOnClickListener(v -> {
+                mActivity.stopPlayingMode();
+            });
+        }
 
         this.adjustViews();
 
@@ -398,6 +438,222 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                 this.mActivity.showPlaybackFunction(false, false);
                 break;
             }
+            // Phase 2: Zoom controls
+            case R.id.zoom_in_tv: {
+                if (mZoomIndex < ZOOM_HOURS.length - 1) {
+                    mZoomIndex++;
+                    mZoomCenterHour = this.mActivity.mCurrentHour;
+                    applyZoom();
+                }
+                break;
+            }
+            case R.id.zoom_out_tv: {
+                if (mZoomIndex > 0) {
+                    mZoomIndex--;
+                    mZoomCenterHour = this.mActivity.mCurrentHour;
+                    applyZoom();
+                }
+                break;
+            }
+            // Phase 2: Event jump
+            case R.id.jump_prev_ib: {
+                jumpToAdjacentSegment(false);
+                break;
+            }
+            case R.id.jump_next_ib: {
+                jumpToAdjacentSegment(true);
+                break;
+            }
+        }
+    }
+
+    /**
+     * Phase 2: Jump to the previous or next recording segment boundary.
+     * Scans mCurrentSpan to find the next/prev segment relative to current time.
+     */
+    public void jumpToAdjacentSegment(boolean forward) {
+        if (this.mTimelineAdapter == null || this.mTimelineAdapter.mCurrentSpan == null) return;
+        TimeSpan[] spans = this.mTimelineAdapter.mCurrentSpan;
+        if (spans.length == 0) return;
+
+        int currentMinutes = this.mActivity.mCurrentHour * 60 + this.mActivity.mCurrentMinute;
+
+        if (forward) {
+            // Find next segment after current time
+            for (TimeSpan ts : spans) {
+                int spanMinutes = ts.getHours() * 60 + ts.getMinutes();
+                if (spanMinutes > currentMinutes) {
+                    seekToTimeSpan(ts);
+                    return;
+                }
+            }
+            // Wrap to first segment
+            seekToTimeSpan(spans[0]);
+        } else {
+            // Find previous segment before current time
+            for (int i = spans.length - 1; i >= 0; i--) {
+                int spanMinutes = spans[i].getHours() * 60 + spans[i].getMinutes();
+                if (spanMinutes < currentMinutes) {
+                    seekToTimeSpan(spans[i]);
+                    return;
+                }
+            }
+            // Wrap to last segment
+            seekToTimeSpan(spans[spans.length - 1]);
+        }
+    }
+
+    private void seekToTimeSpan(TimeSpan ts) {
+        this.mActivity.mCurrentHour = ts.getHours();
+        this.mActivity.mCurrentMinute = ts.getMinutes();
+        this.mActivity.mCurrentSecond = 0;
+
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.YEAR, this.mActivity.mCurrentYear);
+        cal.set(Calendar.MONTH, this.mActivity.mCurrentMonth - 1);
+        cal.set(Calendar.DAY_OF_MONTH, this.mActivity.mCurrentDay);
+        cal.set(Calendar.HOUR_OF_DAY, ts.getHours());
+        cal.set(Calendar.MINUTE, ts.getMinutes());
+        cal.set(Calendar.SECOND, 0);
+
+        this.start_time_tv.setText(String.format("%02d:%02d:%02d", ts.getHours(), ts.getMinutes(), 0));
+        this.mActivity.goToTheDateForPlaying(cal);
+    }
+
+    /**
+     * Phase 2: Apply current zoom level to timeline.
+     * Recalculates mOneDistanceOfSecond based on visible hours and rebuilds recording grid.
+     */
+    public void applyZoom() {
+        int visibleHours = ZOOM_HOURS[mZoomIndex];
+        if (zoom_level_tv != null) {
+            zoom_level_tv.setText(visibleHours + "H");
+        }
+
+        // Recalculate pixels-per-second for the zoomed range
+        if (bottom_line != null && bottom_line.getWidth() > 0) {
+            RelativeLayout.LayoutParams blParams = (RelativeLayout.LayoutParams) bottom_line.getLayoutParams();
+            float usableWidth = bottom_line.getWidth() - blParams.leftMargin - blParams.rightMargin;
+            float totalSecondsVisible = visibleHours * 3600f;
+            mOneDistanceOfSecond = usableWidth / totalSecondsVisible;
+        }
+
+        // Rebuild recording grid for current zoom
+        rebuildRecordingGrid(visibleHours);
+
+        // Reposition pointer to current playback time
+        repositionPointerToCurrentTime(visibleHours);
+
+        // Update span data view
+        showCurrentSpanDataView();
+    }
+
+    /**
+     * Phase 2: Remove old recording grid and rebuild for visible hours range.
+     */
+    private void rebuildRecordingGrid(int visibleHours) {
+        // Remove old grid
+        View oldGrid = playback_time_rl.findViewWithTag(5000);
+        if (oldGrid != null) {
+            playback_time_rl.removeView(oldGrid);
+        }
+
+        // Calculate visible hour range
+        int startHour, endHour;
+        if (visibleHours >= 24) {
+            startHour = 0;
+            endHour = 24;
+        } else {
+            startHour = Math.max(0, mZoomCenterHour - visibleHours / 2);
+            endHour = startHour + visibleHours;
+            if (endHour > 24) {
+                endHour = 24;
+                startHour = endHour - visibleHours;
+            }
+        }
+
+        // Rebuild grid matching timeline area
+        View firstView = timeline_rv.getChildAt(0);
+        if (firstView == null) return;
+
+        float height = ((RelativeLayout) firstView).getChildAt(1).getHeight() / 2.0f;
+
+        RelativeLayout.LayoutParams layoutParams3 = new RelativeLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        int bottom_lineId = this.mActivity.getResources().getIdentifier("bottom_line", "id", this.mActivity.getPackageName());
+        layoutParams3.addRule(RelativeLayout.ALIGN_LEFT, bottom_lineId);
+        layoutParams3.addRule(RelativeLayout.ALIGN_RIGHT, bottom_lineId);
+        int timelineViewId = this.mActivity.getResources().getIdentifier("timeline2_rv", "id", this.mActivity.getPackageName());
+        layoutParams3.addRule(RelativeLayout.ALIGN_BOTTOM, timelineViewId);
+        int scaleId = ((RelativeLayout) firstView).getChildAt(1).getId();
+        layoutParams3.addRule(RelativeLayout.ALIGN_TOP, scaleId);
+
+        LinearLayout linearLayout = new LinearLayout(this.mActivity);
+        linearLayout.setLayoutParams(layoutParams3);
+        linearLayout.setTag(5000);
+        linearLayout.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0);
+        lp.weight = 1;
+        for (int i = 0; i < 3; i++) {
+            View spacer = new View(this.mActivity);
+            spacer.setLayoutParams(lp);
+            linearLayout.addView(spacer);
+        }
+
+        LinearLayout hourContainer = new LinearLayout(this.mActivity);
+        hourContainer.setLayoutParams(lp);
+        linearLayout.addView(hourContainer);
+
+        // Create minute cells for visible hours
+        for (int h = startHour; h < endHour; h++) {
+            LinearLayout hourRow = new LinearLayout(this.mActivity);
+            LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT);
+            hlp.weight = 1;
+            hourRow.setLayoutParams(hlp);
+            hourRow.setOrientation(LinearLayout.HORIZONTAL);
+
+            for (int m = 1; m < 61; m++) {
+                View cell = new View(this.mActivity);
+                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT);
+                clp.weight = 1;
+                cell.setLayoutParams(clp);
+                cell.setBackgroundColor(this.mActivity.getResources().getColor(R.color.colorPrimary4, null));
+                cell.setTag(h * 60 + m);
+                cell.setVisibility(View.INVISIBLE);
+                hourRow.addView(cell);
+            }
+            hourContainer.addView(hourRow);
+        }
+
+        playback_time_rl.addView(linearLayout, 0);
+    }
+
+    /**
+     * Phase 2: Reposition pointer for current zoom range.
+     */
+    private void repositionPointerToCurrentTime(int visibleHours) {
+        int startHour;
+        if (visibleHours >= 24) {
+            startHour = 0;
+        } else {
+            startHour = Math.max(0, mZoomCenterHour - visibleHours / 2);
+            if (startHour + visibleHours > 24) {
+                startHour = 24 - visibleHours;
+            }
+        }
+
+        int currentSeconds = this.mActivity.mCurrentHour * 3600
+                + this.mActivity.mCurrentMinute * 60
+                + this.mActivity.mCurrentSecond;
+        int startSeconds = startHour * 3600;
+        float offsetSeconds = currentSeconds - startSeconds;
+
+        float pointerX = mXOfStartingTime + (offsetSeconds * mOneDistanceOfSecond);
+        if (pointer != null) {
+            RelativeLayout.LayoutParams lp = (RelativeLayout.LayoutParams) pointer.getLayoutParams();
+            lp.leftMargin = (int) pointerX;
+            pointer.setLayoutParams(lp);
         }
     }
 
@@ -415,6 +671,10 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                         }
                         timeline_rv.isDragging = true;
                         this.mActivity.isDraging = true;
+                        // Phase 2: Cancel pending drag-seek
+                        if (mDragSeekHandler != null && mDragSeekRunnable != null) {
+                            mDragSeekHandler.removeCallbacks(mDragSeekRunnable);
+                        }
                         RelativeLayout.LayoutParams layoutParams = (RelativeLayout.LayoutParams)view.getLayoutParams();
                         _xDelta = X - layoutParams.leftMargin;
                         return true;
@@ -447,6 +707,44 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                         hour = hour / 60;
 
                         this.start_time_tv.setText(String.format("%02d:%02d:%02d", hour, minute, second));
+
+                        // Phase 2: Drag-to-play — debounced seek while dragging
+                        final int dragHour = hour;
+                        final int dragMinute = minute;
+                        final int dragSecond = second;
+                        if (mDragSeekHandler != null) {
+                            if (mDragSeekRunnable != null) {
+                                mDragSeekHandler.removeCallbacks(mDragSeekRunnable);
+                            }
+                            mDragSeekRunnable = new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (mTimelineAdapter.mCurrentSpan == null) return;
+                                    boolean exists = false;
+                                    for (TimeSpan ts : mTimelineAdapter.mCurrentSpan) {
+                                        if (dragHour == ts.getHours() && dragMinute == ts.getMinutes()) {
+                                            exists = true;
+                                            break;
+                                        }
+                                    }
+                                    if (!exists) return;
+
+                                    mActivity.mCurrentHour = dragHour;
+                                    mActivity.mCurrentMinute = dragMinute;
+                                    mActivity.mCurrentSecond = dragSecond;
+
+                                    Calendar cal = Calendar.getInstance();
+                                    cal.set(Calendar.YEAR, mActivity.mCurrentYear);
+                                    cal.set(Calendar.MONTH, mActivity.mCurrentMonth - 1);
+                                    cal.set(Calendar.DAY_OF_MONTH, mActivity.mCurrentDay);
+                                    cal.set(Calendar.HOUR_OF_DAY, dragHour);
+                                    cal.set(Calendar.MINUTE, dragMinute);
+                                    cal.set(Calendar.SECOND, dragSecond);
+                                    mActivity.goToTheDateForPlaying(cal);
+                                }
+                            };
+                            mDragSeekHandler.postDelayed(mDragSeekRunnable, DRAG_SEEK_DELAY_MS);
+                        }
                         return true;
                     }
 

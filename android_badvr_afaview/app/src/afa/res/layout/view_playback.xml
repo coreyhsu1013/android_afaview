@@ -10,13 +10,26 @@
         android:id="@+id/channel_view"
         layout="@layout/view_channels"
         android:visibility="invisible"/>
-    
+
+    <!-- Phase 2: Event jump + time info bar -->
     <LinearLayout
         android:id="@+id/selected_ll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="0.5"
-        android:background="@color/colorPrimary2">
+        android:background="@color/colorPrimary2"
+        android:gravity="center_vertical">
+
+        <!-- Phase 2: Jump to previous recording segment -->
+        <ImageButton
+            android:id="@+id/jump_prev_ib"
+            android:layout_width="32dp"
+            android:layout_height="match_parent"
+            android:src="@drawable/ic_skip_prev"
+            android:background="?attr/selectableItemBackground"
+            android:scaleType="fitCenter"
+            android:padding="6dp"
+            android:contentDescription="Previous segment"/>
 
         <RelativeLayout
             android:id="@+id/start_option_rl"
@@ -171,6 +184,31 @@
                 </LinearLayout>
             </RelativeLayout>
         </RelativeLayout>
+
+        <!-- Phase 2: Jump to next recording segment -->
+        <ImageButton
+            android:id="@+id/jump_next_ib"
+            android:layout_width="32dp"
+            android:layout_height="match_parent"
+            android:src="@drawable/ic_skip_next"
+            android:background="?attr/selectableItemBackground"
+            android:scaleType="fitCenter"
+            android:padding="6dp"
+            android:contentDescription="Next segment"/>
+
+        <!-- Back to LIVE button -->
+        <TextView
+            android:id="@+id/back_to_live_tv"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="LIVE"
+            android:textColor="#FF4CAF50"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:background="?attr/selectableItemBackground"/>
     </LinearLayout>
 
     <RelativeLayout
@@ -209,6 +247,49 @@
             android:layout_alignTop="@+id/timeline2_rv"
             android:layout_alignBottom="@+id/bottom_line"
             />
+
+        <!-- Phase 2: Zoom controls -->
+        <LinearLayout
+            android:id="@+id/zoom_controls_ll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentRight="true"
+            android:layout_alignParentTop="true"
+            android:layout_marginRight="2dp"
+            android:layout_marginTop="2dp"
+            android:orientation="horizontal"
+            android:background="#80000000"
+            android:padding="2dp">
+
+            <TextView
+                android:id="@+id/zoom_out_tv"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:text="\u2212"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:gravity="center"
+                android:background="?attr/selectableItemBackground"/>
+
+            <TextView
+                android:id="@+id/zoom_level_tv"
+                android:layout_width="36dp"
+                android:layout_height="24dp"
+                android:text="24H"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:gravity="center"/>
+
+            <TextView
+                android:id="@+id/zoom_in_tv"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:text="+"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:gravity="center"
+                android:background="?attr/selectableItemBackground"/>
+        </LinearLayout>
 
         <View
             android:id="@+id/selected_range_view"
