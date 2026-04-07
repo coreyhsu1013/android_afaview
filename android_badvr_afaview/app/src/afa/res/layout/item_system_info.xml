@@ -23,7 +23,7 @@
         android:layout_marginLeft="25dp"
         android:textColor="#FFFFFF"
         android:text="1234"
-        android:textSize="16dp" />
+        android:textSize="@dimen/text_body" />
 
     <TextView
         android:id="@+id/arrow_tv"
@@ -34,7 +34,7 @@
         android:layout_marginRight="25dp"
         android:textColor="#FFFFFF"
         android:text="&gt;"
-        android:textSize="16dp"
+        android:textSize="@dimen/text_body"
         android:visibility="invisible"/>
 
     <androidx.appcompat.widget.SwitchCompat

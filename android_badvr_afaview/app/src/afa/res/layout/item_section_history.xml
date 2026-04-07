@@ -9,6 +9,6 @@
         android:layout_height="wrap_content"
         android:layout_marginLeft="20dp"
         android:textColor="#8fe643"
-        android:textSize="20dp"
+        android:textSize="@dimen/text_title"
         android:text="History"/>
 </RelativeLayout>
