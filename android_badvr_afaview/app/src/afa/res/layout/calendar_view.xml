@@ -13,6 +13,7 @@
 
 		<Button
 			android:id="@+id/calendar_previous"
+			style="@style/Button.Large"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:background="@drawable/secondarybutton"
@@ -28,6 +29,7 @@
 
 		<Button
 			android:id="@+id/calendar_next"
+			style="@style/Button.Large"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:background="@drawable/secondarybutton"
