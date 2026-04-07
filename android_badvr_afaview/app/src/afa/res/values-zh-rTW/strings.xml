@@ -54,8 +54,8 @@
     <string name="ID_LABEL_VERSION">版本：</string>
     <string name="ID_LABEL_UUID">識別碼：</string>
     <string name="ID_LABEL_TOTAL_CH">鏡頭：</string>
-    <string name="ID_LABEL_TOTAL_SENSOR">DI總數：</string>
-    <string name="ID_LABEL_TOTAL_RELAY">DO總數：</string>
+    <string name="ID_LABEL_TOTAL_SENSOR">警報輸入數：</string>
+    <string name="ID_LABEL_TOTAL_RELAY">鐵捲門/開關數：</string>
 
     <string name="connect_button">連線</string>
     <string name="disconnect_button">離線</string>
@@ -112,7 +112,7 @@
     <string name="Download_Completed">下載完成</string>
     <string name="Download_Failed">下載失敗</string>
     <string name="Have_Added_Selected_Backup_Data_To_Download_List">已將選取的錄影資料加入下載列表</string>
-    <string name="Backup_Failed">備份失敗</string>
+    <string name="Backup_Failed">下載失敗</string>
     <string name="Please_Confirm_Whether_Delete_The_Download">請確認是否要刪除?</string>
     <string name="Please_Confirm_Whether_Delete_All_Download">請確認是否要刪除全部的下載?</string>
     <string name="Date_Format_1">yyyy 年 MM 月 dd EEEE∙HH:mm</string>
@@ -141,7 +141,7 @@
     <string name="ID_LOG_HDD_FORMAT">硬碟格式化</string>
     <string name="ID_LOG_HDD_SET">設定硬碟錄影屬性</string>
     <string name="ID_LOG_UPGRADE">系統更新</string>
-    <string name="ID_LOG_BACKUP">備份</string>
+    <string name="ID_LOG_BACKUP">下載</string>
     <string name="ID_LOG_CHANGE_ADMIN_PASS">設定管理者密碼</string>
     <string name="ID_LOG_NO_HDD">無硬碟</string>
     <string name="ID_LOG_HDD_FULL">硬碟已滿</string>
