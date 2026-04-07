@@ -74,21 +74,12 @@ public class DvrAdapter extends BaseCursorAdapter<DvrAdapter.DvrViewHolder> impl
 //        holder.itemView.setOnClickListener(this.onClickListener);
 
         // Phase 3: Site-based visibility filtering
-        if (mSiteManager != null && mSiteFilter != SiteManager.ALL_SITES) {
+        if (mSiteManager != null) {
             long dvrId = cursor.getLong(cursor.getColumnIndexOrThrow(DVRHosts.DVR._ID));
-            int deviceSiteId = mSiteManager.getDeviceSiteId(dvrId);
-            if (mSiteFilter == SiteManager.UNASSIGNED) {
-                if (deviceSiteId != SiteManager.UNASSIGNED) {
-                    holder.itemView.setVisibility(View.GONE);
-                    holder.itemView.setLayoutParams(new RecyclerView.LayoutParams(0, 0));
-                    return;
-                }
-            } else {
-                if (deviceSiteId != mSiteFilter) {
-                    holder.itemView.setVisibility(View.GONE);
-                    holder.itemView.setLayoutParams(new RecyclerView.LayoutParams(0, 0));
-                    return;
-                }
+            if (!mSiteManager.shouldShowDevice(dvrId, mSiteFilter)) {
+                holder.itemView.setVisibility(View.GONE);
+                holder.itemView.setLayoutParams(new RecyclerView.LayoutParams(0, 0));
+                return;
             }
         }
         holder.itemView.setVisibility(View.VISIBLE);

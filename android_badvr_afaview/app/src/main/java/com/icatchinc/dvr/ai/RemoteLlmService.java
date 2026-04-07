@@ -155,7 +155,8 @@ public class RemoteLlmService implements AiCommandService {
         }).start();
     }
 
-    private AiCommand parseResponse(String json, String originalText) throws Exception {
+    // Package-private for unit testing
+    AiCommand parseResponse(String json, String originalText) throws Exception {
         JSONObject obj = new JSONObject(json);
         AiCommand cmd = new AiCommand();
         cmd.rawText = originalText;

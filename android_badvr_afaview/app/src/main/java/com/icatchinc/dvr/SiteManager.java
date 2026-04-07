@@ -132,6 +132,19 @@ public class SiteManager {
         return ids;
     }
 
+    /**
+     * Returns true if the device should be visible given the current site filter.
+     * - ALL_SITES: always visible
+     * - UNASSIGNED: visible only when device has no assigned site
+     * - specific site id: visible only when device is in that site
+     */
+    public boolean shouldShowDevice(long dvrId, int siteFilter) {
+        if (siteFilter == ALL_SITES) return true;
+        int deviceSiteId = getDeviceSiteId(dvrId);
+        if (siteFilter == UNASSIGNED) return deviceSiteId == UNASSIGNED;
+        return deviceSiteId == siteFilter;
+    }
+
     private JSONObject getDeviceSiteMapping() {
         try {
             return new JSONObject(prefs.getString(KEY_DEVICE_SITES, "{}"));

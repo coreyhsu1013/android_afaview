@@ -186,6 +186,40 @@ public class SiteManagerTest {
         assertNotEquals(SiteManager.ALL_SITES, SiteManager.UNASSIGNED);
     }
 
+    // ---- shouldShowDevice (Phase 3 filter predicate) ----
+
+    @Test
+    public void shouldShowDevice_allSites_alwaysVisible() {
+        assertTrue(sm.shouldShowDevice(1L, SiteManager.ALL_SITES));
+        assertTrue(sm.shouldShowDevice(999L, SiteManager.ALL_SITES));
+    }
+
+    @Test
+    public void shouldShowDevice_unassignedFilter_showsOnlyUnassigned() {
+        SiteManager.Site a = sm.addSite("A");
+        sm.assignDeviceToSite(1L, a.id);
+        // Device 2 has no assignment
+
+        assertFalse(sm.shouldShowDevice(1L, SiteManager.UNASSIGNED));
+        assertTrue(sm.shouldShowDevice(2L, SiteManager.UNASSIGNED));
+    }
+
+    @Test
+    public void shouldShowDevice_specificSite_showsOnlyThatSite() {
+        SiteManager.Site a = sm.addSite("A");
+        SiteManager.Site b = sm.addSite("B");
+        sm.assignDeviceToSite(1L, a.id);
+        sm.assignDeviceToSite(2L, b.id);
+        // Device 3 unassigned
+
+        assertTrue(sm.shouldShowDevice(1L, a.id));
+        assertFalse(sm.shouldShowDevice(2L, a.id));
+        assertFalse(sm.shouldShowDevice(3L, a.id));
+
+        assertFalse(sm.shouldShowDevice(1L, b.id));
+        assertTrue(sm.shouldShowDevice(2L, b.id));
+    }
+
     @Test
     public void addSite_emptyNameAllowed() {
         // Current contract: no validation in model layer, UI is responsible
