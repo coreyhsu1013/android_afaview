@@ -105,7 +105,7 @@
                         android:layout_centerVertical="true"
                         android:textColor="#FFFFFF"
                         android:textStyle="bold"
-                        android:textSize="25dp"
+                        android:textSize="@dimen/text_headline"
                         android:gravity="center"
                         android:maxLines="1"
                         android:ellipsize="end" />
@@ -163,7 +163,7 @@
                     android:layout_centerHorizontal="true"
                     android:layout_alignParentBottom="true"
                     android:layout_marginBottom="1dp"
-                    android:textSize="18dp"
+                    android:textSize="@dimen/text_subtitle"
                     android:gravity="center"
                     android:maxLines="1"
                     android:ellipsize="end"

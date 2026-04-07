@@ -44,7 +44,7 @@
             android:layout_marginRight="5dp"
             android:textColor="#000000"
             android:gravity="center|end"
-            android:textSize="20dp"
+            android:textSize="@dimen/text_title"
             android:lines="1"
             android:ellipsize="end"/>
 
@@ -126,7 +126,7 @@
             android:layout_centerInParent="true"
             android:text="@string/ID_NAVBAR_CONN"
             android:textColor="#FFFFFF"
-            android:textSize="18dp"/>
+            android:textSize="@dimen/text_subtitle"/>
     </RelativeLayout>
 
     <EditText
