@@ -282,7 +282,12 @@
     <string name="confirmDeleteFile">Delete this file?</string>
     <string name="confirmDeleteRecord">Delete this record?</string>
     <string name="deleteFailed">Delete file Failed</string>
-    <string name="downloading">Downloading....</string>
+    <string name="downloading">下載中…</string>
+    <string name="downloading_percent">下載中 %d%%</string>
+    <string name="download_complete">已儲存到手機</string>
+    <string name="download_failed">下載失敗</string>
+    <string name="download_failed_retry">下載失敗，點擊重試</string>
+    <string name="retry">重試</string>
     <string name="downloadDone">Download completed</string>
     <string name="notification">Notification</string>
     <string name="connectTo">Connect to</string>

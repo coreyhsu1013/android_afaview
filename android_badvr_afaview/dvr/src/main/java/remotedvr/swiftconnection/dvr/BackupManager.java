@@ -57,6 +57,7 @@ public class BackupManager implements PeerStream.PeerStreamInterface {
 
     private Handler mHandler;
     private Handler mMessageHandler;
+    private long mLastProgressBroadcastMs = 0L;
 
     public BackupManager(Activity mActivity, HashMap<Integer, BackupInfo> m_downloading_backups) {
         this.mActivity = mActivity;
@@ -272,6 +273,10 @@ public class BackupManager implements PeerStream.PeerStreamInterface {
                 msg.what = BackupActivity.DOWNLOAD_COMPLETED;
                 msg.arg1 = mId;
                 mMessageHandler.sendMessage(msg);
+
+                Intent done = new Intent(Meta.HANDLE_DOWNLOAD_COMPLETED);
+                done.putExtra(Meta.DOWNLOAD_BACKUP_ID_KEY, mId);
+                mActivity.sendBroadcast(done);
             }
         });
 
@@ -289,6 +294,15 @@ public class BackupManager implements PeerStream.PeerStreamInterface {
                 msg.arg1 = mId;
                 msg.arg2 = args.getPercentage();
                 mMessageHandler.sendMessage(msg);
+
+                long now = System.currentTimeMillis();
+                if (now - mLastProgressBroadcastMs >= 500L || args.getPercentage() >= 100) {
+                    mLastProgressBroadcastMs = now;
+                    Intent prog = new Intent(Meta.HANDLE_DOWNLOAD_PROGRESS);
+                    prog.putExtra(Meta.DOWNLOAD_BACKUP_ID_KEY, mId);
+                    prog.putExtra(Meta.DOWNLOAD_PROGRESS_KEY, args.getPercentage());
+                    mActivity.sendBroadcast(prog);
+                }
             }
         });
 
@@ -302,6 +316,10 @@ public class BackupManager implements PeerStream.PeerStreamInterface {
                 msg.what = BackupActivity.DOWNLOAD_ERROR;
                 msg.arg1 = mId;
                 mMessageHandler.sendMessage(msg);
+
+                Intent err = new Intent(Meta.HANDLE_DOWNLOAD_ERROR);
+                err.putExtra(Meta.DOWNLOAD_BACKUP_ID_KEY, mId);
+                mActivity.sendBroadcast(err);
             }
         });
 

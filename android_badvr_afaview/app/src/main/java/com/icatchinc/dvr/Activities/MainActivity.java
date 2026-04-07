@@ -400,6 +400,9 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
             intentFilter.addAction(remotedvr.swiftconnection.Meta.HANDLE_DO_BACKUP);
             intentFilter.addAction(remotedvr.swiftconnection.Meta.HANDLE_SAVING_BACKUP_INFO);
             intentFilter.addAction(remotedvr.swiftconnection.Meta.HANDLE_FINISH_DOING_BACKUP);
+            intentFilter.addAction(remotedvr.swiftconnection.Meta.HANDLE_DOWNLOAD_PROGRESS);
+            intentFilter.addAction(remotedvr.swiftconnection.Meta.HANDLE_DOWNLOAD_COMPLETED);
+            intentFilter.addAction(remotedvr.swiftconnection.Meta.HANDLE_DOWNLOAD_ERROR);
             intentFilter.addAction(remotedvr.swiftconnection.Meta.HANDLE_UPDATE_LOG_LIST);
 //
             intentFilter.addAction(Meta.START_TO_SHOW_AD_ACTION);
@@ -2698,6 +2701,42 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
         this.clearPlaybackData();
     }
 
+    private android.view.View mDownloadStatusBar;
+    private android.widget.TextView mDownloadStatusText;
+    private android.widget.ProgressBar mDownloadProgressBar;
+
+    private void ensureDownloadStatusViews() {
+        if (mDownloadStatusBar == null) {
+            mDownloadStatusBar = findViewById(R.id.download_status_bar);
+            mDownloadStatusText = findViewById(R.id.tv_download_status);
+            mDownloadProgressBar = findViewById(R.id.pb_download);
+        }
+    }
+
+    private void showDownloadProgress(int percent) {
+        ensureDownloadStatusViews();
+        if (mDownloadStatusBar == null) return;
+        mDownloadStatusBar.setVisibility(View.VISIBLE);
+        if (mDownloadProgressBar != null) mDownloadProgressBar.setProgress(percent);
+        if (mDownloadStatusText != null) {
+            mDownloadStatusText.setText(getString(R.string.downloading_percent, percent));
+        }
+    }
+
+    private void hideDownloadStatus() {
+        ensureDownloadStatusViews();
+        if (mDownloadStatusBar != null) mDownloadStatusBar.setVisibility(View.GONE);
+    }
+
+    private void showDownloadError() {
+        ensureDownloadStatusViews();
+        if (mDownloadStatusBar == null) return;
+        mDownloadStatusBar.setVisibility(View.VISIBLE);
+        if (mDownloadStatusText != null) mDownloadStatusText.setText(R.string.download_failed);
+        if (mDownloadProgressBar != null) mDownloadProgressBar.setProgress(0);
+        Toast.makeText(this, R.string.download_failed_retry, Toast.LENGTH_LONG).show();
+    }
+
     public void doBackup() {
         DVRApplication app = (DVRApplication) MainActivity.this.getApplication();
         if (app == null || !app.m_bConnected) {
@@ -4095,6 +4134,20 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                                 }
                             });
                         }
+                        break;
+                    }
+                    case remotedvr.swiftconnection.Meta.HANDLE_DOWNLOAD_PROGRESS: {
+                        int p = intent.getIntExtra(remotedvr.swiftconnection.Meta.DOWNLOAD_PROGRESS_KEY, 0);
+                        MainActivity.this.showDownloadProgress(p);
+                        break;
+                    }
+                    case remotedvr.swiftconnection.Meta.HANDLE_DOWNLOAD_COMPLETED: {
+                        MainActivity.this.hideDownloadStatus();
+                        Toast.makeText(MainActivity.this, R.string.download_complete, Toast.LENGTH_SHORT).show();
+                        break;
+                    }
+                    case remotedvr.swiftconnection.Meta.HANDLE_DOWNLOAD_ERROR: {
+                        MainActivity.this.showDownloadError();
                         break;
                     }
 //                    case remotedvr.swiftconnection.Meta.HANDLE_PEERSTREAM_DOWNLOAD_RATE_ACTION: {
