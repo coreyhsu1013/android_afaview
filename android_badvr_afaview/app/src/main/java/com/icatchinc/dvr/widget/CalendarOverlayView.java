@@ -128,11 +128,10 @@ public class CalendarOverlayView extends FrameLayout {
     }
 
     private void shiftMonth(int delta) {
-        Calendar today = Calendar.getInstance();
-        today.set(Calendar.DAY_OF_MONTH, 1);
-        Calendar next = (Calendar) mViewMonth.clone();
-        next.add(Calendar.MONTH, delta);
-        if (next.after(today)) return; // no future months
+        if (com.icatchinc.dvr.playback.CalendarMonthNav.isFutureMonth(
+                mViewMonth, Calendar.getInstance(), delta)) {
+            return; // no future months
+        }
         mViewMonth.add(Calendar.MONTH, delta);
         loadMonth();
     }
@@ -214,10 +213,8 @@ public class CalendarOverlayView extends FrameLayout {
         for (int d : mRecordingDays) if (d == dayNum) { hasRec = true; break; }
         final boolean hasRecording = hasRec;
 
-        boolean isFuture = (year > today.get(Calendar.YEAR))
-                || (year == today.get(Calendar.YEAR) && month > today.get(Calendar.MONTH) + 1)
-                || (year == today.get(Calendar.YEAR) && month == today.get(Calendar.MONTH) + 1
-                    && dayNum > today.get(Calendar.DAY_OF_MONTH));
+        boolean isFuture = com.icatchinc.dvr.playback.CalendarMonthNav.isFutureDay(
+                year, month, dayNum, today);
 
         boolean isSelected = mHasSelection
                 && mSelectedDay.get(Calendar.YEAR) == year
