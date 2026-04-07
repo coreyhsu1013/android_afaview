@@ -27,7 +27,8 @@
                 android:padding="0dp"
                 android:background="@null"
                 android:src="@drawable/btn_event_play"
-                android:scaleType="fitXY"/>
+                android:scaleType="fitXY"
+                android:contentDescription="@string/Play"/>
         </RelativeLayout>
 
         <RelativeLayout

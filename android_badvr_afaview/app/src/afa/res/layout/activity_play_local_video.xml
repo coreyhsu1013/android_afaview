@@ -41,7 +41,8 @@
             android:padding="0dp"
             android:background="@null"
             android:scaleType="fitXY"
-            android:src="@drawable/button_play_for_mpeg4player"/>
+            android:src="@drawable/button_play_for_mpeg4player"
+            android:contentDescription="@string/Play"/>
 
         <SeekBar
             android:id="@+id/play_sb"
@@ -147,7 +148,8 @@
                         android:padding="0dp"
                         android:background="@null"
                         android:scaleType="fitXY"
-                        android:src="@drawable/selector_ptzfunction_trashcan"/>
+                        android:src="@drawable/selector_ptzfunction_trashcan"
+                        android:contentDescription="@string/Delete_File"/>
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -179,7 +181,8 @@
                         android:padding="0dp"
                         android:background="@null"
                         android:scaleType="fitXY"
-                        android:src="@drawable/selector_playfunction_info"/>
+                        android:src="@drawable/selector_playfunction_info"
+                        android:contentDescription="@string/Detailed_Info"/>
 
                     <TextView
                         android:layout_width="wrap_content"

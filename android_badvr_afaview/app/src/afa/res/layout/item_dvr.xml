@@ -57,7 +57,8 @@
             android:padding="0dp"
             android:scaleType="fitCenter"
             android:src="@drawable/selector_manage_dvr_connect"
-            android:visibility="invisible"/>
+            android:visibility="invisible"
+            android:contentDescription="@string/connect_button"/>
 
         <LinearLayout
             android:id="@+id/sort_ll"
