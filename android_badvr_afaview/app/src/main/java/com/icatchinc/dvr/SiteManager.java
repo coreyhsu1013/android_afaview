@@ -87,6 +87,12 @@ public class SiteManager {
             }
         } catch (JSONException ignored) {}
         prefs.edit().putString(KEY_DEVICE_SITES, newMapping.toString()).apply();
+
+        // If the deleted site was the active filter, fall back to ALL_SITES
+        // so the user doesn't end up staring at an empty list.
+        if (prefs.getInt(KEY_LAST_SITE, ALL_SITES) == siteId) {
+            prefs.edit().putInt(KEY_LAST_SITE, ALL_SITES).apply();
+        }
     }
 
     private void saveSites(List<Site> sites) {

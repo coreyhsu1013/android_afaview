@@ -227,4 +227,75 @@ public class SiteManagerTest {
         assertEquals("", s.name);
         assertFalse(sm.getSites().isEmpty());
     }
+
+    // ---- deleteSite + lastSiteId interaction ----
+
+    @Test
+    public void deleteSite_resetsLastSiteIfItPointedAtDeleted() {
+        SiteManager.Site a = sm.addSite("A");
+        sm.setLastSiteId(a.id);
+        assertEquals(a.id, sm.getLastSiteId());
+
+        sm.deleteSite(a.id);
+
+        // Otherwise the user would be filtering by a non-existent site → empty list
+        assertEquals(SiteManager.ALL_SITES, sm.getLastSiteId());
+    }
+
+    @Test
+    public void deleteSite_doesNotTouchLastSiteForOtherSite() {
+        SiteManager.Site a = sm.addSite("A");
+        SiteManager.Site b = sm.addSite("B");
+        sm.setLastSiteId(b.id);
+
+        sm.deleteSite(a.id);
+
+        assertEquals(b.id, sm.getLastSiteId());
+    }
+
+    @Test
+    public void deleteSite_whileFilteringAllSites_keepsAllSites() {
+        SiteManager.Site a = sm.addSite("A");
+        sm.setLastSiteId(SiteManager.ALL_SITES);
+        sm.deleteSite(a.id);
+        assertEquals(SiteManager.ALL_SITES, sm.getLastSiteId());
+    }
+
+    // ---- defensive parsing ----
+
+    @Test
+    public void getSites_corruptJson_returnsEmpty() {
+        ApplicationProvider.getApplicationContext()
+                .getSharedPreferences("site_manager", Context.MODE_PRIVATE)
+                .edit().putString("sites_json", "not json [[}").commit();
+        SiteManager fresh = new SiteManager(ApplicationProvider.getApplicationContext());
+        assertTrue(fresh.getSites().isEmpty());
+    }
+
+    @Test
+    public void getDeviceSiteId_corruptMapping_treatedAsUnassigned() {
+        ApplicationProvider.getApplicationContext()
+                .getSharedPreferences("site_manager", Context.MODE_PRIVATE)
+                .edit().putString("device_sites_json", "garbage").commit();
+        SiteManager fresh = new SiteManager(ApplicationProvider.getApplicationContext());
+        assertEquals(SiteManager.UNASSIGNED, fresh.getDeviceSiteId(42L));
+    }
+
+    // ---- assignDeviceToSite to non-existent siteId ----
+
+    @Test
+    public void assignDeviceToSite_nonExistentSite_pinsCurrentBehaviour() {
+        // No validation: a bad caller can write a dangling assignment.
+        // The UI layer is responsible for only feeding valid site ids.
+        sm.assignDeviceToSite(42L, 999);
+        assertEquals(999, sm.getDeviceSiteId(42L));
+        // shouldShowDevice still honours the (broken) mapping
+        assertTrue(sm.shouldShowDevice(42L, 999));
+    }
+
+    @Test
+    public void getDeviceIdsForSite_unknownSite_returnsEmpty() {
+        sm.assignDeviceToSite(1L, 1);
+        assertTrue(sm.getDeviceIdsForSite(999).isEmpty());
+    }
 }
