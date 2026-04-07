@@ -131,6 +131,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
         PlaybackControlHandler.this.pointer = this.view_playback.findViewById(R.id.pointer2);
         PlaybackControlHandler.this.pointer.setOnTouchListener(PlaybackControlHandler.this);
         this.bottom_line = this.view_playback.findViewById(R.id.bottom_line);
+        this.event_color_bar = this.view_playback.findViewById(R.id.event_color_bar);
         this.playback_time_rl = this.view_playback.findViewById(R.id.playback_time_rl);
         this.channel_view = this.view_playback.findViewById(R.id.channel_view);
         this.selected_ll = this.view_playback.findViewById(R.id.selected_ll);
@@ -569,6 +570,9 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
         if (this.day_label_tv == null) return;
         this.day_label_tv.setText(com.icatchinc.dvr.playback.DayNav.formatLabel(
                 this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth, this.mActivity.mCurrentDay));
+        // Task 2.3: keep the event color bar in sync with the active day.
+        ensureEventCacheLoaded();
+        refreshEventColorBar();
     }
 
     /**
@@ -578,6 +582,17 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
     // Task 2.3: PeerLog-based event cache (motion / sensor / AI).
     private java.util.List<EventLogParser.EventRecord> mEventCache = null;
     private boolean mEventCacheLoading = false;
+    public com.icatchinc.dvr.widget.EventColorBarView event_color_bar;
+
+    /** Push current cache into the color bar for the current day. */
+    public void refreshEventColorBar() {
+        if (this.event_color_bar == null) return;
+        if (mEventCache == null) { this.event_color_bar.clearEvents(); return; }
+        this.event_color_bar.setEvents(mEventCache,
+                this.mActivity.mCurrentYear,
+                this.mActivity.mCurrentMonth,
+                this.mActivity.mCurrentDay);
+    }
 
     /** Lazily fetch events on a worker thread; idempotent. */
     public void ensureEventCacheLoaded() {
@@ -591,6 +606,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                 new Handler(Looper.getMainLooper()).post(() -> {
                     mEventCache = events;
                     mEventCacheLoading = false;
+                    refreshEventColorBar();
                 });
             }
         });

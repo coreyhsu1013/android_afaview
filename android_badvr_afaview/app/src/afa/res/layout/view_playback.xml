@@ -296,6 +296,16 @@
             android:layout_marginBottom="18dp"
             android:background="#000000"/>
 
+        <!-- Task 2.3: motion/sensor event color bar -->
+        <com.icatchinc.dvr.widget.EventColorBarView
+            android:id="@+id/event_color_bar"
+            android:layout_width="match_parent"
+            android:layout_height="8dp"
+            android:layout_alignLeft="@+id/timeline2_rv"
+            android:layout_alignRight="@+id/timeline2_rv"
+            android:layout_below="@+id/bottom_line"
+            android:layout_marginTop="2dp"/>
+
         <com.icatchinc.timelineview.PointerView
             android:id="@+id/pointer2"
             android:layout_width="30dp"
