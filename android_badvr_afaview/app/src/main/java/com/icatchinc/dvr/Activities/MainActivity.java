@@ -2449,31 +2449,15 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
             try {
                 remotedvr.swiftconnection.Native.PeerSDK.Peer.RecordList.PeerRecordList rl =
                         new remotedvr.swiftconnection.Native.PeerSDK.Peer.RecordList.PeerRecordList();
-                Calendar cal = Calendar.getInstance();
-                int fy = -1, fm = -1, fd = -1;
-                for (int i = 0; i < 12; i++) {
-                    int y = cal.get(Calendar.YEAR);
-                    int m = cal.get(Calendar.MONTH) + 1;
-                    int[] days = rl.getRecordedDaysOfMonth(y, m);
-                    if (days != null && days.length > 0) {
-                        // pick max day that is <= today (in case current month)
-                        int todayDay = (i == 0) ? Calendar.getInstance().get(Calendar.DAY_OF_MONTH) : 31;
-                        int chosen = -1;
-                        for (int d : days) if (d <= todayDay && d > chosen) chosen = d;
-                        if (chosen > 0) {
-                            fy = y; fm = m; fd = chosen;
-                            break;
-                        }
-                    }
-                    cal.add(Calendar.MONTH, -1);
-                }
-                if (fy < 0) {
+                int[] found = com.icatchinc.dvr.playback.RecentRecordingFinder.findMostRecent(
+                        Calendar.getInstance(), rl::getRecordedDaysOfMonth);
+                if (found == null) {
                     runOnUiThread(() -> android.widget.Toast.makeText(this,
                             "12 個月內查無錄影", android.widget.Toast.LENGTH_SHORT).show());
                     return;
                 }
 
-                final int foundYear = fy, foundMonth = fm, foundDay = fd;
+                final int foundYear = found[0], foundMonth = found[1], foundDay = found[2];
                 final Calendar target = Calendar.getInstance();
                 target.set(foundYear, foundMonth - 1, foundDay, 0, 0, 0);
                 runOnUiThread(() -> {
