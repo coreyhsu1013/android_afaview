@@ -23,6 +23,7 @@ import com.chauthai.swipereveallayout.SwipeRevealLayout;
 import com.chauthai.swipereveallayout.ViewBinderHelper;
 import com.icatchinc.dvr.Activities.ManageDvrActivity;
 import com.icatchinc.dvr.R;
+import com.icatchinc.dvr.SiteManager;
 import com.icatchinc.dvr.Utilities;
 
 import remotedvr.swiftconnection.dvr.DVRApplication;
@@ -37,6 +38,19 @@ public class DvrAdapter extends BaseCursorAdapter<DvrAdapter.DvrViewHolder> impl
     private boolean isOnSettingNotify = false;
     private final ViewBinderHelper binderHelper = new ViewBinderHelper();
     private boolean isLockDrag = false;
+
+    // Phase 3: Site filtering
+    private SiteManager mSiteManager;
+    private int mSiteFilter = SiteManager.ALL_SITES;
+
+    public void setSiteManager(SiteManager siteManager) {
+        this.mSiteManager = siteManager;
+    }
+
+    public void setSiteFilter(int siteId) {
+        this.mSiteFilter = siteId;
+        this.notifyDataSetChanged();
+    }
 
     public DvrAdapter(Cursor c, Activity mActivity, View.OnClickListener onClickListener, CompoundButton.OnCheckedChangeListener onCheckedChangeListener) {
         super(c);
@@ -58,6 +72,28 @@ public class DvrAdapter extends BaseCursorAdapter<DvrAdapter.DvrViewHolder> impl
 //        holder.itemView.setTag(R.id.item_position_key, cursor.getPosition());
         holder.front_layout.setTag(R.id.item_position_key, cursor.getPosition());
 //        holder.itemView.setOnClickListener(this.onClickListener);
+
+        // Phase 3: Site-based visibility filtering
+        if (mSiteManager != null && mSiteFilter != SiteManager.ALL_SITES) {
+            long dvrId = cursor.getLong(cursor.getColumnIndexOrThrow(DVRHosts.DVR._ID));
+            int deviceSiteId = mSiteManager.getDeviceSiteId(dvrId);
+            if (mSiteFilter == SiteManager.UNASSIGNED) {
+                if (deviceSiteId != SiteManager.UNASSIGNED) {
+                    holder.itemView.setVisibility(View.GONE);
+                    holder.itemView.setLayoutParams(new RecyclerView.LayoutParams(0, 0));
+                    return;
+                }
+            } else {
+                if (deviceSiteId != mSiteFilter) {
+                    holder.itemView.setVisibility(View.GONE);
+                    holder.itemView.setLayoutParams(new RecyclerView.LayoutParams(0, 0));
+                    return;
+                }
+            }
+        }
+        holder.itemView.setVisibility(View.VISIBLE);
+        holder.itemView.setLayoutParams(new RecyclerView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         String id = cursor.getString(cursor.getColumnIndex(DVRHosts.DVR.INSIDE_ID));
         binderHelper.bind(holder.swipeLayout, id);
@@ -81,7 +117,33 @@ public class DvrAdapter extends BaseCursorAdapter<DvrAdapter.DvrViewHolder> impl
         }
 
         String userName = cursor.getString(cursor.getColumnIndex(DVRHosts.DVR.NAME));
-        holder.dvr_name_tv.setText(userName);
+
+        // Phase 3: Show site name badge next to device name
+        if (mSiteManager != null) {
+            long dvrIdForSite = cursor.getLong(cursor.getColumnIndexOrThrow(DVRHosts.DVR._ID));
+            int siteId = mSiteManager.getDeviceSiteId(dvrIdForSite);
+            if (siteId != SiteManager.UNASSIGNED) {
+                java.util.List<SiteManager.Site> allSites = mSiteManager.getSites();
+                for (SiteManager.Site s : allSites) {
+                    if (s.id == siteId) {
+                        holder.dvr_name_tv.setText(userName + "  [" + s.name + "]");
+                        break;
+                    }
+                }
+            } else {
+                holder.dvr_name_tv.setText(userName);
+            }
+
+            // Long-press to assign device to site
+            holder.front_layout.setOnLongClickListener(v -> {
+                if (mActivity instanceof ManageDvrActivity) {
+                    ((ManageDvrActivity) mActivity).showAssignDeviceToSiteDialog(dvrIdForSite, userName);
+                }
+                return true;
+            });
+        } else {
+            holder.dvr_name_tv.setText(userName);
+        }
 
         if (!this.isOnControlState) {
             holder.control_ib.setVisibility(View.INVISIBLE);

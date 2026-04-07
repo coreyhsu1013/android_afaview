@@ -137,11 +137,48 @@
         android:background="@color/thirdColor"
         android:visibility="gone"/>
 
+    <!-- Phase 3: Site filter bar -->
+    <LinearLayout
+        android:id="@+id/site_filter_ll"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_below="@+id/search_et"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingLeft="12dp"
+        android:paddingRight="8dp"
+        android:background="#FF37474F">
+
+        <TextView
+            android:id="@+id/site_filter_tv"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="@string/site_all"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:gravity="center_vertical"
+            android:drawableRight="@android:drawable/arrow_down_float"
+            android:drawablePadding="4dp"/>
+
+        <TextView
+            android:id="@+id/site_manage_tv"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="@string/site_manage_title"
+            android:textColor="#80CBC4"
+            android:textSize="13sp"
+            android:gravity="center"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:background="?attr/selectableItemBackground"/>
+    </LinearLayout>
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/dvr_rv"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@+id/search_et"
+        android:layout_below="@+id/site_filter_ll"
         android:layout_above="@+id/action_ll"
         android:background="@color/colorPrimary2"/>
 

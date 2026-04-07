@@ -1,8 +1,10 @@
 package com.icatchinc.dvr.Activities;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
+import android.text.InputType;
 import android.util.Log;
 import android.view.View;
 import android.widget.CompoundButton;
@@ -11,6 +13,7 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.ItemTouchHelper;
@@ -20,6 +23,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.icatchinc.dvr.Adapters.DvrAdapter;
 import com.icatchinc.dvr.Meta;
 import com.icatchinc.dvr.R;
+import com.icatchinc.dvr.SiteManager;
 import com.icatchinc.dvr.Utilities;
 
 import remotedvr.swiftconnection.dvr.DVRApplication;
@@ -57,6 +61,12 @@ public class ManageDvrActivity extends BaseActivity implements View.OnClickListe
     TextView dvr_name_tv;
 
     private DvrAdapter mDvrAdapter;
+
+    // Phase 3: Multi-site management
+    private SiteManager mSiteManager;
+    private int mCurrentSiteFilter = SiteManager.ALL_SITES;
+    TextView site_filter_tv;
+    TextView site_manage_tv;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -115,6 +125,19 @@ public class ManageDvrActivity extends BaseActivity implements View.OnClickListe
         this.finish_arrange_tv.setOnClickListener(this);
         this.action_ll = this.findViewById(R.id.action_ll);
 
+        // Phase 3: Site filter setup
+        this.mSiteManager = new SiteManager(this);
+        this.mCurrentSiteFilter = this.mSiteManager.getLastSiteId();
+        this.site_filter_tv = this.findViewById(R.id.site_filter_tv);
+        this.site_manage_tv = this.findViewById(R.id.site_manage_tv);
+        if (this.site_filter_tv != null) {
+            updateSiteFilterLabel();
+            this.site_filter_tv.setOnClickListener(this);
+        }
+        if (this.site_manage_tv != null) {
+            this.site_manage_tv.setOnClickListener(this);
+        }
+
         this.dvr_rv = this.findViewById(R.id.dvr_rv);
         LinearLayoutManager layoutManager = new LinearLayoutManager(this);
         this.dvr_rv.setLayoutManager(layoutManager);
@@ -123,6 +146,8 @@ public class ManageDvrActivity extends BaseActivity implements View.OnClickListe
                 null, null, null, DVRHosts.DVR.INSIDE_ID + " DESC");
         this.mDvrAdapter = new DvrAdapter(cursor, this, this, this);
         this.mDvrAdapter.swapCursor(cursor);
+        this.mDvrAdapter.setSiteManager(this.mSiteManager);
+        this.mDvrAdapter.setSiteFilter(this.mCurrentSiteFilter);
         this.dvr_rv.setAdapter(this.mDvrAdapter);
 //        DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(this, DividerItemDecoration.VERTICAL);
 //        dividerItemDecoration.setDrawable(Objects.requireNonNull(this.getDrawable(R.drawable.drawable_dvr_divider_item_decoration)));
@@ -349,6 +374,15 @@ public class ManageDvrActivity extends BaseActivity implements View.OnClickListe
                 }
                 break;
             }
+            // Phase 3: Site filter/management
+            case R.id.site_filter_tv: {
+                showSiteFilterDialog();
+                break;
+            }
+            case R.id.site_manage_tv: {
+                showSiteManageDialog();
+                break;
+            }
             case R.id.front_layout: {
                 int row = (int) v.getTag(R.id.item_position_key);
                 if (this.mSelectedRow != row) {
@@ -502,5 +536,205 @@ public class ManageDvrActivity extends BaseActivity implements View.OnClickListe
                 break;
             }
         }
+    }
+
+    // Phase 3: Site filter/management methods
+
+    private void updateSiteFilterLabel() {
+        if (this.site_filter_tv == null) return;
+        if (this.mCurrentSiteFilter == SiteManager.ALL_SITES) {
+            this.site_filter_tv.setText(getString(R.string.site_all));
+        } else if (this.mCurrentSiteFilter == SiteManager.UNASSIGNED) {
+            this.site_filter_tv.setText(getString(R.string.site_unassigned));
+        } else {
+            java.util.List<SiteManager.Site> sites = this.mSiteManager.getSites();
+            for (SiteManager.Site s : sites) {
+                if (s.id == this.mCurrentSiteFilter) {
+                    this.site_filter_tv.setText(s.name);
+                    return;
+                }
+            }
+            this.site_filter_tv.setText(getString(R.string.site_all));
+        }
+    }
+
+    private void applySiteFilter(int siteId) {
+        this.mCurrentSiteFilter = siteId;
+        this.mSiteManager.setLastSiteId(siteId);
+        updateSiteFilterLabel();
+        if (this.mDvrAdapter != null) {
+            this.mDvrAdapter.setSiteFilter(siteId);
+        }
+    }
+
+    private void showSiteFilterDialog() {
+        java.util.List<SiteManager.Site> sites = this.mSiteManager.getSites();
+        String[] items = new String[sites.size() + 2];
+        items[0] = getString(R.string.site_all);
+        items[1] = getString(R.string.site_unassigned);
+        for (int i = 0; i < sites.size(); i++) {
+            items[i + 2] = sites.get(i).name;
+        }
+
+        int checkedIndex = 0;
+        if (mCurrentSiteFilter == SiteManager.UNASSIGNED) {
+            checkedIndex = 1;
+        } else {
+            for (int i = 0; i < sites.size(); i++) {
+                if (sites.get(i).id == mCurrentSiteFilter) {
+                    checkedIndex = i + 2;
+                    break;
+                }
+            }
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.site_assign_title))
+                .setSingleChoiceItems(items, checkedIndex, (dialog, which) -> {
+                    int selectedSiteId;
+                    if (which == 0) {
+                        selectedSiteId = SiteManager.ALL_SITES;
+                    } else if (which == 1) {
+                        selectedSiteId = SiteManager.UNASSIGNED;
+                    } else {
+                        selectedSiteId = sites.get(which - 2).id;
+                    }
+                    applySiteFilter(selectedSiteId);
+                    dialog.dismiss();
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
+    }
+
+    private void showSiteManageDialog() {
+        java.util.List<SiteManager.Site> sites = this.mSiteManager.getSites();
+        String[] items = new String[sites.size() + 1];
+        items[0] = "+ " + getString(R.string.site_add_title);
+        for (int i = 0; i < sites.size(); i++) {
+            items[i + 1] = sites.get(i).name;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.site_manage_title))
+                .setItems(items, (dialog, which) -> {
+                    if (which == 0) {
+                        showAddSiteDialog();
+                    } else {
+                        showSiteActionDialog(sites.get(which - 1));
+                    }
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
+    }
+
+    private void showAddSiteDialog() {
+        EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_TEXT);
+        input.setHint(getString(R.string.site_name_hint));
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.site_add_title))
+                .setView(input)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    String name = input.getText().toString().trim();
+                    if (name.isEmpty()) {
+                        Toast.makeText(this, getString(R.string.site_name_empty), Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    SiteManager.Site site = this.mSiteManager.addSite(name);
+                    Toast.makeText(this, getString(R.string.site_added, name), Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
+    }
+
+    private void showSiteActionDialog(SiteManager.Site site) {
+        String[] actions = {
+                getString(R.string.site_rename_title),
+                getString(R.string.site_delete)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(site.name)
+                .setItems(actions, (dialog, which) -> {
+                    if (which == 0) {
+                        showRenameSiteDialog(site);
+                    } else {
+                        new AlertDialog.Builder(this)
+                                .setMessage(getString(R.string.site_delete_confirm, site.name))
+                                .setPositiveButton(android.R.string.ok, (d2, w2) -> {
+                                    this.mSiteManager.deleteSite(site.id);
+                                    if (this.mCurrentSiteFilter == site.id) {
+                                        applySiteFilter(SiteManager.ALL_SITES);
+                                    }
+                                    Toast.makeText(this, getString(R.string.site_deleted), Toast.LENGTH_SHORT).show();
+                                })
+                                .setNegativeButton(getString(R.string.cancel), null)
+                                .show();
+                    }
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
+    }
+
+    private void showRenameSiteDialog(SiteManager.Site site) {
+        EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_TEXT);
+        input.setText(site.name);
+        input.setSelection(site.name.length());
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.site_rename_title))
+                .setView(input)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    String name = input.getText().toString().trim();
+                    if (name.isEmpty()) {
+                        Toast.makeText(this, getString(R.string.site_name_empty), Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    this.mSiteManager.renameSite(site.id, name);
+                    updateSiteFilterLabel();
+                    Toast.makeText(this, getString(R.string.site_renamed), Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
+    }
+
+    /**
+     * Called from DvrAdapter on long-press to assign device to a site.
+     */
+    public void showAssignDeviceToSiteDialog(long dvrId, String dvrName) {
+        java.util.List<SiteManager.Site> sites = this.mSiteManager.getSites();
+        String[] items = new String[sites.size() + 1];
+        items[0] = getString(R.string.site_unassigned);
+        for (int i = 0; i < sites.size(); i++) {
+            items[i + 1] = sites.get(i).name;
+        }
+
+        int currentSiteId = this.mSiteManager.getDeviceSiteId(dvrId);
+        int checkedIndex = 0;
+        for (int i = 0; i < sites.size(); i++) {
+            if (sites.get(i).id == currentSiteId) {
+                checkedIndex = i + 1;
+                break;
+            }
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.site_assign_title) + " - " + dvrName)
+                .setSingleChoiceItems(items, checkedIndex, (dialog, which) -> {
+                    int siteId;
+                    if (which == 0) {
+                        siteId = SiteManager.UNASSIGNED;
+                    } else {
+                        siteId = sites.get(which - 1).id;
+                    }
+                    this.mSiteManager.assignDeviceToSite(dvrId, siteId);
+                    if (this.mDvrAdapter != null) {
+                        this.mDvrAdapter.notifyDataSetChanged();
+                    }
+                    dialog.dismiss();
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
     }
 }

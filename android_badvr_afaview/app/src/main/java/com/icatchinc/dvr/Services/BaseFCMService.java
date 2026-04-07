@@ -17,6 +17,7 @@ import androidx.core.app.NotificationCompat;
 
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
+import com.icatchinc.dvr.LineNotifyHelper;
 import com.icatchinc.dvr.MyApplication;
 import com.icatchinc.dvr.R;
 
@@ -287,6 +288,12 @@ public class BaseFCMService extends FirebaseMessagingService {
             android.app.Notification n = builder.build();
             notificationManager.notify(notifyId, n);
 
+            // Phase 3: Forward notification to LINE
+            LineNotifyHelper lineHelper = new LineNotifyHelper(this);
+            if (lineHelper.isEnabled() && lineHelper.hasToken()) {
+                String lineMsg = "\n" + title + "\n" + message.alert;
+                lineHelper.sendNotificationAsync(lineMsg);
+            }
 
         } catch (Exception e) {
             e.printStackTrace();
