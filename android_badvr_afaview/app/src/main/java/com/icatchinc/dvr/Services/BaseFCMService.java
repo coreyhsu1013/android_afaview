@@ -65,6 +65,13 @@ public class BaseFCMService extends FirebaseMessagingService {
         {
             Log.e(TAG, ex.toString());
         }
+
+        // Email-pipeline: mirror token to RTDB so the VPS parser can target it.
+        try {
+            com.icatchinc.dvr.sync.DeviceSyncService.uploadFcmToken(token);
+        } catch (Throwable t) {
+            Log.e(TAG, "[fcm_token upload] " + t);
+        }
     }
 
     /*

@@ -42,12 +42,41 @@ public final class DeviceSyncService {
 
     @Nullable
     public static DatabaseReference currentUserDevicesRef() {
+        DatabaseReference root = currentUserRef();
+        return root == null ? null : root.child(NODE_DEVICES);
+    }
+
+    /** /users/{uid} root node, or null if not signed in. */
+    @Nullable
+    public static DatabaseReference currentUserRef() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) return null;
         return FirebaseDatabase.getInstance()
                 .getReference(NODE_USERS)
-                .child(user.getUid())
-                .child(NODE_DEVICES);
+                .child(user.getUid());
+    }
+
+    /** Email-pipeline: persist FCM token at /users/{uid}/fcm_token. */
+    public static void uploadFcmToken(@Nullable String token) {
+        if (token == null || token.isEmpty()) return;
+        DatabaseReference ref = currentUserRef();
+        if (ref == null) return;
+        ref.child("fcm_token").setValue(token);
+    }
+
+    /** Email-pipeline: persist LINE Notify token at /users/{uid}/line_notify_token. */
+    public static void uploadLineNotifyToken(@Nullable String token) {
+        DatabaseReference ref = currentUserRef();
+        if (ref == null) return;
+        // Allow clearing by passing null/empty.
+        ref.child("line_notify_token").setValue(token == null ? "" : token);
+    }
+
+    /** Email-pipeline: persist notification preferences at /users/{uid}/notification_prefs. */
+    public static void uploadNotificationPrefs(@NonNull Map<String, Object> prefs) {
+        DatabaseReference ref = currentUserRef();
+        if (ref == null) return;
+        ref.child("notification_prefs").setValue(prefs);
     }
 
     public static void uploadDevice(@NonNull RemoteDevice d) {
