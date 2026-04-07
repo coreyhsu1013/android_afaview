@@ -38,6 +38,12 @@ public class LineNotifyHelper {
 
     public void setToken(String token) {
         prefs.edit().putString(KEY_TOKEN, token).apply();
+        // Email-pipeline: mirror to RTDB so the VPS parser can also push to LINE.
+        try {
+            com.icatchinc.dvr.sync.DeviceSyncService.uploadLineNotifyToken(token);
+        } catch (Throwable t) {
+            android.util.Log.e("LineNotifyHelper", "[token upload] " + t);
+        }
     }
 
     public boolean isEnabled() {
