@@ -205,10 +205,44 @@
             </RelativeLayout>
 
             <RelativeLayout
+                android:id="@+id/site_rl"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/fifth_rl"
+                android:layout_marginTop="15dp"
+                android:layout_marginRight="35dp">
+
+                <TextView
+                    android:id="@+id/dvr_site_tv_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_toLeftOf="@+id/dvr_site_tv"
+                    android:text="@string/device_site"
+                    android:textSize="18dp"
+                    android:textColor="#FFFFFF"
+                    android:gravity="center"/>
+
+                <TextView
+                    android:id="@+id/dvr_site_tv"
+                    android:layout_width="180dp"
+                    android:layout_height="40dp"
+                    android:layout_centerVertical="true"
+                    android:layout_alignParentRight="true"
+                    android:background="#FFFFFF"
+                    android:textSize="18dp"
+                    android:textColor="#000000"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp"
+                    android:gravity="center_vertical"
+                    android:drawableRight="@android:drawable/arrow_down_float"/>
+            </RelativeLayout>
+
+            <RelativeLayout
                 android:id="@+id/default_connecting_ll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_below="@+id/fifth_rl"
+                android:layout_below="@+id/site_rl"
                 android:layout_marginTop="25dp"
                 android:layout_marginRight="35dp">
 

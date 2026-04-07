@@ -23,7 +23,11 @@ import androidx.appcompat.app.AlertDialog;
 import com.bumptech.glide.Glide;
 import com.icatchinc.dvr.Meta;
 import com.icatchinc.dvr.R;
+import com.icatchinc.dvr.SiteManager;
 import com.icatchinc.dvr.Utilities;
+
+import android.text.InputType;
+import android.widget.Toast;
 
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserFactory;
@@ -62,6 +66,11 @@ public class AddDvrActivity extends BaseActivity implements View.OnClickListener
     ImageView dvr_qr_iv;
     ImageView default_connect_checkbox_iv;
     TextView back_tv;
+    TextView dvr_site_tv;
+
+    // Phase 3: site assignment
+    private SiteManager mSiteManager;
+    private int mSelectedSiteId = SiteManager.UNASSIGNED;
 
     /*andi101+ S scan qrcode with default value*/
     String m_sPortDefault;
@@ -78,6 +87,7 @@ public class AddDvrActivity extends BaseActivity implements View.OnClickListener
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_dvr);
+        this.mSiteManager = new SiteManager(this);
         this.initUI();
 
         // LAN serach IP
@@ -109,6 +119,9 @@ public class AddDvrActivity extends BaseActivity implements View.OnClickListener
                 this.dvr_qr_et.setText(bundle.getString(DVRHosts.DVR.PORT));
                 this.user_account_et.setText(bundle.getString(DVRHosts.DVR.USER));
                 this.user_password_et.setText(bundle.getString(DVRHosts.DVR.PASSWORD));
+
+                this.mSelectedSiteId = this.mSiteManager.getDeviceSiteId(this.mId);
+                this.updateSiteLabel();
 
                 if (Utilities.getDefaultConnectionInfo(this) != null) {
                     Bundle defaultConnectionInfo = Utilities.getDefaultConnectionInfo(this);
@@ -257,6 +270,93 @@ public class AddDvrActivity extends BaseActivity implements View.OnClickListener
         this.dvr_qr_iv.setOnClickListener(this);
         this.back_tv = this.findViewById(R.id.back_tv);
         this.back_tv.setOnClickListener(this);
+        this.dvr_site_tv = this.findViewById(R.id.dvr_site_tv);
+        if (this.dvr_site_tv != null) {
+            this.dvr_site_tv.setOnClickListener(this);
+        }
+        this.updateSiteLabel();
+    }
+
+    private void updateSiteLabel() {
+        if (this.dvr_site_tv == null) return;
+        if (this.mSelectedSiteId == SiteManager.UNASSIGNED) {
+            this.dvr_site_tv.setText(getString(R.string.site_unassigned));
+            return;
+        }
+        for (SiteManager.Site s : this.mSiteManager.getSites()) {
+            if (s.id == this.mSelectedSiteId) {
+                this.dvr_site_tv.setText(s.name);
+                return;
+            }
+        }
+        // Fallback if stale id
+        this.mSelectedSiteId = SiteManager.UNASSIGNED;
+        this.dvr_site_tv.setText(getString(R.string.site_unassigned));
+    }
+
+    private void showSitePickerDialog() {
+        final java.util.List<SiteManager.Site> sites = this.mSiteManager.getSites();
+        // Items: [0] Unassigned, [1..n] sites, [n+1] Create new
+        final String[] items = new String[sites.size() + 2];
+        items[0] = getString(R.string.site_unassigned);
+        for (int i = 0; i < sites.size(); i++) {
+            items[i + 1] = sites.get(i).name;
+        }
+        items[items.length - 1] = getString(R.string.site_create_new);
+
+        int checkedIndex = 0;
+        if (this.mSelectedSiteId != SiteManager.UNASSIGNED) {
+            for (int i = 0; i < sites.size(); i++) {
+                if (sites.get(i).id == this.mSelectedSiteId) {
+                    checkedIndex = i + 1;
+                    break;
+                }
+            }
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.site_assign_title))
+                .setSingleChoiceItems(items, checkedIndex, (dialog, which) -> {
+                    if (which == 0) {
+                        this.mSelectedSiteId = SiteManager.UNASSIGNED;
+                        this.updateSiteLabel();
+                        dialog.dismiss();
+                    } else if (which == items.length - 1) {
+                        dialog.dismiss();
+                        this.showCreateSiteDialog();
+                    } else {
+                        this.mSelectedSiteId = sites.get(which - 1).id;
+                        this.updateSiteLabel();
+                        dialog.dismiss();
+                    }
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
+    }
+
+    private void showCreateSiteDialog() {
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_TEXT);
+        input.setHint(getString(R.string.site_name_hint));
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.site_add_title))
+                .setView(input)
+                .setPositiveButton(getString(R.string.ok), (dialog, which) -> {
+                    String name = input.getText().toString().trim();
+                    if (name.isEmpty()) {
+                        Toast.makeText(this, getString(R.string.site_name_empty), Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    SiteManager.Site created = this.mSiteManager.addSite(name);
+                    this.mSelectedSiteId = created.id;
+                    this.updateSiteLabel();
+                    Toast.makeText(this,
+                            getString(R.string.site_added, created.name),
+                            Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
     }
 
     private boolean saveDvrToDatabase() {
@@ -273,10 +373,19 @@ public class AddDvrActivity extends BaseActivity implements View.OnClickListener
         setResult(RESULT_OK, intent);
         Uri uri = ((DVRApplication) getApplication()).getURI();
         if (mMode == DVRHosts.ADD) {
-            getContentResolver().insert(uri, genDateBaseContentItem(this.getSaveBundle()));
+            Uri newUri = getContentResolver().insert(uri, genDateBaseContentItem(this.getSaveBundle()));
+            if (newUri != null) {
+                try {
+                    long newId = ContentUris.parseId(newUri);
+                    this.mSiteManager.assignDeviceToSite(newId, this.mSelectedSiteId);
+                } catch (NumberFormatException | UnsupportedOperationException e) {
+                    Log.e(TAG, "parse inserted dvr id failed: " + e);
+                }
+            }
         } else if (mMode == DVRHosts.UPDATE) {
             Uri _uri = ContentUris.withAppendedId(uri, mId);
             getContentResolver().update(_uri, genDateBaseContentItem(this.getSaveBundle()), null, null);
+            this.mSiteManager.assignDeviceToSite(this.mId, this.mSelectedSiteId);
         }
 
         if (this.isClickedDefaultConnection) {
@@ -371,6 +480,9 @@ public class AddDvrActivity extends BaseActivity implements View.OnClickListener
                 if (this.saveDvrToDatabase()) {
                     this.finish();
                 }
+                break;
+            case R.id.dvr_site_tv:
+                this.showSitePickerDialog();
                 break;
             case R.id.dvr_qr_iv:
                 Intent intent = new Intent(this, MyScanQRcodeActivity.class);

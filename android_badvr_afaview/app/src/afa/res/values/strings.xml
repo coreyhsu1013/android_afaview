@@ -611,6 +611,8 @@
     <string name="site_assign_title">指定場域</string>
     <string name="site_name_empty">場域名稱不能空白</string>
     <string name="site_delete">刪除</string>
+    <string name="device_site">場域</string>
+    <string name="site_create_new">＋ 建立新場域</string>
 
     <!-- Voice AI Search -->
     <string name="voice_search">語音搜尋</string>
