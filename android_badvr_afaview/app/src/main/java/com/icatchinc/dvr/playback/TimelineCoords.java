@@ -35,4 +35,19 @@ public final class TimelineCoords {
         int second = totalSec % 60;
         return new int[]{hour, minute, second};
     }
+
+    /**
+     * Inverse of {@link #pixelToHms}: compute the pointer left-margin for a
+     * given clock time within a zoomed window starting at {@code startMin}
+     * (minute-of-day, 0..1440).
+     *
+     * @return startingXPx + (currentSeconds - startSeconds) * pxPerSec
+     */
+    public static int hmsToPixel(int hour, int minute, int second,
+                                 int startMin, int startingXPx, float pxPerSec) {
+        int currentSeconds = hour * 3600 + minute * 60 + second;
+        int startSeconds = startMin * 60;
+        float offsetSeconds = currentSeconds - startSeconds;
+        return Math.round(startingXPx + (offsetSeconds * pxPerSec));
+    }
 }

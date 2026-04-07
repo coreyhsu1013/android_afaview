@@ -703,16 +703,14 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
         int centerMin = mZoomCenterMin;
         int startMin = computeVisibleRange(centerMin, visibleMinutes)[0];
 
-        int currentSeconds = this.mActivity.mCurrentHour * 3600
-                + this.mActivity.mCurrentMinute * 60
-                + this.mActivity.mCurrentSecond;
-        int startSeconds = startMin * 60;
-        float offsetSeconds = currentSeconds - startSeconds;
-
-        float pointerX = mXOfStartingTime + (offsetSeconds * mOneDistanceOfSecond);
+        int pointerX = com.icatchinc.dvr.playback.TimelineCoords.hmsToPixel(
+                this.mActivity.mCurrentHour,
+                this.mActivity.mCurrentMinute,
+                this.mActivity.mCurrentSecond,
+                startMin, mXOfStartingTime, mOneDistanceOfSecond);
         if (pointer != null) {
             RelativeLayout.LayoutParams lp = (RelativeLayout.LayoutParams) pointer.getLayoutParams();
-            lp.leftMargin = (int) pointerX;
+            lp.leftMargin = pointerX;
             pointer.setLayoutParams(lp);
         }
     }

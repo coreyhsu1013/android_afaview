@@ -80,6 +80,47 @@ public class TimelineCoordsTest {
                 TimelineCoords.pixelToHms(500, 0, -0.5f));
     }
 
+    // ---- hmsToPixel (inverse) ----
+
+    @Test
+    public void hmsToPixel_midnightAtStartingX() {
+        org.junit.Assert.assertEquals(100,
+                TimelineCoords.hmsToPixel(0, 0, 0, 0, 100, 1f));
+    }
+
+    @Test
+    public void hmsToPixel_noonInFullDayLayout() {
+        // 12:00 = 43200 sec; pxPerSec=1080/86400; startingX=0; startMin=0
+        // expected = 540
+        org.junit.Assert.assertEquals(540,
+                TimelineCoords.hmsToPixel(12, 0, 0, 0, 0, PX_PER_SEC_FULL_DAY));
+    }
+
+    @Test
+    public void hmsToPixel_zoomedWindow_startMinOffset() {
+        // window starts at 11:00 (660 min), pointer at 11:30:00, pxPerSec=1, startingX=200
+        // offset = 1800 sec → x = 200 + 1800 = 2000
+        org.junit.Assert.assertEquals(2000,
+                TimelineCoords.hmsToPixel(11, 30, 0, 660, 200, 1f));
+    }
+
+    @Test
+    public void hmsToPixel_pixelToHms_roundTrip() {
+        // Pick arbitrary clock time, ensure round-trip is stable at pxPerSec=1
+        int[] hms = TimelineCoords.pixelToHms(
+                TimelineCoords.hmsToPixel(7, 23, 45, 0, 0, 1f),
+                0, 1f);
+        assertArrayEquals(new int[]{7, 23, 45}, hms);
+    }
+
+    @Test
+    public void hmsToPixel_negativeOffsetAllowed() {
+        // current time before window start: caller is expected to clamp,
+        // helper itself just does math
+        org.junit.Assert.assertEquals(100 - 60,
+                TimelineCoords.hmsToPixel(10, 59, 0, 660, 100, 1f));
+    }
+
     @Test
     public void hourMinuteSecondAreIndependentDigits() {
         // 7h 23m 45s = 26625 sec → at pxPerSec=1, x=26625
