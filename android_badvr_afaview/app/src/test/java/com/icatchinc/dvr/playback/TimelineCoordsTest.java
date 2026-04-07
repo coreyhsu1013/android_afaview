@@ -80,6 +80,22 @@ public class TimelineCoordsTest {
                 TimelineCoords.pixelToHms(500, 0, -0.5f));
     }
 
+    // ---- formatClock / formatDate ----
+
+    @Test
+    public void formatClock_zeroPads() {
+        org.junit.Assert.assertEquals("00:00:00", TimelineCoords.formatClock(0, 0, 0));
+        org.junit.Assert.assertEquals("01:02:03", TimelineCoords.formatClock(1, 2, 3));
+        org.junit.Assert.assertEquals("23:59:59", TimelineCoords.formatClock(23, 59, 59));
+    }
+
+    @Test
+    public void formatDate_zeroPads() {
+        org.junit.Assert.assertEquals("2026-04-07", TimelineCoords.formatDate(2026, 4, 7));
+        org.junit.Assert.assertEquals("2026-12-31", TimelineCoords.formatDate(2026, 12, 31));
+        org.junit.Assert.assertEquals("0099-01-02", TimelineCoords.formatDate(99, 1, 2));
+    }
+
     // ---- hmsToPixel (inverse) ----
 
     @Test

@@ -584,7 +584,8 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
         cal.set(Calendar.MINUTE, ts.getMinutes());
         cal.set(Calendar.SECOND, 0);
 
-        this.start_time_tv.setText(String.format("%02d:%02d:%02d", ts.getHours(), ts.getMinutes(), 0));
+        this.start_time_tv.setText(com.icatchinc.dvr.playback.TimelineCoords.formatClock(
+                ts.getHours(), ts.getMinutes(), 0));
         this.mActivity.goToTheDateForPlaying(cal);
     }
 
@@ -760,7 +761,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                         int minute = hms[1];
                         int second = hms[2];
 
-                        this.start_time_tv.setText(String.format("%02d:%02d:%02d", hour, minute, second));
+                        this.start_time_tv.setText(com.icatchinc.dvr.playback.TimelineCoords.formatClock(hour, minute, second));
 
                         // Phase 2: Drag-to-play — debounced seek while dragging
                         final int dragHour = hour;
@@ -1194,8 +1195,8 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                 @Override
                 public void run() {
                     Log.e(TAG, String.format("Tony Test 1 updateShowTime, year = %d, month = %d, day = %d, hour = %d, minute = %d, second = %d", showingYear, showingMonth, showingDay, showingHour, showingMinute, showingSecond));
-                    PlaybackControlHandler.this.start_date_tv.setText(String.format("%04d-%02d-%02d", showingYear, showingMonth, showingDay));
-                    PlaybackControlHandler.this.start_time_tv.setText(String.format("%02d:%02d:%02d", showingHour, showingMinute, showingSecond));
+                    PlaybackControlHandler.this.start_date_tv.setText(com.icatchinc.dvr.playback.TimelineCoords.formatDate(showingYear, showingMonth, showingDay));
+                    PlaybackControlHandler.this.start_time_tv.setText(com.icatchinc.dvr.playback.TimelineCoords.formatClock(showingHour, showingMinute, showingSecond));
                 }
             });
         }
@@ -1203,8 +1204,8 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
             this.mUI_Handler.post(new Runnable() {
                 @Override
                 public void run() {
-                    PlaybackControlHandler.this.end_date_tv.setText(String.format("%04d-%02d-%02d", showingYear, showingMonth, showingDay));
-                    PlaybackControlHandler.this.end_time_tv.setText(String.format("%02d:%02d:%02d", showingHour, showingMinute, showingSecond));
+                    PlaybackControlHandler.this.end_date_tv.setText(com.icatchinc.dvr.playback.TimelineCoords.formatDate(showingYear, showingMonth, showingDay));
+                    PlaybackControlHandler.this.end_time_tv.setText(com.icatchinc.dvr.playback.TimelineCoords.formatClock(showingHour, showingMinute, showingSecond));
                 }
             });
         }

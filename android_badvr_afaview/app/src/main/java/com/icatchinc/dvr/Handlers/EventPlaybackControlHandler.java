@@ -71,7 +71,7 @@ public class EventPlaybackControlHandler extends BaseHandler implements View.OnC
     }
 
     public void setDate() {
-        this.selected_date_tv.setText(String.format("%04d-%02d-%02d", this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth, this.mActivity.mCurrentDay));
+        this.selected_date_tv.setText(com.icatchinc.dvr.playback.TimelineCoords.formatDate(this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth, this.mActivity.mCurrentDay));
     }
 
     public void playLogWithRow(int selectedRow, boolean isChangedLogList) {
