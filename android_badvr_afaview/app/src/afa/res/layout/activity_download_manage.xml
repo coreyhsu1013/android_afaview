@@ -120,7 +120,8 @@
                         android:padding="0dp"
                         android:background="@null"
                         android:scaleType="fitXY"
-                        android:src="@drawable/selector_ptzfunction_trashcan"/>
+                        android:src="@drawable/selector_ptzfunction_trashcan"
+                        android:contentDescription="@string/Delete_File"/>
 
                     <TextView
                         android:id="@+id/trash_tv"
@@ -153,7 +154,8 @@
                         android:padding="0dp"
                         android:background="@null"
                         android:scaleType="fitXY"
-                        android:src="@drawable/selector_playfunction_media"/>
+                        android:src="@drawable/selector_playfunction_media"
+                        android:contentDescription="@string/Media"/>
 
                     <TextView
                         android:layout_width="wrap_content"

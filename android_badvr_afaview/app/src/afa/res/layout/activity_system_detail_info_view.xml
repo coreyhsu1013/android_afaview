@@ -29,7 +29,8 @@
             android:background="@null"
             android:padding="0dp"
             android:scaleType="fitXY"
-            android:visibility="invisible"/>
+            android:visibility="invisible"
+            android:contentDescription="@string/Return"/>
 
         <TextView
             android:id="@+id/title_tv"
