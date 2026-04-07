@@ -515,11 +515,19 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
         }
     }
 
+    private long mLastShiftDayMs = 0;
+    private static final long SHIFT_DAY_DEBOUNCE_MS = 200;
+
     /**
      * Phase 5: Move current playback day by ±1 and reload that day's spans.
-     * Won't go past today.
+     * Won't go past today. 200ms debounce so rapid taps don't queue up
+     * back-to-back goToTheDateForPlaying() calls (plan §6 Q6).
      */
     public void shiftDay(int delta) {
+        long now = System.currentTimeMillis();
+        if (now - mLastShiftDayMs < SHIFT_DAY_DEBOUNCE_MS) return;
+        mLastShiftDayMs = now;
+
         Calendar cal = Calendar.getInstance();
         cal.set(this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth - 1, this.mActivity.mCurrentDay);
         cal.add(Calendar.DAY_OF_MONTH, delta);

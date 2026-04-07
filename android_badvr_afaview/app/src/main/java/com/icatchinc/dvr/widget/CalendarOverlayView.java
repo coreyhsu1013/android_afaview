@@ -169,9 +169,12 @@ public class CalendarOverlayView extends FrameLayout {
                     renderGrid();
                 });
             } catch (Throwable t) {
+                android.util.Log.e("CalendarOverlay",
+                        "getRecordedDaysOfMonth failed for " + year + "/" + month, t);
                 mMain.post(() -> {
                     if (gen != mRequestGen) return;
                     mLoadingPb.setVisibility(GONE);
+                    Toast.makeText(getContext(), "查詢錄影日期失敗", Toast.LENGTH_SHORT).show();
                 });
             }
         }, "calendar-load").start();

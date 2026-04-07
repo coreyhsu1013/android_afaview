@@ -51,26 +51,26 @@ public class PlaybackZoomNavTest {
         assertNotNull("回放 button", playback);
         playback.click();
         // Wait for zoom label to appear
-        mDevice.wait(Until.findObject(By.res(PKG, "zoom_label_tv")), 15_000);
+        mDevice.wait(Until.findObject(By.res(PKG, "zoom_level_tv")), 15_000);
     }
 
     @Test
     public void zoomInOutCyclesThroughLevels() {
-        UiObject2 zoomLabel = mDevice.findObject(By.res(PKG, "zoom_label_tv"));
-        assertNotNull("zoom_label_tv must exist", zoomLabel);
+        UiObject2 zoomLabel = mDevice.findObject(By.res(PKG, "zoom_level_tv"));
+        assertNotNull("zoom_level_tv must exist", zoomLabel);
         String start = zoomLabel.getText();
 
         // Zoom in twice
-        UiObject2 zin = mDevice.findObject(By.res(PKG, "zoom_in_btn"));
-        assertNotNull("zoom_in_btn", zin);
+        UiObject2 zin = mDevice.findObject(By.res(PKG, "zoom_in_tv"));
+        assertNotNull("zoom_in_tv", zin);
         zin.click(); SystemClock.sleep(400);
         zin.click(); SystemClock.sleep(400);
-        String afterIn = mDevice.findObject(By.res(PKG, "zoom_label_tv")).getText();
+        String afterIn = mDevice.findObject(By.res(PKG, "zoom_level_tv")).getText();
         assertNotEquals("zoom label must change after zoom-in", start, afterIn);
 
         // Zoom out twice → back to start
-        UiObject2 zout = mDevice.findObject(By.res(PKG, "zoom_out_btn"));
-        assertNotNull("zoom_out_btn", zout);
+        UiObject2 zout = mDevice.findObject(By.res(PKG, "zoom_out_tv"));
+        assertNotNull("zoom_out_tv", zout);
         zout.click(); SystemClock.sleep(400);
         zout.click(); SystemClock.sleep(400);
     }
@@ -81,10 +81,10 @@ public class PlaybackZoomNavTest {
                 Until.findObject(By.res(PKG, "day_label_tv")), UI_TIMEOUT_MS);
         assertNotNull(dayLabel);
 
-        UiObject2 next = mDevice.findObject(By.res(PKG, "skip_next_btn"));
-        UiObject2 prev = mDevice.findObject(By.res(PKG, "skip_prev_btn"));
-        assertNotNull("skip_next_btn", next);
-        assertNotNull("skip_prev_btn", prev);
+        UiObject2 next = mDevice.findObject(By.res(PKG, "jump_next_ib"));
+        UiObject2 prev = mDevice.findObject(By.res(PKG, "jump_prev_ib"));
+        assertNotNull("jump_next_ib", next);
+        assertNotNull("jump_prev_ib", prev);
 
         next.click(); SystemClock.sleep(500);
         prev.click(); SystemClock.sleep(500);
