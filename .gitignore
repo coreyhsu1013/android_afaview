@@ -27,3 +27,4 @@ google-services.json
 
 # Old build outputs / archives
 *.zip
+.claude/
