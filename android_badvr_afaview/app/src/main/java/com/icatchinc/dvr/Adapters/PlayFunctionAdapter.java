@@ -166,6 +166,13 @@ public class PlayFunctionAdapter extends RecyclerView.Adapter<PlayFunctionAdapte
         holder.playfunction3_tv.setText(thirdButtonName);
         holder.playfunction4_tv.setText(fourthButtonName);
         holder.playfunction5_tv.setText(fifthButtonName);
+        // Phase 3.1 a11y: mirror label as contentDescription so TalkBack
+        // announces the dynamically-set icon meaning.
+        holder.playfunction1_ib.setContentDescription(firstButtonName);
+        holder.playfunction2_ib.setContentDescription(secondButtonName);
+        holder.playfunction3_ib.setContentDescription(thirdButtonName);
+        holder.playfunction4_ib.setContentDescription(fourthButtonName);
+        holder.playfunction5_ib.setContentDescription(fifthButtonName);
         holder.playfunction1_ib.setTag(position);
         holder.playfunction1_ib.setBackground(null);
         holder.playfunction2_ib.setTag(position);
