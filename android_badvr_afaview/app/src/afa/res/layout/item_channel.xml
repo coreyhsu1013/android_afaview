@@ -13,5 +13,5 @@
         android:textColor="#FFFFFF"
         android:background="@drawable/shape_selected_channel"
         android:gravity="center"
-        android:textSize="7dp"/>
+        android:textSize="@dimen/text_caption"/>
 </RelativeLayout>
