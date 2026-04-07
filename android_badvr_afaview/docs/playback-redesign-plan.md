@@ -3,7 +3,7 @@
 | 欄位 | 內容 |
 |---|---|
 | 建立日期 | 2026-04-07 |
-| 狀態 | 規劃中（尚未動 code） |
+| 狀態 | §1–§7 全部實作完成（2026-04-07），剩 Q8 + e2e device 驗證 |
 | Flavor | 主要針對 `afa`，`badvr` 不變 |
 | 影響檔案（預估） | `MainActivity.java`, `PlaybackControlHandler.java`, `view_playback.xml`, 新增 `CalendarOverlayView.java` + layout, 刪除 `view_playback_selector.xml` |
 
@@ -448,22 +448,22 @@ val: 1712534400000  (epoch ms)
 
 > 順序可能調整，每步可獨立 commit。
 
-1. 跑完 §5 待調查清單
-2. 加 helper：`PlaybackControlHandler.findMostRecentRecordingDay(maxDaysBack)`
-3. 加 helper：`PlaybackControlHandler.seekToLastSegmentOfDay(cal)`
-4. AFA case 砍 selector，改走 `showPlaybackFunction(true, false)` + auto seek
-5. `view_playback.xml` 改日期列為 `[◀] date [▶]`
-6. 接 ◀▶ click → ±1 天 + auto seek
-7. 刻 `RecordingDayCache`
-8. 刻 `CalendarOverlayView`（不接資料，先 layout）
-9. 接 cache + 載入動畫
-10. 接 async query 30 天（並發 4 + cancel）
-11. 點日期 click → `date_label_tv` → 開 overlay
-12. 確定按鈕 → seek 該日 spans[last]
-13. `ZOOM_HOURS` → `ZOOM_MINUTES`、6 級
-14. `rebuildRecordingGrid` 重構支援分鐘單位
-15. 全部接起來測試（手動 + Robolectric 補測）
-16. 砍 `view_playback_selector.xml`、`DayTimelineView`、`mPlaybackSelectorView` 殘留
+1. ✅ 跑完 §5 待調查清單
+2. ✅ `MainActivity.autoSeekMostRecentRecording()` 倒回找 12 個月最近錄影
+3. ✅ 直接呼叫 `goToTheDateForPlaying`（沒拆 helper，邏輯內聯在 auto-seek）
+4. ✅ AFA case 改 `enterPlaybackAtMostRecent()` (Batch 1)
+5. ✅ `view_playback.xml` 加 `day_nav_ll` (Batch 1)
+6. ✅ `prev_day_ib` / `next_day_ib` → `PlaybackControlHandler.shiftDay()` (Batch 1)
+7. ✅ `CalendarRecordingDayCache` extracted + 7 個 Robolectric 測試
+8. ✅ `CalendarOverlayView` (Batch 2 / a589f1c)
+9. ✅ cache + ProgressBar
+10. ⚠️ 改成單一 `getRecordedDaysOfMonth` call（§5 (e) 發現的更好 API），不是 30 並發
+11. ✅ `day_label_tv` click → `MainActivity.showCalendarOverlay()`
+12. ✅ 確定按鈕 callback → `goToTheDateForPlaying`
+13. ✅ `ZOOM_MINUTES{1440,720,360,120,60,30}` (Batch 3)
+14. ✅ `rebuildRecordingGrid` 重構成 minute-range
+15. ⏳ Robolectric: zoom + cache 已補；端到端 instrumentation 等 dvr.db 重建後再跑
+16. ✅ 砍 selector / DayTimelineView / dialog_unified_playback (Batch 3 / e46a3a4)
 
 ---
 
