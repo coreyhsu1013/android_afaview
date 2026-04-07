@@ -1,5 +1,6 @@
 package com.icatchinc.dvr.Adapters;
 
+import com.icatchinc.dvr.BuildConfig;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -86,6 +87,8 @@ public class FunctionsAdapter extends RecyclerView.Adapter<FunctionsAdapter.Func
                 holder.function_ib.setVisibility(View.INVISIBLE);
             }
         }
+        // Phase 3.1 a11y: announce each function button by position.
+        holder.function_ib.setContentDescription(getContentDescriptionForPosition(position));
         holder.function_ib.setTag(R.id.item_position_key, position);
         holder.function_ib.setOnClickListener(this.onClickListener);
         holder.function_ib.setOnTouchListener(this.onTouchListener);
@@ -185,6 +188,28 @@ public class FunctionsAdapter extends RecyclerView.Adapter<FunctionsAdapter.Func
             column = 10;
             params.width = (this.mTotalWidth - (2 * horizontalSpace * column + 2 * horizontalOffset * column)) / column;
             params.height = params.width;
+        }
+    }
+
+    private String getContentDescriptionForPosition(int position) {
+        switch (position) {
+            case 0: return mActivity.getString(R.string.connect_button);
+            case 1: return mActivity.getString(R.string.relay_button);
+            case 2: return mActivity.getString(R.string.ptz_button);
+            case 3: return mActivity.getString(R.string.sound_button);
+            case 4: return mActivity.getString(R.string.multi_screen_button);
+            case 5: return BuildConfig.FLAVOR.equals("afa")
+                    ? mActivity.getString(R.string.voice_search)
+                    : mActivity.getString(R.string.quality_button);
+            case 6: return mActivity.getString(R.string.playback_button);
+            case 7: return BuildConfig.FLAVOR.equals("afa")
+                    ? mActivity.getString(R.string.voice_button)
+                    : mActivity.getString(R.string.notification_button);
+            case 8: return BuildConfig.FLAVOR.equals("afa")
+                    ? mActivity.getString(R.string.Download_Video)
+                    : mActivity.getString(R.string.voice_button);
+            case 9: return mActivity.getString(R.string.system_button);
+            default: return null;
         }
     }
 
