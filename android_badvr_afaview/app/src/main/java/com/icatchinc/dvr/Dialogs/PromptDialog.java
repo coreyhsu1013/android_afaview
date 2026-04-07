@@ -146,6 +146,7 @@ public class PromptDialog extends BaseDialog {
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClickForDialog(View view) {
         switch (view.getId()) {
             case R.id.first_button_tv: {

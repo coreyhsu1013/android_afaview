@@ -477,6 +477,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClick(View view) {
         if (RemoteDVRActivity.isEventPlayingMode || RemoteDVRActivity.isEventPlayingPlayingMode) {
             return;
@@ -843,6 +844,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public boolean onTouch(View view, MotionEvent motionEvent) {
         switch (view.getId()) {
             case R.id.pointer2: {
@@ -901,6 +903,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                             }
                             mDragSeekRunnable = new Runnable() {
                                 @Override
+                                @android.annotation.SuppressLint("NonConstantResourceId")
                                 public void run() {
                                     if (mTimelineAdapter.mCurrentSpan == null) return;
                                     boolean exists = false;

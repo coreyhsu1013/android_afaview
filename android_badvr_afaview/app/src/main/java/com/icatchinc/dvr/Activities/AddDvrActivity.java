@@ -472,6 +472,7 @@ public class AddDvrActivity extends BaseActivity implements View.OnClickListener
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClick(View v) {
         switch (v.getId()) {
             case R.id.cancel_tv:

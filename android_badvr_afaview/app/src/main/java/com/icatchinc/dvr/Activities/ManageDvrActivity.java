@@ -246,6 +246,7 @@ public class ManageDvrActivity extends BaseActivity implements View.OnClickListe
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClick(View v) {
         switch (v.getId()) {
             case R.id.back_tv:
@@ -298,6 +299,7 @@ public class ManageDvrActivity extends BaseActivity implements View.OnClickListe
                             .setSecondaryText(this.getString(R.string.ID_PROMPT_ADD_DVR_DETAIL))
                             .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
                                 @Override
+                                @android.annotation.SuppressLint("NonConstantResourceId")
                                 public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
                                     if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
                                         ManageDvrActivity.this.handleAddDvrFunction();
@@ -322,6 +324,7 @@ public class ManageDvrActivity extends BaseActivity implements View.OnClickListe
                             .setSecondaryText(this.getString(R.string.ID_PROMPT_EDIT_DVR_DETAIL))
                             .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
                                 @Override
+                                @android.annotation.SuppressLint("NonConstantResourceId")
                                 public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
                                     if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
                                         ManageDvrActivity.this.handleEditDvrFunction();
@@ -346,6 +349,7 @@ public class ManageDvrActivity extends BaseActivity implements View.OnClickListe
                             .setSecondaryText(this.getString(R.string.ID_PROMPT_ARRANGE_DVR_DETAIL))
                             .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
                                 @Override
+                                @android.annotation.SuppressLint("NonConstantResourceId")
                                 public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
                                     if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
                                         ManageDvrActivity.this.handleArrangeDvrFunction();
@@ -377,6 +381,7 @@ public class ManageDvrActivity extends BaseActivity implements View.OnClickListe
                             .setSecondaryText(this.getString(R.string.ID_PROMPT_CONNECT_DVR_DETAIL))
                             .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
                                 @Override
+                                @android.annotation.SuppressLint("NonConstantResourceId")
                                 public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
                                     if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
                                         ManageDvrActivity.this.handleConnectDvrFunction();
@@ -549,6 +554,7 @@ public class ManageDvrActivity extends BaseActivity implements View.OnClickListe
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
         switch (buttonView.getId()) {
             case R.id.notify_switch: {

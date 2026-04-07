@@ -222,6 +222,7 @@ public class PTZHorizontalControlHandler extends BaseHandler implements View.OnC
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClick(View view) {
         DVRApplication app = (DVRApplication) this.mActivity.getApplication();
 
@@ -286,6 +287,7 @@ public class PTZHorizontalControlHandler extends BaseHandler implements View.OnC
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public boolean onTouch(View view, MotionEvent motionEvent) {
         Message msg = null;
         switch (view.getId()) {

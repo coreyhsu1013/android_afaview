@@ -154,6 +154,7 @@ public class ChosenOptionTwoDialog extends BaseDialog {
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClickForDialog(View view) {
         switch (view.getId()) {
             case R.id.close_tv:

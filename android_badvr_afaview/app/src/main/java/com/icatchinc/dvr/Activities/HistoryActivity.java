@@ -59,6 +59,7 @@ public class HistoryActivity extends BaseActivity implements View.OnClickListene
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClick(View view) {
         switch (view.getId()) {
             case R.id.back_tv:
@@ -72,6 +73,7 @@ public class HistoryActivity extends BaseActivity implements View.OnClickListene
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
         switch (compoundButton.getId()) {
             case R.id.notification_control_switch:

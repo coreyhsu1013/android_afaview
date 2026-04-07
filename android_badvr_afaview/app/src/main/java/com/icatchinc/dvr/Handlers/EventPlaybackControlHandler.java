@@ -160,6 +160,7 @@ public class EventPlaybackControlHandler extends BaseHandler implements View.OnC
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClick(View view) {
         if (this.mActivity.isNeedToFilterClicking) {
             return;

@@ -36,6 +36,7 @@ public class SystemDetailInfoViewActivity extends BaseActivity implements View.O
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClick(View view) {
         switch (view.getId()) {
             case R.id.back_tv:

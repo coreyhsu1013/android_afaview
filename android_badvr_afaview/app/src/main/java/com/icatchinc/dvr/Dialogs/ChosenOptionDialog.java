@@ -113,6 +113,7 @@ public class ChosenOptionDialog extends BaseDialog implements CompoundButton.OnC
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClickForDialog(View view) {
         switch (view.getId()) {
             case R.id.purchase_rl:
@@ -197,6 +198,7 @@ public class ChosenOptionDialog extends BaseDialog implements CompoundButton.OnC
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
         switch (compoundButton.getId()) {
             case R.id.option_switch:

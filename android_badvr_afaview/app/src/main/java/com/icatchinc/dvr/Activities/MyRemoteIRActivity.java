@@ -134,6 +134,7 @@ public class MyRemoteIRActivity extends RemoteIRActivity implements View.OnClick
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClick(View view) {
         switch (view.getId()) {
             case R.id.back_ib:

@@ -57,6 +57,7 @@ public class ChannelsHandler extends BaseHandler implements View.OnClickListener
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClick(View view) {
         DVRApplication mApp = (DVRApplication) this.mActivity.getApplication();
 

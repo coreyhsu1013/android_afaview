@@ -122,6 +122,7 @@ public class PlayFunctionHandler extends BaseHandler implements View.OnClickList
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClick(View view) {
         switch (view.getId()) {
             case R.id.previous_tv: {
@@ -309,6 +310,7 @@ public class PlayFunctionHandler extends BaseHandler implements View.OnClickList
                                         }
 
                                         @Override
+                                        @android.annotation.SuppressLint("NonConstantResourceId")
                                         public void onPermissionDenied(List<String> deniedPermissions) {
                                             Toast.makeText(PlayFunctionHandler.this.mActivity, "Permission Denied\n" + deniedPermissions.toString(), Toast.LENGTH_SHORT).show();
                                         }
@@ -408,6 +410,7 @@ public class PlayFunctionHandler extends BaseHandler implements View.OnClickList
                                         }
 
                                         @Override
+                                        @android.annotation.SuppressLint("NonConstantResourceId")
                                         public void onPermissionDenied(List<String> deniedPermissions) {
                                             Toast.makeText(PlayFunctionHandler.this.mActivity, "Permission Denied\n" + deniedPermissions.toString(), Toast.LENGTH_SHORT).show();
                                         }

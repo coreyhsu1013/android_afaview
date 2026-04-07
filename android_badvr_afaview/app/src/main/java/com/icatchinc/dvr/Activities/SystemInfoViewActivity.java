@@ -54,6 +54,7 @@ public class SystemInfoViewActivity extends BaseActivity implements View.OnClick
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClick(View view) {
         switch (view.getId()) {
             case R.id.back_tv:
@@ -72,6 +73,7 @@ public class SystemInfoViewActivity extends BaseActivity implements View.OnClick
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
         switch (compoundButton.getId()) {
             case R.id.system_switch: {

@@ -190,6 +190,7 @@ public class PTZControlHandler extends BaseHandler implements View.OnClickListen
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClick(View view) {
         DVRApplication app = (DVRApplication) this.mActivity.getApplication();
 
@@ -199,6 +200,7 @@ public class PTZControlHandler extends BaseHandler implements View.OnClickListen
 
                 View.OnClickListener notShowPrompt = new View.OnClickListener() {
                     @Override
+                    @android.annotation.SuppressLint("NonConstantResourceId")
                     public void onClick(View view) {
                         if (!Utilities.getShowingPTZPrompt(PTZControlHandler.this.mActivity)) {
                             Utilities.setShowingPTZPrompt(PTZControlHandler.this.mActivity, true);
@@ -238,6 +240,7 @@ public class PTZControlHandler extends BaseHandler implements View.OnClickListen
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public boolean onTouch(View view, MotionEvent motionEvent) {
         Message msg = null;
         boolean isControlView = true;

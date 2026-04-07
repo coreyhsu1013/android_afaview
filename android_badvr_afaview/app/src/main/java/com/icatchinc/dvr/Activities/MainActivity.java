@@ -1775,6 +1775,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
     }
 
     @Override
+    @android.annotation.SuppressLint("NonConstantResourceId")
     public void onClick(View v) {
         DVRApplication app = (DVRApplication) this.getApplication();
         switch (v.getId()) {
@@ -1793,6 +1794,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
 //                    }
 //
 //                    @Override
+@android.annotation.SuppressLint("NonConstantResourceId")
 //                    public void onRewardedAdFailedToLoad(int i) {
 //                        super.onRewardedAdFailedToLoad(i);
 //                    }
@@ -2231,6 +2233,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                                                 .setSecondaryText(this.getString(R.string.ID_PROMPT_SETTING_FUNCTION_DETAIL))
                                                 .setPromptStateChangeListener(new MaterialTapTargetPrompt.PromptStateChangeListener() {
                                                     @Override
+                                                    @android.annotation.SuppressLint("NonConstantResourceId")
                                                     public void onPromptStateChanged(@NonNull MaterialTapTargetPrompt prompt, int state) {
                                                         if (MaterialTapTargetPrompt.STATE_DISMISSED == state) {
                                                             if (app.m_bConnected) {
