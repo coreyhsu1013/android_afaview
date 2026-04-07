@@ -20,7 +20,7 @@
         android:layout_toRightOf="@+id/channel_iv"
         android:layout_marginLeft="2dp"
         android:textColor="#FFFFFF"
-        android:textSize="10dp"
+        android:textSize="@dimen/text_caption"
         android:gravity="center"/>
 
     <androidx.recyclerview.widget.RecyclerView

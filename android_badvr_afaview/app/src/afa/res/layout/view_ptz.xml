@@ -39,7 +39,7 @@
                     android:layout_width="35dp"
                     android:layout_height="wrap_content"
                     android:textColor="#FFFFFF"
-                    android:textSize="8dp"
+                    android:textSize="@dimen/text_caption"
                     android:text="@string/Zoom"
                     android:gravity="center"/>
             </LinearLayout>
@@ -138,7 +138,7 @@
                     android:layout_width="35dp"
                     android:layout_height="wrap_content"
                     android:textColor="#FFFFFF"
-                    android:textSize="8dp"
+                    android:textSize="@dimen/text_caption"
                     android:text="@string/Focus"
                     android:gravity="center"/>
             </LinearLayout>
@@ -236,7 +236,7 @@
                     android:layout_width="35dp"
                     android:layout_height="wrap_content"
                     android:textColor="#FFFFFF"
-                    android:textSize="8dp"
+                    android:textSize="@dimen/text_caption"
                     android:text="@string/Aperture"
                     android:gravity="center"/>
             </LinearLayout>
@@ -359,7 +359,7 @@
                     android:layout_height="wrap_content"
                     android:layout_centerInParent="true"
                     android:textColor="#FFFFFF"
-                    android:textSize="8dp"
+                    android:textSize="@dimen/text_caption"
                     android:text="@string/Set_Preset"/>
             </RelativeLayout>
 
@@ -428,7 +428,7 @@
                     android:layout_height="wrap_content"
                     android:layout_centerInParent="true"
                     android:textColor="#FFFFFF"
-                    android:textSize="8dp"
+                    android:textSize="@dimen/text_caption"
                     android:text="@string/Go_Preset"/>
             </RelativeLayout>
 
@@ -454,7 +454,7 @@
                     android:layout_height="wrap_content"
                     android:textColor="#FFFFFF"
                     android:text="@string/Return"
-                    android:textSize="8dp"/>
+                    android:textSize="@dimen/text_caption"/>
             </LinearLayout>
         </LinearLayout>
     </RelativeLayout>
