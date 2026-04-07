@@ -828,6 +828,9 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
         this.kbps_tv = this.findViewById(R.id.kbps_tv);
         this.kbps_progressBar = this.findViewById(R.id.kbps_progressBar);
         this.kbps_rl = this.findViewById(R.id.kbps_rl);
+        if (this.kbps_rl != null) {
+            this.kbps_rl.setOnLongClickListener(v -> { toggleDebugNoVideo(); return true; });
+        }
         this.stream_tv = this.findViewById(R.id.stream_tv);
         this.middle_rl = this.findViewById(R.id.middle_rl);
         this.custom_banner_ad_rl = this.findViewById(R.id.custom_banner_ad_rl);
@@ -2863,6 +2866,11 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
         this.mPlaybackControlHandler.mChannelsHandler.setChannels();
         this.mEventPlaybackControlHandler.mChannelsHandler.setChannels();
 
+        // Debug: if no-video flag on, drop video frames once first frame arrives
+        if (isDebugNoVideo()) {
+            new Handler(Looper.getMainLooper()).postDelayed(this::applyDebugNoVideoMask, 2500);
+        }
+
         this.mConnectedTime = 0;
         if (this.mConnectedTimer == null) {
             this.mConnectedTimer = new Timer();
@@ -4560,6 +4568,46 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    // ---- Debug: no-video mode (long-press kbps_rl to toggle) ----
+    private static final String DEV_PREFS = "dev_prefs";
+    private static final String KEY_NO_VIDEO = "debug_no_video";
+
+    private boolean isDebugNoVideo() {
+        return getSharedPreferences(DEV_PREFS, MODE_PRIVATE).getBoolean(KEY_NO_VIDEO, false);
+    }
+
+    public void toggleDebugNoVideo() {
+        boolean now = !isDebugNoVideo();
+        getSharedPreferences(DEV_PREFS, MODE_PRIVATE).edit().putBoolean(KEY_NO_VIDEO, now).apply();
+        DVRApplication app = (DVRApplication) getApplication();
+        if (app == null || !app.m_bConnected) {
+            Toast.makeText(this, "Debug no-video=" + now + " (will apply on next connect)", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (now) {
+            applyDebugNoVideoMask();
+            Toast.makeText(this, "Debug: video stream OFF", Toast.LENGTH_SHORT).show();
+        } else {
+            // Restore: send normal video bits + audio bits
+            Message msg = Message.obtain();
+            msg.what = Event.PEERSTREAM_SET_CHANNELS_MASK;
+            msg.arg1 = app.getPreference().getVideoChbits();
+            msg.arg2 = app.getPreference().getAudioChBits();
+            app.getEvent().sendMessage(msg);
+            Toast.makeText(this, "Debug: video stream ON", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void applyDebugNoVideoMask() {
+        DVRApplication app = (DVRApplication) getApplication();
+        if (app == null || !app.m_bConnected) return;
+        Message msg = Message.obtain();
+        msg.what = Event.PEERSTREAM_SET_CHANNELS_MASK;
+        msg.arg1 = 0; // video off
+        msg.arg2 = app.getPreference().getAudioChBits();
+        app.getEvent().sendMessage(msg);
     }
 
     /**
