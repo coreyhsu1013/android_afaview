@@ -20,6 +20,7 @@
     <string name="msg_no_recording_today">No recording on this day</string>
     <string name="msg_calendar_need_connect">Not connected — cannot open calendar</string>
     <string name="msg_no_record_data">No Record Data.</string>
+    <string name="ai_settings_local_hint">Leave blank to use local parser (no network required)</string>
 <!--    <string name="app_name">BADVR</string>-->
     <string name="ad_app_id">ca-app-pub-1501561622309528~1472372656</string>
     <string name="ad_id_interstitial">ca-app-pub-1501561622309528/2402310948</string>

@@ -5134,7 +5134,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
         layout.addView(keyInput);
 
         TextView infoLabel = new TextView(this);
-        infoLabel.setText("留空則使用本地解析（不需網路）");
+        infoLabel.setText(R.string.ai_settings_local_hint);
         infoLabel.setTextColor(Color.GRAY);
         infoLabel.setTextSize(11);
         infoLabel.setPadding(0, dp8, 0, 0);

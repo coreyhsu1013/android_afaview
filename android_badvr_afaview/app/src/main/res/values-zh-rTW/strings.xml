@@ -5,6 +5,7 @@
     <string name="msg_no_recording_today">該日無錄影</string>
     <string name="msg_calendar_need_connect">未連線，無法開啟日曆</string>
     <string name="msg_no_record_data">無錄影資料</string>
+    <string name="ai_settings_local_hint">留空則使用本地解析（不需網路）</string>
     <string name="MSG_YES">確定</string>
     <string name="MSG_CANCEL">取消</string>
     <string name="MSG_DONE">完成</string>
