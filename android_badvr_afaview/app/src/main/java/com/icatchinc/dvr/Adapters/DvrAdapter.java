@@ -231,6 +231,7 @@ public class DvrAdapter extends BaseCursorAdapter<DvrAdapter.DvrViewHolder> impl
         Cursor theCursor = getItem(position);
         int theCursorId = theCursor.getInt(theCursor.getColumnIndexOrThrow(DVRHosts.DVR._ID));
         Uri theCursorUri = ContentUris.withAppendedId(uri, theCursorId);
+        com.icatchinc.dvr.sync.DeviceSyncManager.onLocalDeviceDeleted(theCursor);
         this.mActivity.getContentResolver().delete(theCursorUri, null, null);
 
         if (Utilities.getDefaultConnectionInfo(this.mActivity) != null) {
@@ -300,6 +301,7 @@ public class DvrAdapter extends BaseCursorAdapter<DvrAdapter.DvrViewHolder> impl
                     Cursor theCursor = getItem(getAdapterPosition());
                     int theCursorId = theCursor.getInt(theCursor.getColumnIndexOrThrow(DVRHosts.DVR._ID));
                     Uri theCursorUri = ContentUris.withAppendedId(uri, theCursorId);
+                    com.icatchinc.dvr.sync.DeviceSyncManager.onLocalDeviceDeleted(theCursor);
                     DvrAdapter.this.mActivity.getContentResolver().delete(theCursorUri, null, null);
 
                     final Cursor cursor = DvrAdapter.this.mActivity.getContentResolver().query(

@@ -378,6 +378,7 @@ public class AddDvrActivity extends BaseActivity implements View.OnClickListener
                 try {
                     long newId = ContentUris.parseId(newUri);
                     this.mSiteManager.assignDeviceToSite(newId, this.mSelectedSiteId);
+                    com.icatchinc.dvr.sync.DeviceSyncManager.onLocalDeviceChanged(this, newId);
                 } catch (NumberFormatException | UnsupportedOperationException e) {
                     Log.e(TAG, "parse inserted dvr id failed: " + e);
                 }
@@ -386,6 +387,7 @@ public class AddDvrActivity extends BaseActivity implements View.OnClickListener
             Uri _uri = ContentUris.withAppendedId(uri, mId);
             getContentResolver().update(_uri, genDateBaseContentItem(this.getSaveBundle()), null, null);
             this.mSiteManager.assignDeviceToSite(this.mId, this.mSelectedSiteId);
+            com.icatchinc.dvr.sync.DeviceSyncManager.onLocalDeviceChanged(this, this.mId);
         }
 
         if (this.isClickedDefaultConnection) {

@@ -797,6 +797,9 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
 
                 case Meta.GO_TO_RC_SIGN_IN_REQUEST:
                     authenticationViewModel.updateFirebaseUser();
+                    com.icatchinc.dvr.sync.DeviceSyncManager.onSignedIn(MainActivity.this, () ->
+                            new Handler(Looper.getMainLooper()).post(() ->
+                                    Toast.makeText(MainActivity.this, R.string.device_sync_pulled, Toast.LENGTH_SHORT).show()));
                     break;
 
                 case Meta.GO_TO_SYSTEM_INFO_VIEW_REQUEST:

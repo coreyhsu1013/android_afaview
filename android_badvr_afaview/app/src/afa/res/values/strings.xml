@@ -288,6 +288,7 @@
     <string name="download_failed">下載失敗</string>
     <string name="download_failed_retry">下載失敗，點擊重試</string>
     <string name="retry">重試</string>
+    <string name="device_sync_pulled">設備清單已同步，首次連線請重新輸入密碼</string>
     <string name="downloadDone">Download completed</string>
     <string name="notification">Notification</string>
     <string name="connectTo">Connect to</string>

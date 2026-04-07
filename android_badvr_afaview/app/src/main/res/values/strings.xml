@@ -325,6 +325,7 @@
     <string name="download_failed">Download failed</string>
     <string name="download_failed_retry">Download failed, tap to retry</string>
     <string name="retry">Retry</string>
+    <string name="device_sync_pulled">Device list synced. Re-enter passwords on first connect.</string>
     <string name="downloadDone">Download completed</string>
     <string name="notification">Notification</string>
     <string name="connectTo">Connect to</string>
