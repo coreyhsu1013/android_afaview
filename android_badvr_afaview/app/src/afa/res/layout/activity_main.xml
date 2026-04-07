@@ -20,6 +20,7 @@
             android:layout_marginLeft="13dp"
             android:layout_marginTop="5dp"
             android:scaleType="fitCenter"
+            android:contentDescription="@null"
             android:src="@drawable/image_logo" />
 
         <ImageButton
@@ -83,6 +84,7 @@
                         android:id="@+id/connected_status_iv"
                         android:layout_width="31dp"
                         android:layout_height="30dp"
+                        android:contentDescription="@null"
                         android:src="@drawable/btn_offline"/>
 
                     <TextView
@@ -205,6 +207,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/selector_ptzfunction_pointer"
+                    android:contentDescription="@null"
                     android:visibility="invisible"/>
             </RelativeLayout>
 
@@ -411,6 +414,7 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:scaleType="fitCenter"
+                android:contentDescription="@null"
                 android:src="@drawable/selector_ptzfunction_auto" />
 
             <ImageView
@@ -419,6 +423,7 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:scaleType="fitCenter"
+                android:contentDescription="@null"
                 android:src="@drawable/selector_ptzfunction_focusfront"/>
 
             <ImageView
@@ -427,6 +432,7 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:scaleType="fitCenter"
+                android:contentDescription="@null"
                 android:src="@drawable/selector_ptzfunction_focusbehind"/>
         </LinearLayout>
 
@@ -442,6 +448,7 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:scaleType="fitCenter"
+                android:contentDescription="@null"
                 android:src="@drawable/selector_ptzfunction_return"/>
 
             <ImageView
@@ -450,6 +457,7 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:scaleType="fitCenter"
+                android:contentDescription="@null"
                 android:src="@drawable/selector_ptzfunction_zoomin"/>
 
             <ImageView
@@ -458,6 +466,7 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:scaleType="fitCenter"
+                android:contentDescription="@null"
                 android:src="@drawable/selector_ptzfunction_zoomout"/>
         </LinearLayout>
 
@@ -473,6 +482,7 @@
                 android:layout_centerInParent="true"
                 android:scaleType="fitCenter"
                 android:src="@drawable/selector_ptzfunction_control"
+                android:contentDescription="@null"
                 android:visibility="invisible"/>
         </RelativeLayout>
 
@@ -488,6 +498,7 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:scaleType="fitCenter"
+                android:contentDescription="@null"
                 android:src="@drawable/selector_ptzfunction_osd"/>
 
             <ImageView
@@ -496,6 +507,7 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:scaleType="fitCenter"
+                android:contentDescription="@null"
                 android:src="@drawable/selector_ptzfunction_camera_1"/>
 
             <ImageView
@@ -504,6 +516,7 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:scaleType="fitCenter"
+                android:contentDescription="@null"
                 android:src="@drawable/selector_ptzfunction_camera_2"/>
         </LinearLayout>
 
@@ -519,6 +532,7 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:scaleType="fitCenter"
+                android:contentDescription="@null"
                 android:src="@drawable/selector_ptzfunction_trashcan"/>
 
             <ImageView
@@ -527,6 +541,7 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:scaleType="fitCenter"
+                android:contentDescription="@null"
                 android:src="@drawable/selector_ptzfunction_set_flag"/>
 
             <ImageView
@@ -535,6 +550,7 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:scaleType="fitCenter"
+                android:contentDescription="@null"
                 android:src="@drawable/selector_ptzfunction_go_flag"/>
         </LinearLayout>
     </LinearLayout>
@@ -561,6 +577,7 @@
             android:id="@+id/custom_ad_iv"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:contentDescription="@null"
             android:scaleType="center"/>
     </RelativeLayout>
 

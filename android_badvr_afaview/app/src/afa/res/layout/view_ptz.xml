@@ -33,6 +33,7 @@
                     android:layout_width="15dp"
                     android:layout_height="15dp"
                     android:scaleType="fitXY"
+                    android:contentDescription="@null"
                     android:src="@drawable/btn_zoom"/>
 
                 <TextView
@@ -132,6 +133,7 @@
                     android:layout_width="15dp"
                     android:layout_height="15dp"
                     android:scaleType="fitXY"
+                    android:contentDescription="@null"
                     android:src="@drawable/btn_focus"/>
 
                 <TextView
@@ -230,6 +232,7 @@
                     android:layout_width="15dp"
                     android:layout_height="15dp"
                     android:scaleType="fitXY"
+                    android:contentDescription="@null"
                     android:src="@drawable/btn_iris"/>
 
                 <TextView
@@ -378,6 +381,7 @@
                     android:layout_width="20dp"
                     android:layout_height="match_parent"
                     android:scaleType="fitXY"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_ptz"/>
 
                 <TextView
@@ -447,6 +451,7 @@
                 <ImageView
                     android:layout_width="20dp"
                     android:layout_height="20dp"
+                    android:contentDescription="@null"
                     android:src="@drawable/btn_return"/>
 
                 <TextView

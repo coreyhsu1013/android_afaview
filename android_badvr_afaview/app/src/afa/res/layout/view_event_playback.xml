@@ -21,6 +21,7 @@
             <ImageView
                 android:layout_width="8dp"
                 android:layout_height="8dp"
+                android:contentDescription="@null"
                 android:src="@drawable/btn_time_calendar"/>
 
             <TextView
@@ -64,6 +65,7 @@
             <ImageView
                 android:layout_width="30dp"
                 android:layout_height="30dp"
+                android:contentDescription="@null"
                 android:src="@drawable/btn_data"/>
 
             <TextView

@@ -16,6 +16,7 @@
             android:layout_height="48dp"
             android:layout_alignParentLeft="true"
             android:padding="12dp"
+            android:contentDescription="@null"
             android:src="@android:drawable/ic_menu_revert"/>
 
         <TextView

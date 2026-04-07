@@ -110,6 +110,7 @@
                         android:layout_width="8dp"
                         android:layout_height="8dp"
                         android:src="@drawable/btn_time_start"
+                        android:contentDescription="@null"
                         android:layout_gravity="center_vertical"/>
 
                     <TextView
@@ -135,6 +136,7 @@
                         android:layout_width="8dp"
                         android:layout_height="8dp"
                         android:src="@drawable/btn_time_calendar"
+                        android:contentDescription="@null"
                         android:layout_gravity="center_vertical"/>
 
                     <TextView
@@ -151,6 +153,7 @@
                         android:layout_height="8dp"
                         android:layout_marginLeft="5dp"
                         android:src="@drawable/btn_time_select"
+                        android:contentDescription="@null"
                         android:layout_gravity="center_vertical" />
 
                     <TextView
@@ -187,6 +190,7 @@
                         android:layout_width="8dp"
                         android:layout_height="8dp"
                         android:src="@drawable/btn_time_end"
+                        android:contentDescription="@null"
                         android:layout_gravity="center_vertical"/>
 
                     <TextView
@@ -212,6 +216,7 @@
                         android:layout_width="8dp"
                         android:layout_height="8dp"
                         android:src="@drawable/btn_time_calendar"
+                        android:contentDescription="@null"
                         android:layout_gravity="center_vertical"/>
 
                     <TextView
@@ -228,6 +233,7 @@
                         android:layout_height="8dp"
                         android:layout_marginLeft="5dp"
                         android:src="@drawable/btn_time_select"
+                        android:contentDescription="@null"
                         android:layout_gravity="center_vertical" />
 
                     <TextView
@@ -387,6 +393,7 @@
                 android:layout_marginLeft="17dp"
                 android:layout_marginRight="17dp"
                 android:src="@drawable/btn_review_timebar"
+                android:contentDescription="@null"
                 android:scaleType="fitXY"/>
         </RelativeLayout>
 
@@ -406,6 +413,7 @@
                 android:layout_marginLeft="17dp"
                 android:layout_marginRight="17dp"
                 android:src="@drawable/btn_review_timebar"
+                android:contentDescription="@null"
                 android:scaleType="fitXY"/>
         </RelativeLayout>
     </RelativeLayout>

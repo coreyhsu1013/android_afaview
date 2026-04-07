@@ -21,6 +21,7 @@
             android:scaleType="centerInside"
             android:padding="13dp"
             android:src="@drawable/btn_connect_delete"
+            android:contentDescription="@null"
             android:background="@android:color/holo_red_dark" />
     </FrameLayout>
 

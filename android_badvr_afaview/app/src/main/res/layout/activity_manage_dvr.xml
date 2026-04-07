@@ -31,6 +31,7 @@
             android:background="@null"
             android:padding="0dp"
             android:scaleType="fitXY"
+            android:contentDescription="@null"
             android:visibility="invisible"/>
 
         <TextView
@@ -58,6 +59,7 @@
             android:layout_alignRight="@+id/top_right_actions_ll"
             android:src="@drawable/selector_manage_dvr_connect"
             android:scaleType="fitXY"
+            android:contentDescription="@null"
             android:visibility="gone"/>
 
         <LinearLayout
@@ -73,11 +75,13 @@
                 android:id="@+id/notify_iv"
                 android:layout_width="80dp"
                 android:layout_height="40dp"
+                android:contentDescription="@null"
                 android:visibility="gone"/>
 
             <ImageView
                 android:id="@+id/control_iv"
                 android:layout_width="80dp"
+                android:contentDescription="@null"
                 android:layout_height="40dp"/>
         </LinearLayout>
 
@@ -149,6 +153,7 @@
             android:layout_height="40dp"
             android:padding="0dp"
             android:scaleType="fitXY"
+            android:contentDescription="@null"
             android:src="@drawable/selector_manage_dvr_add" />
 
         <ImageButton
@@ -157,6 +162,7 @@
             android:layout_height="40dp"
             android:padding="0dp"
             android:scaleType="fitXY"
+            android:contentDescription="@null"
             android:src="@drawable/selector_manage_dvr_edit" />
 
         <ImageButton
@@ -165,6 +171,7 @@
             android:layout_height="40dp"
             android:padding="0dp"
             android:scaleType="fitXY"
+            android:contentDescription="@null"
             android:src="@drawable/selector_manage_dvr_arrange" />
 
         <ImageButton
@@ -173,6 +180,7 @@
             android:layout_height="40dp"
             android:padding="0dp"
             android:scaleType="fitXY"
+            android:contentDescription="@null"
             android:src="@drawable/selector_manage_dvr_connect" />
     </LinearLayout>
 

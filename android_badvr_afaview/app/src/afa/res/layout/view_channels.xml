@@ -10,6 +10,7 @@
         android:layout_height="8dp"
         android:layout_centerVertical="true"
         android:layout_marginLeft="13dp"
+        android:contentDescription="@null"
         android:src="@drawable/btn_view"/>
 
     <TextView

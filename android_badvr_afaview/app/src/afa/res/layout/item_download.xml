@@ -11,6 +11,7 @@
         android:layout_height="30dp"
         android:layout_centerVertical="true"
         android:src="@drawable/btn_downloading"
+        android:contentDescription="@null"
         android:scaleType="fitXY"/>
 
     <RelativeLayout

@@ -36,6 +36,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:src="@drawable/button_123ptzmouse"
+                android:contentDescription="@null"
                 android:scaleType="fitCenter"/>
 
             <LinearLayout
@@ -424,6 +425,7 @@
             <ImageView
                 android:layout_width="180dp"
                 android:layout_height="180dp"
+                android:contentDescription="@null"
                 android:src="@drawable/selector_ptzfunction_control"/>
         </RelativeLayout>
 
