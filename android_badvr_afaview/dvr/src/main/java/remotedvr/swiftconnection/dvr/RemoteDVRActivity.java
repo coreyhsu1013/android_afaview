@@ -1713,6 +1713,9 @@ public abstract class RemoteDVRActivity extends DisplayActivity implements EasyP
             if (doCreate) {
                 app.createAudioRender();
                 app.createLiveStream(determineDeviceType(m_Bundle.getString(DVRHosts.DVR.TYPE)));
+                // NOTE: 之前嘗試 setDownloadLimit(1/1024) 想省頻寬，實測會在 stream dispose
+                // 時讓 native worker thread 無法 drain，主執行緒 pthread_join 卡死 → ANR。
+                // 而且 limit 只是收完丟掉，DVR 還是有送，根本沒省到頻寬。已移除。
                 app.createMediaDispatcher(app.getPeer().getChannels().length, cpus, mGLView, app.getAudioRender());
                 videoBits = app.getPreference().getVideoChbits();
                 audioBits = app.getPreference().getAudioChBits();
@@ -3323,6 +3326,7 @@ public abstract class RemoteDVRActivity extends DisplayActivity implements EasyP
         mStreamForPlayingMode = new PeerStream(RemoteDVRActivity.this);
 
         app.getPeer().createRecordedStream(getResources().getBoolean(R.bool.isSupportedCapital), mPlayTime, mStreamForPlayingMode);
+        // NOTE: setDownloadLimit 走不通（dispose 卡死 + 沒真省頻寬），已移除。
         mStreamForPlayingMode.setDispatcher(mDispatcherForPlayingMode);
 
         mStreamForPlayingMode.setVideoArrivedEventListener(-1, new NativeBaseObject.VideoArrivedEventListener() {
@@ -3378,6 +3382,18 @@ public abstract class RemoteDVRActivity extends DisplayActivity implements EasyP
                 DoErrorOccurred();
             }
         });
+    }
+
+    /**
+     * Debug 模式：是否要把影像串流的下載頻寬掐到最低（不抓影像資料）。
+     * 由 dev_prefs.xml 的 debug_no_video 控制，預設 true 以利在低頻寬環境（如 USB tether）開發。
+     */
+    protected boolean isDebugNoVideoBandwidth() {
+        try {
+            return getSharedPreferences("dev_prefs", MODE_PRIVATE).getBoolean("debug_no_video", true);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     protected void StreamStart() {

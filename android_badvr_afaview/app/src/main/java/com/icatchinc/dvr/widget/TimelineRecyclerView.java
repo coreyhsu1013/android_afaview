@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.MotionEvent;
+import android.view.ScaleGestureDetector;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -28,6 +29,11 @@ public class TimelineRecyclerView extends RecyclerView {
 
     private Handler mHandler;
     private Runnable mExecuteNextPlaytime;
+
+    // Task 2.1: pinch-to-zoom gesture
+    private ScaleGestureDetector mScaleDetector;
+    private float mAccumScale = 1f;
+    private boolean mInScale = false;
 
     public TimelineRecyclerView(@NonNull Context context) {
         super(context);
@@ -65,6 +71,38 @@ public class TimelineRecyclerView extends RecyclerView {
                 }
             }
         };
+
+        // Task 2.1: Pinch-to-zoom — translate scale gesture into zoom level steps
+        this.mScaleDetector = new ScaleGestureDetector(context, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            @Override
+            public boolean onScaleBegin(ScaleGestureDetector detector) {
+                mInScale = true;
+                mAccumScale = 1f;
+                return true;
+            }
+
+            @Override
+            public boolean onScale(ScaleGestureDetector detector) {
+                mAccumScale *= detector.getScaleFactor();
+                if (!(getContext() instanceof MainActivity)) return true;
+                MainActivity ma = (MainActivity) getContext();
+                if (ma.mPlaybackControlHandler == null) return true;
+                if (mAccumScale > 1.4f) {
+                    ma.mPlaybackControlHandler.applyPinchZoom(true);
+                    mAccumScale = 1f;
+                } else if (mAccumScale < 0.7f) {
+                    ma.mPlaybackControlHandler.applyPinchZoom(false);
+                    mAccumScale = 1f;
+                }
+                return true;
+            }
+
+            @Override
+            public void onScaleEnd(ScaleGestureDetector detector) {
+                mInScale = false;
+                mAccumScale = 1f;
+            }
+        });
     }
 
     @Override
@@ -91,6 +129,11 @@ public class TimelineRecyclerView extends RecyclerView {
 
     @Override
     public boolean onTouchEvent(MotionEvent e) {
+        // Task 2.1: forward touches to scale detector first; consume scroll while pinching
+        if (mScaleDetector != null) {
+            mScaleDetector.onTouchEvent(e);
+            if (mInScale) return true;
+        }
         switch (BuildConfig.FLAVOR) {
             case "badvr": {
                 switch (e.getAction()) {

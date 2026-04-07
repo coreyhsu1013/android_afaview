@@ -187,7 +187,7 @@
             <RelativeLayout
                 android:id="@+id/bottom_main_rl"
                 android:layout_width="match_parent"
-                android:layout_height="350dp"
+                android:layout_height="480dp"
                 android:background="#000000">
 
                 <ProgressBar

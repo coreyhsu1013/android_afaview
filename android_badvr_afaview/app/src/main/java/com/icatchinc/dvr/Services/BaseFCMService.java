@@ -98,6 +98,12 @@ public class BaseFCMService extends FirebaseMessagingService {
     public void onMessageReceived(RemoteMessage remoteMessage) {
         super.onMessageReceived(remoteMessage);
         try{
+            // Task 1.7: 一鍵靜音 — 若使用者打開靜音則直接丟棄
+            android.content.SharedPreferences prefs = getSharedPreferences("dvr_prefs", Context.MODE_PRIVATE);
+            if (prefs.getBoolean("mute_notifications", false)) {
+                Log.d(TAG, "[onMessageReceived] muted by user, skip");
+                return;
+            }
             PushMessage pm = new PushMessage(remoteMessage.getData());
             Log.d(TAG, "[onMessageReceived] " + pm.toString());
             sendNotification(pm);

@@ -441,6 +441,34 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
         }
 
         this.isOnForeground = true;
+
+        // Task 1.2: 冷啟動已是橫向時，立即套用全螢幕（onConfigurationChanged 不會在 onCreate 觸發）
+        if (this.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            getWindow().getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+            if (this.top_main_rl != null) this.top_main_rl.setVisibility(View.GONE);
+            if (this.bottom_rl != null) this.bottom_rl.setVisibility(View.GONE);
+        }
+
+        // Task 1.1: LIVE 直接進入 — 冷啟動時若已有預設設備，onCreate 後立即自動連線，
+        // 避免 ProcessLifecycle.ON_RESUME 廣播早於 registerReceiver 而錯過自動連線。
+        new Handler(Looper.getMainLooper()).post(new Runnable() {
+            @Override
+            public void run() {
+                DVRApplication app = (DVRApplication) MainActivity.this.getApplication();
+                if (app.m_bConnected) return;
+                if (MainActivity.this.mPendingConnectionDVRname != null) return;
+                Bundle defaultConnectionInfo = Utilities.getDefaultConnectionInfo(MainActivity.this);
+                if (defaultConnectionInfo == null) return;
+                int pushType = getIntent().getIntExtra(DisplayActivity.NotificationWatchType, PushNotificationWatchType.Type_Null);
+                if (pushType != PushNotificationWatchType.Type_Null && pushType != PushNotificationWatchType.Type_None) return;
+                MainActivity.this.mPendingConnectionDVRname = defaultConnectionInfo.getString(DVRHosts.DVR.NAME);
+                MainActivity.this.SetPreparing(true);
+                MainActivity.this.connectToDvr(defaultConnectionInfo, PushNotificationWatchType.Type_Null, false);
+            }
+        });
     }
 
     private void handleInAppBilling() {
@@ -789,6 +817,17 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
 
         this.dvr_name_tv = this.findViewById(R.id.dvr_name_tv);
         this.connected_status_iv = this.findViewById(R.id.connected_status_iv);
+        // Task 1.7: 長按 connected_status_iv 切換通知靜音
+        if (this.connected_status_iv != null) {
+            this.connected_status_iv.setOnLongClickListener(v -> {
+                android.content.SharedPreferences p = getSharedPreferences("dvr_prefs", Context.MODE_PRIVATE);
+                boolean muted = !p.getBoolean("mute_notifications", false);
+                p.edit().putBoolean("mute_notifications", muted).apply();
+                Toast.makeText(MainActivity.this,
+                        muted ? "通知已靜音" : "通知已開啟", Toast.LENGTH_SHORT).show();
+                return true;
+            });
+        }
         this.channel_tv = this.findViewById(R.id.channel_tv);
         this.bottom_main_rl = this.findViewById(R.id.bottom_main_rl);
         this.snapshot_ib = this.findViewById(R.id.snapshot_ib);
@@ -1456,8 +1495,14 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                         if (MainActivity.this.mPlaybackControlHandler.selected_ll != null) {
                             MainActivity.this.mPlaybackControlHandler.selected_ll.setVisibility(View.GONE);
                         }
+                        // Phase 5: 隱藏上方 day nav bar，讓影像區占更多空間
+                        View dayNav = MainActivity.this.mPlaybackControlHandler.view_playback.findViewById(R.id.day_nav_ll);
+                        if (dayNav != null) {
+                            dayNav.setVisibility(View.GONE);
+                        }
                         if (MainActivity.this.mPlaybackControlHandler.playback_time_rl != null) {
-                            MainActivity.this.mPlaybackControlHandler.playback_time_rl.setVisibility(View.GONE);
+                            // Phase 5: 顯示時間軸（含 timeline2_rv / pointer / zoom controls）
+                            MainActivity.this.mPlaybackControlHandler.playback_time_rl.setVisibility(View.VISIBLE);
                         }
                         // Phase 1: Show speed control + quick download, hide quick playback
                         if (MainActivity.this.speed_control_ll != null) {
@@ -2432,7 +2477,25 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
     private static final long AUTO_SEEK_DELAY_MS = 800;
 
     public void enterPlaybackAtMostRecent() {
-        showPlaybackFunction(true, false);
+        DVRApplication app = (DVRApplication) MainActivity.this.getApplication();
+        if (app == null || !app.m_bConnected) {
+            return;
+        }
+        // Phase 5: skip MyTimeSearchActivity entirely. Enter the in-MainActivity
+        // playback view directly, then auto-seek to the most recent recording.
+        this.pauseStreamView(true, null);
+        Calendar today = Calendar.getInstance();
+        this.mCurrentYear = today.get(Calendar.YEAR);
+        this.mCurrentMonth = today.get(Calendar.MONTH) + 1;
+        this.mCurrentDay = today.get(Calendar.DAY_OF_MONTH);
+        this.mCurrentHour = today.get(Calendar.HOUR_OF_DAY);
+        this.mCurrentMinute = today.get(Calendar.MINUTE);
+        this.mCurrentSecond = today.get(Calendar.SECOND);
+        RemoteDVRActivity.isPlayingMode = true;
+        this.setBottomType(BottomType.BottomType_Playback);
+        if (this.mPlaybackControlHandler != null) {
+            this.mPlaybackControlHandler.updateDayLabel();
+        }
         new Handler(Looper.getMainLooper()).postDelayed(this::autoSeekMostRecentRecording, AUTO_SEEK_DELAY_MS);
     }
 
@@ -2449,6 +2512,8 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
             try {
                 remotedvr.swiftconnection.Native.PeerSDK.Peer.RecordList.PeerRecordList rl =
                         new remotedvr.swiftconnection.Native.PeerSDK.Peer.RecordList.PeerRecordList();
+                // 必須先註冊到 peer，否則 native list 為 null，所有查詢回傳 null
+                app.getPeer().createRecordList(rl);
                 int[] found = com.icatchinc.dvr.playback.RecentRecordingFinder.findMostRecent(
                         Calendar.getInstance(), rl::getRecordedDaysOfMonth);
                 if (found == null) {
@@ -2466,8 +2531,11 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                     this.mCurrentDay = foundDay;
                     if (this.mPlaybackControlHandler != null) {
                         this.mPlaybackControlHandler.updateDayLabel();
+                        this.setSpanData(this.mPlaybackControlHandler.mOneDistanceOfSecond,
+                                0, foundYear, foundMonth, foundDay, true);
                     }
                     this.goToTheDateForPlaying(target);
+                    this.reapplyNoVideoMaskIfEnabled();
                 });
             } catch (Throwable t) {
                 Log.e(TAG, "autoSeekMostRecentRecording failed", t);
@@ -2513,8 +2581,11 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
             this.mCurrentDay = picked.get(Calendar.DAY_OF_MONTH);
             if (this.mPlaybackControlHandler != null) {
                 this.mPlaybackControlHandler.updateDayLabel();
+                this.setSpanData(this.mPlaybackControlHandler.mOneDistanceOfSecond,
+                        0, this.mCurrentYear, this.mCurrentMonth, this.mCurrentDay, true);
             }
             this.goToTheDateForPlaying(picked);
+            this.reapplyNoVideoMaskIfEnabled();
         });
     }
 
@@ -4430,6 +4501,16 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
         msg.arg1 = 0; // video off
         msg.arg2 = app.getPreference().getAudioChBits();
         app.getEvent().sendMessage(msg);
+    }
+
+    /** Re-apply no-video mask after a stream re-init (live↔playback or seek).
+     *  Schedules multiple attempts because stream init timing varies. */
+    public void reapplyNoVideoMaskIfEnabled() {
+        if (!isDebugNoVideo()) return;
+        Handler h = new Handler(Looper.getMainLooper());
+        h.postDelayed(this::applyDebugNoVideoMask, 1500);
+        h.postDelayed(this::applyDebugNoVideoMask, 3000);
+        h.postDelayed(this::applyDebugNoVideoMask, 5000);
     }
 
     /**

@@ -10,6 +10,24 @@
         <item name="android:fitsSystemWindows">true</item>
     </style>
 
+    <!-- Task 3.1: Elderly-friendly reusable styles -->
+    <style name="Text.Body" parent="android:Widget.TextView">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">#FFFFFFFF</item>
+    </style>
+
+    <style name="Text.Title" parent="android:Widget.TextView">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#FFFFFFFF</item>
+    </style>
+
+    <style name="Button.Large" parent="Widget.AppCompat.Button">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:minWidth">@dimen/touch_target_min</item>
+        <item name="android:textSize">@dimen/text_subtitle</item>
+    </style>
+
     <style name="Theme.MySwitchTheme" parent="Theme.AppCompat.Light">
         <item name="trackTint">@color/track_tint_afa_switch</item>
         <item name="thumbTint">@color/thumb_tint_afa_switch</item>

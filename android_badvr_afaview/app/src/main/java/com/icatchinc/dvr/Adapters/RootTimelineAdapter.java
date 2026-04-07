@@ -63,6 +63,8 @@ abstract public class RootTimelineAdapter extends RecyclerView.Adapter<RootTimel
                 ((MainActivity)mActivity).mPlaybackControlHandler.mTimelineAdapter.mCurrentDay = currentDay;
                 ((MainActivity)mActivity).mPlaybackControlHandler.mTimelineAdapter.mHeightOfRecyclerView = height;
                 ((MainActivity)mActivity).mPlaybackControlHandler.mTimelineAdapter.mCurrentSpan = RootTimelineAdapter.this.mRecordList.getRecordedMinutesOfDay(currentYear, currentMonth, currentDay);
+                android.util.Log.i("RootTimelineAdapter", "setSpanData " + currentYear + "/" + currentMonth + "/" + currentDay
+                        + " spans=" + (((MainActivity)mActivity).mPlaybackControlHandler.mTimelineAdapter.mCurrentSpan == null ? -1 : ((MainActivity)mActivity).mPlaybackControlHandler.mTimelineAdapter.mCurrentSpan.length));
 
                 if (isNeedToStartPlayback) {
                     Calendar cal = Calendar.getInstance();

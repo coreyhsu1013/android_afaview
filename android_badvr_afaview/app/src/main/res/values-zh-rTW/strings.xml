@@ -19,8 +19,8 @@
     <string name="ID_FINISH_ARRANGE">结束编排</string>
 
     <!--    // Top View-->
-    <string name="ID_LABEL_MAIN_STREAM">主碼流</string>
-    <string name="ID_LABEL_SUB_STREAM">子碼流</string>
+    <string name="ID_LABEL_MAIN_STREAM">高畫質</string>
+    <string name="ID_LABEL_SUB_STREAM">省流量</string>
 
     <!--    // Push Notification View-->
     <string name="ID_NAVBAR_PUSH_NOTIFICATION">推播通知</string>
@@ -44,19 +44,19 @@
     <string name="ID_OPTION_AUDIO_IN_AUTO">自動</string>
     <string name="ID_OPTION_AUDIO_IN_MUTE">靜音</string>
 
-    <!--    //DVR Information-->
+    <!--    //主機 Information-->
     <string name="ID_TITLE_CONNECTION_INFO">系統資訊</string>
     <string name="ID_TITLE_PRO_VERSION">升級為Pro版本</string>
     <string name="ID_TITLE_SETTING_PROMPT">提示文字</string>
     <string name="ID_LABEL_VERSION">版本：</string>
     <string name="ID_LABEL_UUID">識別碼：</string>
-    <string name="ID_LABEL_TOTAL_CH">頻道：</string>
+    <string name="ID_LABEL_TOTAL_CH">鏡頭：</string>
     <string name="ID_LABEL_TOTAL_SENSOR">DI總數：</string>
     <string name="ID_LABEL_TOTAL_RELAY">DO總數：</string>
     
     <!--    Prompt Text-->
-    <string name="ID_PROMPT_MANAGE_DVR">管理DVR</string>
-    <string name="ID_PROMPT_MANAGE_DVR_DETAIL">新增、修改、刪除、排列儲存的DVR</string>
+    <string name="ID_PROMPT_MANAGE_主機">管理主機</string>
+    <string name="ID_PROMPT_MANAGE_主機_DETAIL">新增、修改、刪除、排列儲存的主機</string>
 
     <string name="ID_PROMPT_RELAY_FUNCTION">Relay功能</string>
     <string name="ID_PROMPT_RELAY_FUNCTION_DETAIL">設定、啟動Relay功能</string>
@@ -65,7 +65,7 @@
     <string name="ID_PROMPT_PTZ_FUNCTION_DETAIL">設定、啟動PTZ功能</string>
 
     <string name="ID_PROMPT_VOICE_FUNCTION">聲音功能</string>
-    <string name="ID_PROMPT_VOICE_FUNCTION_DETAIL">接收、關閉DVR聲源</string>
+    <string name="ID_PROMPT_VOICE_FUNCTION_DETAIL">接收、關閉主機聲源</string>
 
     <string name="ID_PROMPT_RESET_SCREEN_FUNCTION">分割畫面功能</string>
     <string name="ID_PROMPT_RESET_SCREEN_FUNCTION_DETAIL">切換多分割畫面</string>
@@ -83,19 +83,19 @@
     <string name="ID_PROMPT_MICROPHONE_FUNCTION_DETAIL">開啟、關閉麥克風功能</string>
 
     <string name="ID_PROMPT_SETTING_FUNCTION">設定功能</string>
-    <string name="ID_PROMPT_SETTING_FUNCTION_DETAIL">顯示已連線的DVR資訊、開啟Pro功能、顯示/關閉提示文字</string>
+    <string name="ID_PROMPT_SETTING_FUNCTION_DETAIL">顯示已連線的主機資訊、開啟Pro功能、顯示/關閉提示文字</string>
 
-    <string name="ID_PROMPT_ADD_DVR">新增DVR</string>
-    <string name="ID_PROMPT_ADD_DVR_DETAIL">新增DVR資訊到資料庫</string>
+    <string name="ID_PROMPT_ADD_主機">新增主機</string>
+    <string name="ID_PROMPT_ADD_主機_DETAIL">新增主機資訊到資料庫</string>
 
-    <string name="ID_PROMPT_EDIT_DVR">編輯DVR</string>
-    <string name="ID_PROMPT_EDIT_DVR_DETAIL">編輯已選擇到的DVR</string>
+    <string name="ID_PROMPT_EDIT_主機">編輯主機</string>
+    <string name="ID_PROMPT_EDIT_主機_DETAIL">編輯已選擇到的主機</string>
 
-    <string name="ID_PROMPT_ARRANGE_DVR">排列或刪除DVR</string>
-    <string name="ID_PROMPT_ARRANGE_DVR_DETAIL">長按任一DVR後可向上拖曳或向下拖曳改變順序\n\n對任一DVR向左或向右滑可刪除該DVR</string>
+    <string name="ID_PROMPT_ARRANGE_主機">排列或刪除主機</string>
+    <string name="ID_PROMPT_ARRANGE_主機_DETAIL">長按任一主機後可向上拖曳或向下拖曳改變順序\n\n對任一主機向左或向右滑可刪除該主機</string>
 
-    <string name="ID_PROMPT_CONNECT_DVR">連線DVR</string>
-    <string name="ID_PROMPT_CONNECT_DVR_DETAIL">連線已選擇到的DVR</string>
+    <string name="ID_PROMPT_CONNECT_主機">連線主機</string>
+    <string name="ID_PROMPT_CONNECT_主機_DETAIL">連線已選擇到的主機</string>
 
     <string name="SUBSCRIPTION">訂閱</string>
     <string name="YEAR">年</string>

@@ -157,6 +157,12 @@ public class CalendarOverlayView extends FrameLayout {
         new Thread(() -> {
             try {
                 PeerRecordList rl = new PeerRecordList();
+                // 必須先註冊到 peer，否則 native list 為 null
+                remotedvr.swiftconnection.dvr.DVRApplication app =
+                        (remotedvr.swiftconnection.dvr.DVRApplication) ((android.app.Activity) getContext()).getApplication();
+                if (app.getPeer() != null) {
+                    app.getPeer().createRecordList(rl);
+                }
                 int[] days = rl.getRecordedDaysOfMonth(year, month);
                 if (days == null) days = new int[0];
                 final int[] result = days;

@@ -89,6 +89,11 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
     public View next_day_ib;
     public TextView day_label_tv;
 
+    // Task 1.3: Playback speed cycle
+    public TextView speed_tv;
+    private static final double[] SPEED_OPTIONS = {1.0, 2.0, 4.0, 8.0};
+    private int mSpeedIndex = 0;
+
     public View view_playback;
     public TimelineRecyclerView timeline_rv;
     public View pointer;
@@ -165,6 +170,17 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
         if (this.prev_day_ib != null) this.prev_day_ib.setOnClickListener(this);
         if (this.next_day_ib != null) this.next_day_ib.setOnClickListener(this);
         if (this.day_label_tv != null) this.day_label_tv.setOnClickListener(this);
+
+        // Task 1.3: Speed cycle button
+        this.speed_tv = this.view_playback.findViewById(R.id.speed_tv);
+        if (this.speed_tv != null) {
+            this.speed_tv.setOnClickListener(v -> {
+                mSpeedIndex = (mSpeedIndex + 1) % SPEED_OPTIONS.length;
+                double speed = SPEED_OPTIONS[mSpeedIndex];
+                mActivity.setSpeed(speed);
+                speed_tv.setText(String.format("%.0fx", speed));
+            });
+        }
 
         // Back to LIVE button
         this.back_to_live_tv = this.view_playback.findViewById(R.id.back_to_live_tv);
@@ -587,6 +603,22 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
         this.start_time_tv.setText(com.icatchinc.dvr.playback.TimelineCoords.formatClock(
                 ts.getHours(), ts.getMinutes(), 0));
         this.mActivity.goToTheDateForPlaying(cal);
+    }
+
+    /**
+     * Task 2.1: Pinch-to-zoom entry point. Steps mZoomIndex like the +/- buttons.
+     * Center on current playback minute so the focus point stays put.
+     */
+    public void applyPinchZoom(boolean zoomIn) {
+        if (zoomIn) {
+            if (mZoomIndex >= ZOOM_MINUTES.length - 1) return;
+            mZoomIndex++;
+        } else {
+            if (mZoomIndex <= 0) return;
+            mZoomIndex--;
+        }
+        mZoomCenterMin = this.mActivity.mCurrentHour * 60 + this.mActivity.mCurrentMinute;
+        applyZoom();
     }
 
     /**

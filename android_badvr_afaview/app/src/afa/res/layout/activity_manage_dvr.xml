@@ -213,8 +213,8 @@
 
             <ImageButton
                 android:id="@+id/add_ib"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/icon_size_large"
+                android:layout_height="@dimen/icon_size_large"
                 android:padding="0dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/selector_manage_dvr_add"
@@ -228,7 +228,7 @@
                 android:textColor="#FFFFFF"
                 android:layout_centerHorizontal="true"
                 android:text="@string/Add_Device"
-                android:textSize="9dp"/>
+                android:textSize="@dimen/text_caption"/>
         </RelativeLayout>
 
         <RelativeLayout
@@ -240,8 +240,8 @@
 
             <ImageButton
                 android:id="@+id/edit_ib"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/icon_size_large"
+                android:layout_height="@dimen/icon_size_large"
                 android:padding="0dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/selector_manage_dvr_edit"
@@ -255,7 +255,7 @@
                 android:textColor="#FFFFFF"
                 android:layout_centerHorizontal="true"
                 android:text="@string/Edit_Device"
-                android:textSize="9dp"/>
+                android:textSize="@dimen/text_caption"/>
         </RelativeLayout>
 
         <RelativeLayout
@@ -267,8 +267,8 @@
 
             <ImageButton
                 android:id="@+id/arrange_ib"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/icon_size_large"
+                android:layout_height="@dimen/icon_size_large"
                 android:padding="0dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/selector_manage_dvr_arrange"
@@ -283,7 +283,7 @@
                 android:textColor="#FFFFFF"
                 android:layout_centerHorizontal="true"
                 android:text="@string/Sort_Device"
-                android:textSize="9dp"/>
+                android:textSize="@dimen/text_caption"/>
         </RelativeLayout>
 
         <RelativeLayout
@@ -295,8 +295,8 @@
 
             <ImageButton
                 android:id="@+id/connect_ib"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/icon_size_large"
+                android:layout_height="@dimen/icon_size_large"
                 android:padding="0dp"
                 android:scaleType="fitXY"
                 android:src="@drawable/selector_manage_dvr_connect"
@@ -310,7 +310,7 @@
                 android:textColor="#FFFFFF"
                 android:layout_centerHorizontal="true"
                 android:text="@string/Begin_Connect"
-                android:textSize="9dp"/>
+                android:textSize="@dimen/text_caption"/>
         </RelativeLayout>
     </LinearLayout>
 
