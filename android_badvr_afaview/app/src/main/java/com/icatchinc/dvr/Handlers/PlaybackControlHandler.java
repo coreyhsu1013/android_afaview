@@ -30,6 +30,7 @@ import java.util.Locale;
 
 import remotedvr.swiftconnection.Native.PeerSDK.Type.TimeSpan;
 import remotedvr.swiftconnection.dvr.DVRApplication;
+import remotedvr.swiftconnection.dvr.EventLogParser;
 import remotedvr.swiftconnection.dvr.RemoteDVRActivity;
 
 public class PlaybackControlHandler extends BaseHandler implements View.OnClickListener, View.OnTouchListener, PlayFunctionHandler.PlayFunctionHandlerInterFace {
@@ -506,13 +507,14 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                 }
                 break;
             }
-            // Phase 2: Event jump
+            // Phase 2 / Task 2.3: Jump to next/prev motion or sensor event
+            // (falls back to recording-segment jump if no events cached).
             case R.id.jump_prev_ib: {
-                jumpToAdjacentSegment(false);
+                jumpToAdjacentEvent(false);
                 break;
             }
             case R.id.jump_next_ib: {
-                jumpToAdjacentSegment(true);
+                jumpToAdjacentEvent(true);
                 break;
             }
             // Phase 5: Day navigation
@@ -573,6 +575,84 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
      * Phase 2: Jump to the previous or next recording segment boundary.
      * Scans mCurrentSpan to find the next/prev segment relative to current time.
      */
+    // Task 2.3: PeerLog-based event cache (motion / sensor / AI).
+    private java.util.List<EventLogParser.EventRecord> mEventCache = null;
+    private boolean mEventCacheLoading = false;
+
+    /** Lazily fetch events on a worker thread; idempotent. */
+    public void ensureEventCacheLoaded() {
+        if (mEventCache != null || mEventCacheLoading) return;
+        DVRApplication app = (DVRApplication) this.mActivity.getApplication();
+        if (app == null || app.getPeer() == null) return;
+        mEventCacheLoading = true;
+        EventLogParser.loadAsync(app.getPeer(), new EventLogParser.Callback() {
+            @Override
+            public void onEventsLoaded(final java.util.List<EventLogParser.EventRecord> events) {
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    mEventCache = events;
+                    mEventCacheLoading = false;
+                });
+            }
+        });
+    }
+
+    /** Invalidate cache (e.g. on disconnect / day change if a refresh is desired). */
+    public void invalidateEventCache() {
+        mEventCache = null;
+        mEventCacheLoading = false;
+    }
+
+    public java.util.List<EventLogParser.EventRecord> getEventCache() {
+        return mEventCache;
+    }
+
+    /**
+     * Task 2.3: Jump to the next/prev motion or sensor event on the current
+     * day. Falls back to {@link #jumpToAdjacentSegment} if no events available.
+     */
+    public void jumpToAdjacentEvent(boolean forward) {
+        ensureEventCacheLoaded();
+        if (mEventCache == null || mEventCache.isEmpty()) {
+            jumpToAdjacentSegment(forward);
+            return;
+        }
+        java.util.List<EventLogParser.EventRecord> dayEvents = EventLogParser.forDay(
+                mEventCache,
+                this.mActivity.mCurrentYear,
+                this.mActivity.mCurrentMonth,
+                this.mActivity.mCurrentDay);
+        if (dayEvents.isEmpty()) {
+            jumpToAdjacentSegment(forward);
+            return;
+        }
+        Calendar nowCal = Calendar.getInstance();
+        nowCal.set(Calendar.YEAR, this.mActivity.mCurrentYear);
+        nowCal.set(Calendar.MONTH, this.mActivity.mCurrentMonth - 1);
+        nowCal.set(Calendar.DAY_OF_MONTH, this.mActivity.mCurrentDay);
+        nowCal.set(Calendar.HOUR_OF_DAY, this.mActivity.mCurrentHour);
+        nowCal.set(Calendar.MINUTE, this.mActivity.mCurrentMinute);
+        nowCal.set(Calendar.SECOND, this.mActivity.mCurrentSecond);
+        nowCal.set(Calendar.MILLISECOND, 0);
+        long nowMs = nowCal.getTimeInMillis();
+
+        int idx = forward
+                ? EventLogParser.findNext(dayEvents, nowMs)
+                : EventLogParser.findPrev(dayEvents, nowMs);
+        if (idx < 0) {
+            jumpToAdjacentSegment(forward);
+            return;
+        }
+        EventLogParser.EventRecord r = dayEvents.get(idx);
+        Calendar tgt = Calendar.getInstance();
+        tgt.setTimeInMillis(r.timeMs);
+        this.mActivity.mCurrentHour = tgt.get(Calendar.HOUR_OF_DAY);
+        this.mActivity.mCurrentMinute = tgt.get(Calendar.MINUTE);
+        this.mActivity.mCurrentSecond = tgt.get(Calendar.SECOND);
+        this.start_time_tv.setText(com.icatchinc.dvr.playback.TimelineCoords.formatClock(
+                this.mActivity.mCurrentHour, this.mActivity.mCurrentMinute, this.mActivity.mCurrentSecond));
+        this.mActivity.goToTheDateForPlaying(tgt);
+    }
+
     public void jumpToAdjacentSegment(boolean forward) {
         if (this.mTimelineAdapter == null || this.mTimelineAdapter.mCurrentSpan == null) return;
         TimeSpan[] spans = this.mTimelineAdapter.mCurrentSpan;
