@@ -2572,7 +2572,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
         }
         if (dvrId < 0) {
             // No connected DVR — opening the calendar makes no sense; bail.
-            android.widget.Toast.makeText(this, "未連線，無法開啟日曆", android.widget.Toast.LENGTH_SHORT).show();
+            android.widget.Toast.makeText(this, R.string.msg_calendar_need_connect, android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
         mCalendarOverlay.show(initial, dvrId, picked -> {
@@ -3526,7 +3526,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                         new Handler(Looper.getMainLooper()).post(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(MainActivity.this, "No Record Data.", Toast.LENGTH_LONG).show();
+                                Toast.makeText(MainActivity.this, R.string.msg_no_record_data, Toast.LENGTH_LONG).show();
                             }
                         });
                         break;

@@ -179,7 +179,7 @@ public class CalendarOverlayView extends FrameLayout {
                 mMain.post(() -> {
                     if (gen != mRequestGen) return;
                     mLoadingPb.setVisibility(GONE);
-                    Toast.makeText(getContext(), "查詢錄影日期失敗", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), R.string.msg_calendar_query_failed, Toast.LENGTH_SHORT).show();
                 });
             }
         }, "calendar-load").start();
@@ -252,7 +252,7 @@ public class CalendarOverlayView extends FrameLayout {
             box.setBackgroundResource(android.R.drawable.list_selector_background);
             box.setOnClickListener(v -> {
                 if (!hasRecording) {
-                    Toast.makeText(getContext(), "該日無錄影", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), R.string.msg_no_recording_today, Toast.LENGTH_SHORT).show();
                     return;
                 }
                 mSelectedDay.set(year, month - 1, dayNum, 0, 0, 0);
