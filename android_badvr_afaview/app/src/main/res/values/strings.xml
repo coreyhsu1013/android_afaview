@@ -1,6 +1,21 @@
 <resources>
     <string name="Previous_Month">Previous Month</string>
     <string name="Next_Month">Next Month</string>
+    <string name="ir_pause">Pause</string>
+    <string name="ir_camera_switch">Switch Camera</string>
+    <string name="ir_esc">Escape</string>
+    <string name="ir_enter">Enter</string>
+    <string name="ir_digit_0">0</string>
+    <string name="ir_digit_1">1</string>
+    <string name="ir_digit_2">2</string>
+    <string name="ir_digit_3">3</string>
+    <string name="ir_digit_4">4</string>
+    <string name="ir_digit_5">5</string>
+    <string name="ir_digit_6">6</string>
+    <string name="ir_digit_7">7</string>
+    <string name="ir_digit_8">8</string>
+    <string name="ir_digit_9">9</string>
+    <string name="ir_digit_10">10</string>
 <!--    <string name="app_name">BADVR</string>-->
     <string name="ad_app_id">ca-app-pub-1501561622309528~1472372656</string>
     <string name="ad_id_interstitial">ca-app-pub-1501561622309528/2402310948</string>

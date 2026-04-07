@@ -20,7 +20,8 @@
             android:src="@drawable/selector_manage_dvr_back"
             android:padding="0dp"
             android:scaleType="fitXY"
-            android:background="@null" />
+            android:background="@null"
+            android:contentDescription="@string/Return" />
 
         <RelativeLayout
             android:id="@+id/switch_ll"
@@ -89,7 +90,8 @@
                 android:src="@drawable/selector_one_key"
                 android:background="@null"
                 android:padding="0dp"
-                android:scaleType="fitXY"/>
+                android:scaleType="fitXY"
+                android:contentDescription="@string/ir_digit_1"/>
 
             <View
                 android:layout_width="5dp"
@@ -103,7 +105,8 @@
                 android:src="@drawable/selector_two_key"
                 android:background="@null"
                 android:padding="0dp"
-                android:scaleType="fitXY"/>
+                android:scaleType="fitXY"
+                android:contentDescription="@string/ir_digit_2"/>
 
             <View
                 android:layout_width="5dp"
@@ -117,7 +120,8 @@
                 android:src="@drawable/selector_three_key"
                 android:background="@null"
                 android:padding="0dp"
-                android:scaleType="fitXY"/>
+                android:scaleType="fitXY"
+                android:contentDescription="@string/ir_digit_3"/>
         </LinearLayout>
 
         <LinearLayout
@@ -136,7 +140,8 @@
                 android:src="@drawable/selector_four_key"
                 android:background="@null"
                 android:padding="0dp"
-                android:scaleType="fitXY"/>
+                android:scaleType="fitXY"
+                android:contentDescription="@string/ir_digit_4"/>
 
             <View
                 android:layout_width="5dp"
@@ -150,7 +155,8 @@
                 android:src="@drawable/selector_five_key"
                 android:background="@null"
                 android:padding="0dp"
-                android:scaleType="fitXY"/>
+                android:scaleType="fitXY"
+                android:contentDescription="@string/ir_digit_5"/>
 
             <View
                 android:layout_width="5dp"
@@ -164,7 +170,8 @@
                 android:src="@drawable/selector_six_key"
                 android:background="@null"
                 android:padding="0dp"
-                android:scaleType="fitXY"/>
+                android:scaleType="fitXY"
+                android:contentDescription="@string/ir_digit_6"/>
         </LinearLayout>
 
         <LinearLayout
@@ -183,7 +190,8 @@
                 android:src="@drawable/selector_seven_key"
                 android:background="@null"
                 android:padding="0dp"
-                android:scaleType="fitXY"/>
+                android:scaleType="fitXY"
+                android:contentDescription="@string/ir_digit_7"/>
 
             <View
                 android:layout_width="5dp"
@@ -197,7 +205,8 @@
                 android:src="@drawable/selector_eight_key"
                 android:background="@null"
                 android:padding="0dp"
-                android:scaleType="fitXY"/>
+                android:scaleType="fitXY"
+                android:contentDescription="@string/ir_digit_8"/>
 
             <View
                 android:layout_width="5dp"
@@ -211,7 +220,8 @@
                 android:src="@drawable/selector_nine_key"
                 android:background="@null"
                 android:padding="0dp"
-                android:scaleType="fitXY"/>
+                android:scaleType="fitXY"
+                android:contentDescription="@string/ir_digit_9"/>
         </LinearLayout>
 
         <LinearLayout
@@ -230,7 +240,8 @@
                 android:src="@drawable/selector_zero_key"
                 android:background="@null"
                 android:padding="0dp"
-                android:scaleType="fitXY"/>
+                android:scaleType="fitXY"
+                android:contentDescription="@string/ir_digit_0"/>
 
             <View
                 android:layout_width="5dp"
@@ -244,7 +255,8 @@
                 android:src="@drawable/selector_ten_key"
                 android:background="@null"
                 android:padding="0dp"
-                android:scaleType="fitXY"/>
+                android:scaleType="fitXY"
+                android:contentDescription="@string/ir_digit_10"/>
 
             <View
                 android:layout_width="5dp"
@@ -258,7 +270,8 @@
                 android:src="@drawable/selector_camera_switch_key"
                 android:background="@null"
                 android:padding="0dp"
-                android:scaleType="fitXY"/>
+                android:scaleType="fitXY"
+                android:contentDescription="@string/ir_camera_switch"/>
         </LinearLayout>
 
         <LinearLayout
@@ -277,7 +290,8 @@
                 android:background="@null"
                 android:padding="0dp"
                 android:scaleType="fitXY"
-                android:src="@drawable/selector_irfunction_reverse"/>
+                android:src="@drawable/selector_irfunction_reverse"
+                android:contentDescription="@string/Rewind"/>
 
             <View
                 android:layout_width="5dp"
@@ -291,7 +305,8 @@
                 android:background="@null"
                 android:padding="0dp"
                 android:scaleType="fitXY"
-                android:src="@drawable/selector_irfunction_stop"/>
+                android:src="@drawable/selector_irfunction_stop"
+                android:contentDescription="@string/Stop"/>
 
             <View
                 android:layout_width="5dp"
@@ -305,7 +320,8 @@
                 android:background="@null"
                 android:padding="0dp"
                 android:scaleType="fitXY"
-                android:src="@drawable/selector_irfunction_pause"/>
+                android:src="@drawable/selector_irfunction_pause"
+                android:contentDescription="@string/ir_pause"/>
 
             <View
                 android:layout_width="5dp"
@@ -319,7 +335,8 @@
                 android:background="@null"
                 android:padding="0dp"
                 android:scaleType="fitXY"
-                android:src="@drawable/selector_irfunction_play"/>
+                android:src="@drawable/selector_irfunction_play"
+                android:contentDescription="@string/Play"/>
 
             <View
                 android:layout_width="5dp"
@@ -333,7 +350,8 @@
                 android:background="@null"
                 android:padding="0dp"
                 android:scaleType="fitXY"
-                android:src="@drawable/selector_irfunction_fast"/>
+                android:src="@drawable/selector_irfunction_fast"
+                android:contentDescription="@string/Forward"/>
         </LinearLayout>
 
         <LinearLayout
@@ -350,7 +368,8 @@
                 android:layout_height="60dp"
                 android:layout_weight="1"
                 android:src="@drawable/selector_irfunction_esc"
-                android:background="@null"/>
+                android:background="@null"
+                android:contentDescription="@string/ir_esc"/>
 
             <View
                 android:layout_width="5dp"
@@ -371,7 +390,8 @@
                 android:layout_height="60dp"
                 android:layout_weight="1"
                 android:src="@drawable/selector_irfunction_enter"
-                android:background="@null"/>
+                android:background="@null"
+                android:contentDescription="@string/ir_enter"/>
         </LinearLayout>
     </RelativeLayout>
 
