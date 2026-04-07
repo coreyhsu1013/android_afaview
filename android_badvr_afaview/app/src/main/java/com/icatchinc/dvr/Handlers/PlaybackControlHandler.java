@@ -758,13 +758,11 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                         layoutParams.leftMargin = (int)finalLeftMargin;
                         view.setLayoutParams(layoutParams);
 
-                        float selectedDistance = finalLeftMargin - mXOfStartingTime;
-
-                        float allSeconds = selectedDistance / mOneDistanceOfSecond;
-                        int second = (int) allSeconds % 60;
-                        int hour = (int) allSeconds / 60;
-                        int minute = hour % 60;
-                        hour = hour / 60;
+                        int[] hms = com.icatchinc.dvr.playback.TimelineCoords.pixelToHms(
+                                finalLeftMargin, mXOfStartingTime, mOneDistanceOfSecond);
+                        int hour = hms[0];
+                        int minute = hms[1];
+                        int second = hms[2];
 
                         this.start_time_tv.setText(String.format("%02d:%02d:%02d", hour, minute, second));
 
