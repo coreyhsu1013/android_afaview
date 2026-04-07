@@ -316,13 +316,6 @@
                 android:visibility="invisible"/>
 
             <include
-                android:id="@+id/view_playback_selector"
-                layout="@layout/view_playback_selector"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="invisible"/>
-
-            <include
                 android:id="@+id/view_ptz"
                 layout="@layout/view_ptz"
                 android:layout_width="match_parent"

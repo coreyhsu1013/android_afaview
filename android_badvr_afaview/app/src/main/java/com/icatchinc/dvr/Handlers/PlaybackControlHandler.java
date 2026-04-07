@@ -50,8 +50,8 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
     private static final long DRAG_SEEK_DELAY_MS = 400;
 
     // Phase 2: Timeline zoom
-    public static final int[] ZOOM_HOURS = {24, 12, 6, 1};
-    public int mZoomIndex = 0; // index into ZOOM_HOURS
+    public static final int[] ZOOM_MINUTES = {1440, 720, 360, 120, 60, 30};
+    public int mZoomIndex = 0; // index into ZOOM_MINUTES
     public int mZoomCenterHour = 12; // center hour for zoomed view
     public TextView zoom_level_tv;
     public TextView zoom_in_tv;
@@ -453,7 +453,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
             }
             // Phase 2: Zoom controls
             case R.id.zoom_in_tv: {
-                if (mZoomIndex < ZOOM_HOURS.length - 1) {
+                if (mZoomIndex < ZOOM_MINUTES.length - 1) {
                     mZoomIndex++;
                     mZoomCenterHour = this.mActivity.mCurrentHour;
                     applyZoom();
@@ -578,24 +578,28 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
      * Recalculates mOneDistanceOfSecond based on visible hours and rebuilds recording grid.
      */
     public void applyZoom() {
-        int visibleHours = ZOOM_HOURS[mZoomIndex];
+        int visibleMinutes = ZOOM_MINUTES[mZoomIndex];
         if (zoom_level_tv != null) {
-            zoom_level_tv.setText(visibleHours + "H");
+            if (visibleMinutes >= 60 && visibleMinutes % 60 == 0) {
+                zoom_level_tv.setText((visibleMinutes / 60) + "H");
+            } else {
+                zoom_level_tv.setText(visibleMinutes + "M");
+            }
         }
 
         // Recalculate pixels-per-second for the zoomed range
         if (bottom_line != null && bottom_line.getWidth() > 0) {
             RelativeLayout.LayoutParams blParams = (RelativeLayout.LayoutParams) bottom_line.getLayoutParams();
             float usableWidth = bottom_line.getWidth() - blParams.leftMargin - blParams.rightMargin;
-            float totalSecondsVisible = visibleHours * 3600f;
+            float totalSecondsVisible = visibleMinutes * 60f;
             mOneDistanceOfSecond = usableWidth / totalSecondsVisible;
         }
 
         // Rebuild recording grid for current zoom
-        rebuildRecordingGrid(visibleHours);
+        rebuildRecordingGrid(visibleMinutes);
 
         // Reposition pointer to current playback time
-        repositionPointerToCurrentTime(visibleHours);
+        repositionPointerToCurrentTime(visibleMinutes);
 
         // Update span data view
         showCurrentSpanDataView();
@@ -604,24 +608,25 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
     /**
      * Phase 2: Remove old recording grid and rebuild for visible hours range.
      */
-    private void rebuildRecordingGrid(int visibleHours) {
+    private void rebuildRecordingGrid(int visibleMinutes) {
         // Remove old grid
         View oldGrid = playback_time_rl.findViewWithTag(5000);
         if (oldGrid != null) {
             playback_time_rl.removeView(oldGrid);
         }
 
-        // Calculate visible hour range
-        int startHour, endHour;
-        if (visibleHours >= 24) {
-            startHour = 0;
-            endHour = 24;
+        // Calculate visible minute range [startMin, endMin)
+        int centerMin = mZoomCenterHour * 60 + this.mActivity.mCurrentMinute;
+        int startMin, endMin;
+        if (visibleMinutes >= 1440) {
+            startMin = 0;
+            endMin = 1440;
         } else {
-            startHour = Math.max(0, mZoomCenterHour - visibleHours / 2);
-            endHour = startHour + visibleHours;
-            if (endHour > 24) {
-                endHour = 24;
-                startHour = endHour - visibleHours;
+            startMin = Math.max(0, centerMin - visibleMinutes / 2);
+            endMin = startMin + visibleMinutes;
+            if (endMin > 1440) {
+                endMin = 1440;
+                startMin = endMin - visibleMinutes;
             }
         }
 
@@ -658,26 +663,24 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
         hourContainer.setLayoutParams(lp);
         linearLayout.addView(hourContainer);
 
-        // Create minute cells for visible hours
-        for (int h = startHour; h < endHour; h++) {
-            LinearLayout hourRow = new LinearLayout(this.mActivity);
-            LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT);
-            hlp.weight = 1;
-            hourRow.setLayoutParams(hlp);
-            hourRow.setOrientation(LinearLayout.HORIZONTAL);
-
-            for (int m = 1; m < 61; m++) {
-                View cell = new View(this.mActivity);
-                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT);
-                clp.weight = 1;
-                cell.setLayoutParams(clp);
-                cell.setBackgroundColor(this.mActivity.getResources().getColor(R.color.colorPrimary4, null));
-                cell.setTag(h * 60 + m);
-                cell.setVisibility(View.INVISIBLE);
-                hourRow.addView(cell);
-            }
-            hourContainer.addView(hourRow);
+        // Create one cell per minute across the visible range.
+        // Tag = absolute minute index (1..1440), matching legacy h*60+m scheme.
+        LinearLayout minuteRow = new LinearLayout(this.mActivity);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        minuteRow.setLayoutParams(hlp);
+        minuteRow.setOrientation(LinearLayout.HORIZONTAL);
+        for (int absMin = startMin + 1; absMin <= endMin; absMin++) {
+            View cell = new View(this.mActivity);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT);
+            clp.weight = 1;
+            cell.setLayoutParams(clp);
+            cell.setBackgroundColor(this.mActivity.getResources().getColor(R.color.colorPrimary4, null));
+            cell.setTag(absMin);
+            cell.setVisibility(View.INVISIBLE);
+            minuteRow.addView(cell);
         }
+        hourContainer.addView(minuteRow);
 
         playback_time_rl.addView(linearLayout, 0);
     }
@@ -685,21 +688,22 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
     /**
      * Phase 2: Reposition pointer for current zoom range.
      */
-    private void repositionPointerToCurrentTime(int visibleHours) {
-        int startHour;
-        if (visibleHours >= 24) {
-            startHour = 0;
+    private void repositionPointerToCurrentTime(int visibleMinutes) {
+        int centerMin = mZoomCenterHour * 60 + this.mActivity.mCurrentMinute;
+        int startMin;
+        if (visibleMinutes >= 1440) {
+            startMin = 0;
         } else {
-            startHour = Math.max(0, mZoomCenterHour - visibleHours / 2);
-            if (startHour + visibleHours > 24) {
-                startHour = 24 - visibleHours;
+            startMin = Math.max(0, centerMin - visibleMinutes / 2);
+            if (startMin + visibleMinutes > 1440) {
+                startMin = 1440 - visibleMinutes;
             }
         }
 
         int currentSeconds = this.mActivity.mCurrentHour * 3600
                 + this.mActivity.mCurrentMinute * 60
                 + this.mActivity.mCurrentSecond;
-        int startSeconds = startHour * 3600;
+        int startSeconds = startMin * 60;
         float offsetSeconds = currentSeconds - startSeconds;
 
         float pointerX = mXOfStartingTime + (offsetSeconds * mOneDistanceOfSecond);
