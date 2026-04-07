@@ -528,25 +528,28 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
         if (now - mLastShiftDayMs < SHIFT_DAY_DEBOUNCE_MS) return;
         mLastShiftDayMs = now;
 
-        Calendar cal = Calendar.getInstance();
-        cal.set(this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth - 1, this.mActivity.mCurrentDay);
-        cal.add(Calendar.DAY_OF_MONTH, delta);
+        com.icatchinc.dvr.playback.DayNav.Ymd target =
+                com.icatchinc.dvr.playback.DayNav.shift(
+                        this.mActivity.mCurrentYear,
+                        this.mActivity.mCurrentMonth,
+                        this.mActivity.mCurrentDay,
+                        delta,
+                        Calendar.getInstance());
+        if (target == null) return; // don't allow future days
 
-        Calendar today = Calendar.getInstance();
-        if (cal.after(today)) {
-            return; // don't allow future days
-        }
-
-        this.mActivity.mCurrentYear = cal.get(Calendar.YEAR);
-        this.mActivity.mCurrentMonth = cal.get(Calendar.MONTH) + 1;
-        this.mActivity.mCurrentDay = cal.get(Calendar.DAY_OF_MONTH);
+        this.mActivity.mCurrentYear = target.year;
+        this.mActivity.mCurrentMonth = target.month;
+        this.mActivity.mCurrentDay = target.day;
         updateDayLabel();
+
+        Calendar cal = Calendar.getInstance();
+        cal.set(target.year, target.month - 1, target.day);
         this.mActivity.goToTheDateForPlaying(cal);
     }
 
     public void updateDayLabel() {
         if (this.day_label_tv == null) return;
-        this.day_label_tv.setText(String.format("%04d/%02d/%02d",
+        this.day_label_tv.setText(com.icatchinc.dvr.playback.DayNav.formatLabel(
                 this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth, this.mActivity.mCurrentDay));
     }
 
