@@ -69,9 +69,7 @@ public class DvrAdapter extends BaseCursorAdapter<DvrAdapter.DvrViewHolder> impl
 
     @Override
     public void onBindViewHolder(DvrViewHolder holder, Cursor cursor) {
-//        holder.itemView.setTag(R.id.item_position_key, cursor.getPosition());
         holder.front_layout.setTag(R.id.item_position_key, cursor.getPosition());
-//        holder.itemView.setOnClickListener(this.onClickListener);
 
         // Phase 3: Site-based visibility filtering
         if (mSiteManager != null) {
@@ -153,11 +151,6 @@ public class DvrAdapter extends BaseCursorAdapter<DvrAdapter.DvrViewHolder> impl
             holder.notify_switch.setVisibility(View.VISIBLE);
             holder.notify_switch.setOnCheckedChangeListener(this.onCheckedChangeListener);
         }
-//        cursor.getInt(cursor.getColumnIndexOrThrow(DVRHosts.DVR._ID));
-//        cursor.getString(cursor.getColumnIndex(DVRHosts.DVR.HOST));
-//        cursor.getString(cursor.getColumnIndex(DVRHosts.DVR.PORT));
-//        cursor.getString(cursor.getColumnIndex(DVRHosts.DVR.USER));
-//        cursor.getString(cursor.getColumnIndex(DVRHosts.DVR.PASSWORD));
     }
 
     public void setSelectedRow(int mSelectedRow) {

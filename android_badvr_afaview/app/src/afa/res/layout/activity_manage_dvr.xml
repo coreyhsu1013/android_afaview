@@ -172,6 +172,18 @@
             android:paddingLeft="12dp"
             android:paddingRight="12dp"
             android:background="?attr/selectableItemBackground"/>
+
+        <TextView
+            android:id="@+id/notif_settings_tv"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="@string/notif_settings_entry"
+            android:textColor="#80CBC4"
+            android:textSize="13sp"
+            android:gravity="center"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:background="?attr/selectableItemBackground"/>
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView

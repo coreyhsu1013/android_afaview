@@ -601,6 +601,13 @@
     <string name="site_all">全部場域</string>
     <string name="site_unassigned">未分類</string>
     <string name="site_manage_title">場域管理</string>
+    <!-- Notification Filter (Phase 2 client-side) -->
+    <string name="notif_settings_entry">通知</string>
+    <string name="notif_global_mute">全部靜音</string>
+    <string name="notif_quiet_enabled">勿擾時段</string>
+    <string name="notif_quiet_start">開始</string>
+    <string name="notif_per_device_hint">逐裝置靜音（長按裝置可設定通道靜音）</string>
+    <string name="notif_device_muted">已靜音</string>
     <string name="site_add_title">新增場域</string>
     <string name="site_rename_title">重新命名</string>
     <string name="site_delete_confirm">確定要刪除場域「%1$s」嗎？\n設備不會被刪除，僅移回未分類。</string>

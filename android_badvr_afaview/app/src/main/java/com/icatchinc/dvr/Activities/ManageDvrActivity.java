@@ -67,6 +67,7 @@ public class ManageDvrActivity extends BaseActivity implements View.OnClickListe
     private int mCurrentSiteFilter = SiteManager.ALL_SITES;
     TextView site_filter_tv;
     TextView site_manage_tv;
+    TextView notif_settings_tv;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -136,6 +137,10 @@ public class ManageDvrActivity extends BaseActivity implements View.OnClickListe
         }
         if (this.site_manage_tv != null) {
             this.site_manage_tv.setOnClickListener(this);
+        }
+        this.notif_settings_tv = this.findViewById(R.id.notif_settings_tv);
+        if (this.notif_settings_tv != null) {
+            this.notif_settings_tv.setOnClickListener(this);
         }
 
         this.dvr_rv = this.findViewById(R.id.dvr_rv);
@@ -381,6 +386,10 @@ public class ManageDvrActivity extends BaseActivity implements View.OnClickListe
             }
             case R.id.site_manage_tv: {
                 showSiteManageDialog();
+                break;
+            }
+            case R.id.notif_settings_tv: {
+                startActivity(new Intent(this, NotificationSettingsActivity.class));
                 break;
             }
             case R.id.front_layout: {

@@ -127,6 +127,11 @@
         </activity>
 
         <activity
+            android:name=".Activities.NotificationSettingsActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize">
+        </activity>
+
+        <activity
             android:name=".Activities.DvrInformationActivity"
             android:configChanges="orientation|keyboardHidden|screenSize">
         </activity>

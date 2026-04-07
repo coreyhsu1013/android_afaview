@@ -19,6 +19,7 @@ import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 import com.icatchinc.dvr.LineNotifyHelper;
 import com.icatchinc.dvr.MyApplication;
+import com.icatchinc.dvr.NotificationFilter;
 import com.icatchinc.dvr.R;
 
 import java.util.Random;
@@ -148,6 +149,17 @@ public class BaseFCMService extends FirebaseMessagingService {
                 return;
             }
 
+            long dvrIdLong = c.getLong(c.getColumnIndex(DVRHosts.DVR._ID));
+
+            // Phase 2: client-side notification filter (quiet hours / mute / per-channel)
+            NotificationFilter filter = new NotificationFilter(this);
+            // PushMessage.datetime is in seconds (legacy)
+            long epochMs = message.datetime * 1000L;
+            if (filter.shouldSuppress(dvrIdLong, message.channel, epochMs)) {
+                Log.i(TAG, "[NotificationFilter] suppressed dvrId=" + dvrIdLong
+                        + " ch=" + message.channel);
+                return;
+            }
 
             // add to notification history
             getContentResolver().insert(
@@ -301,153 +313,6 @@ public class BaseFCMService extends FirebaseMessagingService {
         }
     }
 
-    /*
-    private void sendNotification(PushMessage message) {
-        Random r = new Random();
-        int notifyId = r.nextInt(800000);
-
-
-        try {
-            DVRApplication app = (DVRApplication) getApplication();
-            Uri uri = app.getURIByUuid(message.uuid);
-
-            // find matched dvr
-            Cursor c = getContentResolver().query(uri, null, null, null, null);
-            if (!c.moveToFirst()) {
-                // if the device isn't on the DVR list, do nothing
-                Log.i(TAG, "no match device on the list, uuid=" + message.uuid);
-                return;
-            }
-
-
-            // add to notification history
-            getContentResolver().insert(
-                    ((DVRApplication) getApplication()).getNotifURI(),
-                    packToContentValues(
-                            Integer.toString(c.getInt(c.getColumnIndex(DVRHosts.DVR._ID))),   // dvrId,
-                            message.alert, Long.toString(message.datetime),                   // alert, dateTime
-                            message.uuid, Integer.toString(message.channel), uri.toString(),  // uuid, ch, uri
-                            c.getString(c.getColumnIndex(DVRHosts.DVR.HOST)),                 // host
-                            c.getString(c.getColumnIndex(DVRHosts.DVR.PORT)),                 // port
-                            "", "")                                                // op1, op2
-            );
-
-            ///////////////////////////////////////////////////////
-
-            NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            NotificationCompat.Builder builder = new NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID);
-
-            // set notification title
-            String title = getString(R.string.appName) + c.getString(c.getColumnIndex(DVRHosts.DVR.NAME));
-            builder.setContentTitle(title);
-
-
-            switch (message.type.getType()) {
-                case PushNotificationWatchType.Type_Live:
-                case PushNotificationWatchType.Type_Play:
-                    builder.setContentInfo(message.type.toString());
-                    break;
-            }
-
-            builder.setContentText(message.alert);
-            builder.setTicker(message.alert);
-            builder.setSmallIcon(R.drawable.ic_launcher_actionbar); // MUST set to enable NotificationManager.notify()
-
-            boolean[] isForeground = new boolean[]{false};
-            int[] flag = new int[]{Intent.FLAG_ACTIVITY_NEW_TASK};
-            ComponentName component = AppUtility.getApplicationStatus(this, isForeground, flag);
-
-            Intent notifyIntent = new Intent();
-            notifyIntent.setComponent(component);
-
-
-            notifyIntent.putExtra(DVRHosts.DVR._ID, Integer.toString(c.getInt(c.getColumnIndex(DVRHosts.DVR._ID))));
-            notifyIntent.putExtra(DVRHosts.DVR.USER, c.getString(c.getColumnIndex(DVRHosts.DVR.USER)));
-            notifyIntent.putExtra(DVRHosts.DVR.PASSWORD, c.getString(c.getColumnIndex(DVRHosts.DVR.PASSWORD)));
-            notifyIntent.putExtra(DVRHosts.DVR.HOST, c.getString(c.getColumnIndex(DVRHosts.DVR.HOST)));
-            notifyIntent.putExtra(DVRHosts.DVR.PORT, c.getString(c.getColumnIndex(DVRHosts.DVR.PORT)));
-            String sMethod = c.getString(c.getColumnIndex(DVRHosts.DVR.TYPE));
-            if (sMethod != null && !sMethod.equals(""))
-                notifyIntent.putExtra(DVRHosts.DVR.TYPE, sMethod);
-            else
-                notifyIntent.putExtra(DVRHosts.DVR.TYPE, getResources().getString(R.string.connectDVR));
-
-
-            notifyIntent.putExtra(INotification.NotificationFromCloud, true);
-            notifyIntent.putExtra(INotification.NotificationWatchChannel, message.channel);
-
-            long lPreAlarm = message.datetime - m_nPreAlarm;
-            notifyIntent.putExtra(INotification.NotificationWatchDateTime, lPreAlarm);
-            notifyIntent.putExtra(INotification.NotificationId, notifyId);
-            notifyIntent.putExtra(INotification.NotificationWatchType, message.type.getType());
-            notifyIntent.putExtra(INotification.NotificationAlert, message.alert);
-
-            notifyIntent.setFlags(flag[0]);
-
-            if (isForeground[0]) {
-                // send notification to both the program and status bar
-                startActivity(notifyIntent);
-            }
-
-
-            //
-            // the application is on background, send notification to status bar
-            //
-            switch (message.type.getType()) {
-
-                case PushNotificationWatchType.Type_Live:
-                case PushNotificationWatchType.Type_Play: {
-                    notifyIntent.setClassName(getResources().getString(R.string.rootPackName), "com.icatchinc.dvr.Activities.MainActivity");
-
-                    PendingIntent resultPendingIntent = PendingIntent.getActivity(
-                            this,
-                            notifyId,                     // request code MUST be different.
-                            // if it's the same value, only one intent is to be received
-                            // for multiple notifications to launch activity.
-                            // scenario: we got three notifications on notification bar
-                            // not matter which notification was clicked with different
-                            // passed notifyId to notify(), only the first of
-                            // there notification is able to launch activity
-                            notifyIntent,
-                            PendingIntent.FLAG_ONE_SHOT);
-
-
-                    builder.setContentIntent(resultPendingIntent);
-                    builder.setAutoCancel(true); // MUST add PendingIntent to enable
-                }
-                break;
-            }
-            builder.setDefaults(android.app.Notification.DEFAULT_VIBRATE | android.app.Notification.DEFAULT_SOUND);
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                try {
-                    NotificationChannel channel = new NotificationChannel(NOTIFICATION_CHANNEL_ID,
-                            NOTIFICATION_CHANNEL_NAME,
-                            NotificationManager.IMPORTANCE_DEFAULT);
-                    channel.setDescription("Channel description");
-                    channel.enableVibration(true);
-                    if (notificationManager != null) {
-                        notificationManager.createNotificationChannel(channel);
-                    }
-
-                } catch (NullPointerException e) {
-                    e.printStackTrace();
-                    Log.e(TAG, "[initNotificationChannel] ERROR: " + e.getMessage());
-                }
-            }
-
-            android.app.Notification n = builder.build();
-            if (notificationManager != null) {
-                notificationManager.notify(notifyId, n);
-            }
-
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            Log.e(TAG, "[sendNotification] ERROR: " + e.getMessage());
-        }
-    }
-    */
 
     protected ContentValues packToContentValues(String dvrId, String alert, String dateTime, String uuid,
                                                 String ch, String uri, String host, String port,
