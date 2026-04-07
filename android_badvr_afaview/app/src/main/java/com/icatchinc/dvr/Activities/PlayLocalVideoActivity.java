@@ -1,5 +1,7 @@
 package com.icatchinc.dvr.Activities;
 
+import java.util.Locale;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -51,11 +53,11 @@ public class PlayLocalVideoActivity extends BaseActivity implements View.OnClick
             new Handler(Looper.getMainLooper()).post(new Runnable() {
                 @Override
                 public void run() {
-                    current_play_time_tv.setText(String.format("%02d:%02d", TimeUnit.MILLISECONDS.toMinutes(mCurrentPosition), TimeUnit.MILLISECONDS.toSeconds(mCurrentPosition) - TimeUnit.MILLISECONDS.toMinutes(mCurrentPosition) * 60));
+                    current_play_time_tv.setText(String.format(Locale.US, "%02d:%02d", TimeUnit.MILLISECONDS.toMinutes(mCurrentPosition), TimeUnit.MILLISECONDS.toSeconds(mCurrentPosition) - TimeUnit.MILLISECONDS.toMinutes(mCurrentPosition) * 60));
                     play_sb.setProgress(mCurrentPosition);
                 }
             });
-            Log.e("", String.format("Player Current Position = %d", mCurrentPosition));
+            Log.e("", String.format(Locale.US, "Player Current Position = %d", mCurrentPosition));
         }
     };
 
@@ -162,7 +164,7 @@ public class PlayLocalVideoActivity extends BaseActivity implements View.OnClick
                     new Handler(Looper.getMainLooper()).post(new Runnable() {
                         @Override
                         public void run() {
-                            total_play_time_tv.setText(String.format("%02d:%02d", TimeUnit.MILLISECONDS.toMinutes(play_vv.getDuration()), TimeUnit.MILLISECONDS.toSeconds(play_vv.getDuration()) - TimeUnit.MILLISECONDS.toMinutes(play_vv.getDuration()) * 60));
+                            total_play_time_tv.setText(String.format(Locale.US, "%02d:%02d", TimeUnit.MILLISECONDS.toMinutes(play_vv.getDuration()), TimeUnit.MILLISECONDS.toSeconds(play_vv.getDuration()) - TimeUnit.MILLISECONDS.toMinutes(play_vv.getDuration()) * 60));
                             play_sb.setMax(play_vv.getDuration());
                             play_stop_ib.setImageDrawable(getDrawable(R.drawable.button_pause_for_mpeg4player));
                         }
@@ -180,7 +182,7 @@ public class PlayLocalVideoActivity extends BaseActivity implements View.OnClick
                         public void run() {
                             mCurrentPosition = play_vv.getDuration();
                             play_sb.setProgress(mCurrentPosition);
-                            current_play_time_tv.setText(String.format("%02d:%02d", TimeUnit.MILLISECONDS.toMinutes(mCurrentPosition), TimeUnit.MILLISECONDS.toSeconds(mCurrentPosition) - TimeUnit.MILLISECONDS.toMinutes(mCurrentPosition) * 60));
+                            current_play_time_tv.setText(String.format(Locale.US, "%02d:%02d", TimeUnit.MILLISECONDS.toMinutes(mCurrentPosition), TimeUnit.MILLISECONDS.toSeconds(mCurrentPosition) - TimeUnit.MILLISECONDS.toMinutes(mCurrentPosition) * 60));
                             play_stop_ib.setImageDrawable(getDrawable(R.drawable.button_play_for_mpeg4player));
                         }
                     });

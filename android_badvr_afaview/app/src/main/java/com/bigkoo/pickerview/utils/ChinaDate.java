@@ -297,7 +297,7 @@ public class ChinaDate {
         }
     }
 
-    private static SimpleDateFormat sdf = new SimpleDateFormat("yyyy年M月d日 EEEEE");
+    private static SimpleDateFormat sdf = new SimpleDateFormat("yyyy年M月d日 EEEEE", Locale.US);
 
 
     /**
@@ -314,7 +314,7 @@ public class ChinaDate {
     public static ArrayList<String> getYears(int startYear, int endYear) {
         ArrayList<String> years = new ArrayList<>();
         for (int i = startYear; i < endYear; i++) {
-            years.add(String.format("%s(%d)", getLunarYearText(i), i));
+            years.add(String.format(Locale.US, "%s(%d)", getLunarYearText(i), i));
         }
         return years;
     }

@@ -1,5 +1,7 @@
 package com.icatchinc.dvr.Adapters;
 
+import java.util.Locale;
+
 import android.app.Activity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -50,7 +52,7 @@ public class DownloadAdapter extends RecyclerView.Adapter<DownloadAdapter.Downlo
 
         holder.downloading_file_name_tv.setText(theBackupInfo.mFileName);
         holder.downloading_file_size_tv.setText(Utilities.getStringFormatStorageSize(theBackupInfo.mFileSize));
-        holder.downloading_progress_tv.setText(String.format("下載中 %d%%", downloadingProgress));
+        holder.downloading_progress_tv.setText(String.format(Locale.US, "下載中 %d%%", downloadingProgress));
         holder.downloading_pb.setProgress(downloadingProgress);
     }
 

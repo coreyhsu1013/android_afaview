@@ -354,7 +354,7 @@ public class RunTimeService extends BaseService {
 
         List<CustomAd> allAds = DBHandler.Instance().getCustomAds(this);
 
-        builder.setContentText(String.format("Test Get Ads Message %d, imgUrl = %s", allAds.size(), allAds.get(0).image_url));
+        builder.setContentText(String.format(Locale.US, "Test Get Ads Message %d, imgUrl = %s", allAds.size(), allAds.get(0).image_url));
         builder.setSmallIcon(R.drawable.ic_launcher_actionbar);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

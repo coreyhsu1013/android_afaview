@@ -1,5 +1,7 @@
 package com.icatchinc.dvr.Activities;
 
+import java.util.Locale;
+
 import static java.util.Objects.nonNull;
 import static remotedvr.swiftconnection.Meta.CHANNEL_KEY;
 import static remotedvr.swiftconnection.Meta.FILE_NAME_KEY;
@@ -1298,7 +1300,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
             this.connected_status_time_tv.setTextSize(subsubtitle_size);
             this.version_tv.setTextSize(subsubtitle_size);
 
-            Log.e(MainActivity.class.getName(), String.format("Test resetGLView 3 bottom_rl.getHeight = %d", bottom_rl.getHeight()));
+            Log.e(MainActivity.class.getName(), String.format(Locale.US, "Test resetGLView 3 bottom_rl.getHeight = %d", bottom_rl.getHeight()));
         }
         MainActivity.this.initFunctionRecyclerView(orientation);
     }
@@ -1417,14 +1419,14 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                                             m_vertical_top_main_rl_height = top_main_rl.getHeight();
                                         }
 
-                                        Log.e(MainActivity.class.getName(), String.format("Test resetGLView 1 bottom_rl.getHeight = %d", bottom_rl.getHeight()));
+                                        Log.e(MainActivity.class.getName(), String.format(Locale.US, "Test resetGLView 1 bottom_rl.getHeight = %d", bottom_rl.getHeight()));
                                         MainActivity.this.resizeViews(orientation);
                                     }
                                 });
                             }
                         }
                         else {
-                            Log.e(MainActivity.class.getName(), String.format("Test resetGLView 2 bottom_rl.getHeight = %d", bottom_rl.getHeight()));
+                            Log.e(MainActivity.class.getName(), String.format(Locale.US, "Test resetGLView 2 bottom_rl.getHeight = %d", bottom_rl.getHeight()));
                             MainActivity.this.resizeViews(orientation);
                         }
                     }
@@ -3093,7 +3095,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
             }
             mStreamForPlayingMode.setSpeed(value);
         }
-        mPlaySpeedInString = String.format("%.1fx", value);
+        mPlaySpeedInString = String.format(Locale.US, "%.1fx", value);
         //RemoteDVRActivity.this.sendBroadcast(new Intent(remotedvr.swiftconnection.Meta.HANDLE_STREAM_REWIND));
 
 
@@ -3654,7 +3656,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                                             if (nonNull(t)){
                                                 t.cancel();
                                             }
-                                            t = Toast.makeText(MainActivity.this, String.format("%.1fx", RemoteDVRActivity.mPlaySpeedForRewind), Toast.LENGTH_SHORT);
+                                            t = Toast.makeText(MainActivity.this, String.format(Locale.US, "%.1fx", RemoteDVRActivity.mPlaySpeedForRewind), Toast.LENGTH_SHORT);
                                             t.show();
                                             /*
                                             if ((isStreamPause == true) && (app.getStream() != null)){
@@ -3669,13 +3671,13 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                                                 ////msg.obj = value;
                                                 app.getEvent().sendMessage(msg);
                                             }*/
-                                            //Toast.makeText(MainActivity.this, String.format("%.1fx", RemoteDVRActivity.mPlaySpeedForRewind), Toast.LENGTH_LONG).show();
+                                            //Toast.makeText(MainActivity.this, String.format(Locale.US, "%.1fx", RemoteDVRActivity.mPlaySpeedForRewind), Toast.LENGTH_LONG).show();
                                         }
                                         else if (remotedvr.swiftconnection.Meta.HANDLE_STREAM_FORWARD.equals(intent.getAction())) {
                                             if (nonNull(t)){
                                                 t.cancel();
                                             }
-                                            t = Toast.makeText(MainActivity.this, String.format("%.1fx", RemoteDVRActivity.mPlaySpeedForForward), Toast.LENGTH_SHORT);
+                                            t = Toast.makeText(MainActivity.this, String.format(Locale.US, "%.1fx", RemoteDVRActivity.mPlaySpeedForForward), Toast.LENGTH_SHORT);
                                             t.show();
                                             /*
                                             if ((isStreamPause == true) && (app.getStream() != null)){
@@ -3690,7 +3692,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                                                 ////msg.obj = value;
                                                 app.getEvent().sendMessage(msg);
                                             }*/
-                                            //Toast.makeText(MainActivity.this, String.format("%.1fx", RemoteDVRActivity.mPlaySpeedForForward), Toast.LENGTH_LONG).show();
+                                            //Toast.makeText(MainActivity.this, String.format(Locale.US, "%.1fx", RemoteDVRActivity.mPlaySpeedForForward), Toast.LENGTH_LONG).show();
                                         }
                                     }
                                 });
@@ -3801,7 +3803,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                             int fileSize = bundle.getInt(FILE_SIZE_KEY, -1);
                             int channel = bundle.getInt(CHANNEL_KEY, -1);
                             String uploadDate = bundle.getString(UPLOAD_DATE_KEY, null);
-                            DBHandler.Instance().addBackupFile(MainActivity.this, recordDate, fileName, Utilities.getStringFormatStorageSize(fileSize), String.format("CH%02d", channel), uploadDate);
+                            DBHandler.Instance().addBackupFile(MainActivity.this, recordDate, fileName, Utilities.getStringFormatStorageSize(fileSize), String.format(Locale.US, "CH%02d", channel), uploadDate);
                             new Handler(Looper.getMainLooper()).post(new Runnable() {
                                 @Override
                                 public void run() {
@@ -4018,7 +4020,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                                 layoutParams.topMargin = (int) Y - MainActivity.this.bottom_main_rl.getTop() - MainActivity.this.ptz_pointer_iv.getHeight();
                                 MainActivity.this.ptz_pointer_iv.setLayoutParams(layoutParams);
 
-                                Log.e(TAG, String.format("MotionEvent.ACTION_MOVE _xDelta = %f, X = %f, _yDelta = %f, Y = %f", _xDelta, X, _yDelta, Y));
+                                Log.e(TAG, String.format(Locale.US, "MotionEvent.ACTION_MOVE _xDelta = %f, X = %f, _yDelta = %f, Y = %f", _xDelta, X, _yDelta, Y));
                                 float dx = X - _xDelta;
                                 float dy = Y - _yDelta;
                                 Message msg = Message.obtain();
@@ -4290,11 +4292,11 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
 
         switch (dividedCount) {
             case 0:
-                return String.format("%d Kbps", finalShowingValue);
+                return String.format(Locale.US, "%d Kbps", finalShowingValue);
             case 1:
-                return String.format("%d Mbps", finalShowingValue);
+                return String.format(Locale.US, "%d Mbps", finalShowingValue);
             case 2:
-                return String.format("%d Gbps", finalShowingValue);
+                return String.format(Locale.US, "%d Gbps", finalShowingValue);
         }
 
         return "";
@@ -4304,12 +4306,12 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
         int showingSecond = second % 60;
         int showingMinute = second / 60;
         if (showingMinute < 60) {
-            return String.format("%02d:%02d", showingMinute, showingSecond);
+            return String.format(Locale.US, "%02d:%02d", showingMinute, showingSecond);
         }
         else {
             int showingHour = showingMinute / 60;
             showingMinute = showingMinute % 60;
-            return String.format("%02d:%02d:%02d", showingHour, showingMinute, showingSecond);
+            return String.format(Locale.US, "%02d:%02d:%02d", showingHour, showingMinute, showingSecond);
         }
     }
 
@@ -4354,7 +4356,7 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
         msg.setData(bundle);
         app.getEvent().sendMessage(msg);
         mPlaySpeedForForward = speed;
-        mPlaySpeedInString = String.format("%.1fx", speed);
+        mPlaySpeedInString = String.format(Locale.US, "%.1fx", speed);
         updateSpeedButtonHighlight(speed);
     }
 

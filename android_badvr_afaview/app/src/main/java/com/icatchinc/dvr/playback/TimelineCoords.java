@@ -1,5 +1,7 @@
 package com.icatchinc.dvr.playback;
 
+import java.util.Locale;
+
 /**
  * Pure pixel ↔ time arithmetic for the playback timeline. Extracted from
  * {@link com.icatchinc.dvr.Handlers.PlaybackControlHandler} so the conversion
@@ -45,12 +47,12 @@ public final class TimelineCoords {
      */
     /** Zero-padded "HH:MM:SS" clock label. */
     public static String formatClock(int hour, int minute, int second) {
-        return String.format("%02d:%02d:%02d", hour, minute, second);
+        return String.format(Locale.US, "%02d:%02d:%02d", hour, minute, second);
     }
 
     /** Zero-padded "YYYY-MM-DD" ISO date label. */
     public static String formatDate(int year, int month1Based, int day) {
-        return String.format("%04d-%02d-%02d", year, month1Based, day);
+        return String.format(Locale.US, "%04d-%02d-%02d", year, month1Based, day);
     }
 
     public static int hmsToPixel(int hour, int minute, int second,

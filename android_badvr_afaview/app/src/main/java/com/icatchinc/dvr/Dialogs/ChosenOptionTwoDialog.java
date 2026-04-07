@@ -1,5 +1,7 @@
 package com.icatchinc.dvr.Dialogs;
 
+import java.util.Locale;
+
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -95,7 +97,7 @@ public class ChosenOptionTwoDialog extends BaseDialog {
                 if (app.getPeer() != null && app.m_bConnected) {
 //                    this.mChosenData.add(this.mActivity.getString(R.string.ID_OPTION_AUDIO_IN_MUTE));
                     for (int i = 0; i < app.getPeer().getChannels().length ; i++) {
-                        this.mChosenData.add(String.format("CH%02d", i + 1));
+                        this.mChosenData.add(String.format(Locale.US, "CH%02d", i + 1));
                     }
                     this.mChosenData.add(this.mActivity.getString(R.string.ID_OPTION_AUDIO_IN_AUTO));
                 }

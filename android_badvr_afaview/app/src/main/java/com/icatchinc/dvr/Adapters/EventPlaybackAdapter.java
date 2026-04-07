@@ -60,7 +60,7 @@ public class EventPlaybackAdapter extends RecyclerView.Adapter<EventPlaybackAdap
             holder.channel_tv.setText(this.mActivity.getString(R.string.Multiple_CH));
         }
         else {
-            holder.channel_tv.setText(String.format("CH%02d", theLogInfo.getChannel() + 1));
+            holder.channel_tv.setText(String.format(Locale.US, "CH%02d", theLogInfo.getChannel() + 1));
         }
 
         holder.trigger_time_tv.setText(String.format(this.mActivity.getString(R.string.TRIGGER_AT_TIME), this.mSimpleDateFormat.format(new Date(theLogInfo.getTime()))));

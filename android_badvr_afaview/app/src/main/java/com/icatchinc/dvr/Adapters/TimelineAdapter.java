@@ -1,5 +1,7 @@
 package com.icatchinc.dvr.Adapters;
 
+import java.util.Locale;
+
 import android.graphics.Color;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -51,7 +53,7 @@ public class TimelineAdapter extends RootTimelineAdapter {
             layoutParams2.weight = 1;
             view1.setLayoutParams(layoutParams2);
             view1.setBackgroundColor(Color.BLUE);
-            int resourceId = this.mActivity.getResources().getIdentifier(String.format("record%d", i), "id", this.mActivity.getPackageName());
+            int resourceId = this.mActivity.getResources().getIdentifier(String.format(Locale.US, "record%d", i), "id", this.mActivity.getPackageName());
             view1.setId(resourceId);
             view1.setVisibility(View.INVISIBLE);
             linearLayout.addView(view1);
@@ -82,7 +84,7 @@ public class TimelineAdapter extends RootTimelineAdapter {
             holder.itemView.setLayoutParams(params);
         }
 
-        String textOfTime = String.format("%02d:00", position);
+        String textOfTime = String.format(Locale.US, "%02d:00", position);
         ((TimelineViewHolder) holder).time_of_day_tv.setText(textOfTime);
         RelativeLayout.LayoutParams params = (RelativeLayout.LayoutParams) ((TimelineViewHolder) holder).time_of_day_tv.getLayoutParams();
         Size sizeText = Utilities.getSizeOfText(this.mActivity, textOfTime, 12, TypedValue.COMPLEX_UNIT_SP);

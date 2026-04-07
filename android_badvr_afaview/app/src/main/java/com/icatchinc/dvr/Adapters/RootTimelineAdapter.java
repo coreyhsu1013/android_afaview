@@ -1,5 +1,7 @@
 package com.icatchinc.dvr.Adapters;
 
+import java.util.Locale;
+
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -111,7 +113,7 @@ abstract public class RootTimelineAdapter extends RecyclerView.Adapter<RootTimel
             return;
         }
         for (int i = 1; i < 61; i++) {
-            int resourceId =  this.mActivity.getResources().getIdentifier(String.format("record%d", i), "id", this.mActivity.getPackageName());
+            int resourceId =  this.mActivity.getResources().getIdentifier(String.format(Locale.US, "record%d", i), "id", this.mActivity.getPackageName());
             View view = holder.itemView.findViewById(resourceId);
             view.setVisibility(View.INVISIBLE);
         }
@@ -119,7 +121,7 @@ abstract public class RootTimelineAdapter extends RecyclerView.Adapter<RootTimel
         int count = 0;
         for (TimeSpan timeSpan : this.mCurrentSpan) {
             if (timeSpan.getHours() == position) {
-                int resourceId =  this.mActivity.getResources().getIdentifier(String.format("record%d", timeSpan.getMinutes() + 1), "id", this.mActivity.getPackageName());
+                int resourceId =  this.mActivity.getResources().getIdentifier(String.format(Locale.US, "record%d", timeSpan.getMinutes() + 1), "id", this.mActivity.getPackageName());
                 View view = holder.itemView.findViewById(resourceId);
                 view.setVisibility(View.VISIBLE);
             }

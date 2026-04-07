@@ -1,5 +1,7 @@
 package com.icatchinc.dvr.widget;
 
+import java.util.Locale;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -139,7 +141,7 @@ public class CalendarOverlayView extends FrameLayout {
     private void loadMonth() {
         int year = mViewMonth.get(Calendar.YEAR);
         int month = mViewMonth.get(Calendar.MONTH) + 1;
-        mMonthLabel.setText(String.format("%04d 年 %02d 月", year, month));
+        mMonthLabel.setText(String.format(Locale.US, "%04d 年 %02d 月", year, month));
 
         // try cache
         int[] cached = readCache(year, month);

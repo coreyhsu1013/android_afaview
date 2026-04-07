@@ -180,7 +180,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                 mSpeedIndex = (mSpeedIndex + 1) % SPEED_OPTIONS.length;
                 double speed = SPEED_OPTIONS[mSpeedIndex];
                 mActivity.setSpeed(speed);
-                speed_tv.setText(String.format("%.0fx", speed));
+                speed_tv.setText(String.format(Locale.US, "%.0fx", speed));
             });
         }
 
@@ -970,7 +970,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                         cal.set(Calendar.MINUTE, minute);
                         cal.set(Calendar.SECOND, second);
 
-                        Log.e(TAG, String.format("Selected Year = %d, Month = %d, Day = %d, Hour = %d, Minute = %d, Second = %d", this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth, this.mActivity.mCurrentDay, hour, minute, second));
+                        Log.e(TAG, String.format(Locale.US, "Selected Year = %d, Month = %d, Day = %d, Hour = %d, Minute = %d, Second = %d", this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth, this.mActivity.mCurrentDay, hour, minute, second));
                         this.mActivity.goToTheDateForPlaying(cal);
                         break;
                     }
@@ -980,9 +980,9 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
 
             case R.id.selected_left_range_rl: {
                 final int X = (int) motionEvent.getRawX();
-                Log.e(TAG, String.format("Touch RawX = %d", X));
+                Log.e(TAG, String.format(Locale.US, "Touch RawX = %d", X));
                 float redundantSpace = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 27, this.mActivity.getResources().getDisplayMetrics());
-                Log.e(TAG, String.format("Touch 27dp = %.2f", redundantSpace));
+                Log.e(TAG, String.format(Locale.US, "Touch 27dp = %.2f", redundantSpace));
 
                 switch (motionEvent.getAction()) {
                     case MotionEvent.ACTION_DOWN: {
@@ -994,7 +994,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                         this.mActivity.isDraging = true;
                         RelativeLayout.LayoutParams layoutParams = (RelativeLayout.LayoutParams)view.getLayoutParams();
                         _xDelta = X - layoutParams.leftMargin;
-                        Log.e(TAG, String.format("Touch Starting RawX = %.2f", _xDelta));
+                        Log.e(TAG, String.format(Locale.US, "Touch Starting RawX = %.2f", _xDelta));
                         return true;
                     }
                     case MotionEvent.ACTION_MOVE: {
@@ -1008,9 +1008,9 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                         float oneDistanceOfMinute = mOneDistanceOfSecond * 60;
 
                         float maxLeftMargin = bottom_line.getWidth() - oneDistanceOfMinute * 2 - (layoutParams1.rightMargin + redundantSpace) - redundantSpace;
-                        Log.e(TAG, String.format("Touch MaxLeftMargin = %.2f", maxLeftMargin));
+                        Log.e(TAG, String.format(Locale.US, "Touch MaxLeftMargin = %.2f", maxLeftMargin));
                         int finalLeftMargin = X - (int)_xDelta;
-                        Log.e(TAG, String.format("Touch Moving RawX = %d", X - (int)_xDelta));
+                        Log.e(TAG, String.format(Locale.US, "Touch Moving RawX = %d", X - (int)_xDelta));
                         if (finalLeftMargin < -redundantSpace) {
                             finalLeftMargin = (int)-redundantSpace;
                         }
@@ -1066,7 +1066,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                         cal.set(Calendar.MINUTE, minute);
                         cal.set(Calendar.SECOND, second);
 
-                        Log.e(TAG, String.format("Selected Year = %d, Month = %d, Day = %d, Hour = %d, Minute = %d, Second = %d", this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth, this.mActivity.mCurrentDay, hour, minute, second));
+                        Log.e(TAG, String.format(Locale.US, "Selected Year = %d, Month = %d, Day = %d, Hour = %d, Minute = %d, Second = %d", this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth, this.mActivity.mCurrentDay, hour, minute, second));
                         this.mActivity.goToTheDateForPlaying(cal);
                         break;
                     }
@@ -1088,7 +1088,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                         timeline_rv.isDragging = true;
                         RelativeLayout.LayoutParams layoutParams = (RelativeLayout.LayoutParams)view.getLayoutParams();
                         _xDelta = X - layoutParams.rightMargin;
-                        Log.e(TAG, String.format("Touch Starting RawX = %.2f", _xDelta));
+                        Log.e(TAG, String.format(Locale.US, "Touch Starting RawX = %.2f", _xDelta));
                         return true;
                     }
                     case MotionEvent.ACTION_MOVE: {
@@ -1102,7 +1102,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                         float oneDistanceOfMinute = mOneDistanceOfSecond * 60;
 
                         float maxLeftMargin = bottom_line.getWidth() - (layoutParams1.leftMargin + oneDistanceOfMinute * 2 + redundantSpace) + mStartingLeftMarginForLeftRange;
-                        Log.e(TAG, String.format("Touch MaxLeftMargin = %.2f", maxLeftMargin));
+                        Log.e(TAG, String.format(Locale.US, "Touch MaxLeftMargin = %.2f", maxLeftMargin));
                         int finalLeftMargin = X - (int)_xDelta;
                         if (finalLeftMargin < -redundantSpace) {
                             finalLeftMargin = (int)-redundantSpace;
@@ -1111,7 +1111,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                             finalLeftMargin = (int) maxLeftMargin;
                         }
 
-                        Log.e(TAG, String.format("Touch finalLeftMargin = %d", finalLeftMargin));
+                        Log.e(TAG, String.format(Locale.US, "Touch finalLeftMargin = %d", finalLeftMargin));
                         layoutParams2.rightMargin = finalLeftMargin;
                         view.setLayoutParams(layoutParams2);
 
@@ -1145,14 +1145,14 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
 
         Date startDate = null;
         try {
-            startDate = dateFormat.parse(String.format("%04d-%02d-%02d %02d:%02d:%02d", this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth, this.mActivity.mCurrentDay, this.mActivity.mCurrentHour, this.mActivity.mCurrentMinute, this.mActivity.mCurrentSecond));
+            startDate = dateFormat.parse(String.format(Locale.US, "%04d-%02d-%02d %02d:%02d:%02d", this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth, this.mActivity.mCurrentDay, this.mActivity.mCurrentHour, this.mActivity.mCurrentMinute, this.mActivity.mCurrentSecond));
         } catch (ParseException e) {
             e.printStackTrace();
         }
 
         Date endDate = null;
         try {
-            endDate = dateFormat.parse(String.format("%04d-%02d-%02d %02d:%02d:%02d", this.mActivity.mEndYear, this.mActivity.mEndMonth, this.mActivity.mEndDay, this.mActivity.mEndHour, this.mActivity.mEndMinute, this.mActivity.mEndSecond));
+            endDate = dateFormat.parse(String.format(Locale.US, "%04d-%02d-%02d %02d:%02d:%02d", this.mActivity.mEndYear, this.mActivity.mEndMonth, this.mActivity.mEndDay, this.mActivity.mEndHour, this.mActivity.mEndMinute, this.mActivity.mEndSecond));
         } catch (ParseException e) {
             e.printStackTrace();
         }
@@ -1205,8 +1205,8 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                 Date maxStartTime;
                 Date theEndOfTheDay;
                 try {
-                    maxStartTime = dateFormat.parse(String.format("%04d-%02d-%02d 23:59:00", theSelectedYear, theSelectedMonth, theSelectedDay));
-                    theEndOfTheDay = dateFormat.parse(String.format("%04d-%02d-%02d 23:59:59", theSelectedYear, theSelectedMonth, theSelectedDay));
+                    maxStartTime = dateFormat.parse(String.format(Locale.US, "%04d-%02d-%02d 23:59:00", theSelectedYear, theSelectedMonth, theSelectedDay));
+                    theEndOfTheDay = dateFormat.parse(String.format(Locale.US, "%04d-%02d-%02d 23:59:59", theSelectedYear, theSelectedMonth, theSelectedDay));
                     if (startDate.getTime() > maxStartTime.getTime()) {
                         isStartDateChanged = true;
                         theCalendar.setTime(maxStartTime);
@@ -1234,8 +1234,8 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                 Date minEndTime;
                 Date theStartOfTheDay;
                 try {
-                    minEndTime = dateFormat.parse(String.format("%04d-%02d-%02d 00:01:00", theSelectedYear, theSelectedMonth, theSelectedDay));
-                    theStartOfTheDay = dateFormat.parse(String.format("%04d-%02d-%02d 00:00:00", theSelectedYear, theSelectedMonth, theSelectedDay));
+                    minEndTime = dateFormat.parse(String.format(Locale.US, "%04d-%02d-%02d 00:01:00", theSelectedYear, theSelectedMonth, theSelectedDay));
+                    theStartOfTheDay = dateFormat.parse(String.format(Locale.US, "%04d-%02d-%02d 00:00:00", theSelectedYear, theSelectedMonth, theSelectedDay));
                     if (endDate.getTime() < minEndTime.getTime()) {
                         isStartDateChanged = true;
                         theCalendar.setTime(minEndTime);
@@ -1269,7 +1269,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                 Date thePendingEndDate = new Date(theCalendar.getTimeInMillis());
 
                 try {
-                    Date theEndOfTheDay = dateFormat.parse(String.format("%04d-%02d-%02d 23:59:59", this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth, this.mActivity.mCurrentDay));
+                    Date theEndOfTheDay = dateFormat.parse(String.format(Locale.US, "%04d-%02d-%02d 23:59:59", this.mActivity.mCurrentYear, this.mActivity.mCurrentMonth, this.mActivity.mCurrentDay));
                     if (thePendingEndDate.getTime() > theEndOfTheDay.getTime()) {
                         thePendingEndDate = theEndOfTheDay;
                     }
@@ -1292,7 +1292,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                     Date thePendingStartDate = new Date(theCalendar.getTimeInMillis());
 
                     try {
-                        Date theStartOfTheDay = dateFormat.parse(String.format("%04d-%02d-%02d 00:00:00", this.mActivity.mEndYear, this.mActivity.mEndMonth, this.mActivity.mEndDay));
+                        Date theStartOfTheDay = dateFormat.parse(String.format(Locale.US, "%04d-%02d-%02d 00:00:00", this.mActivity.mEndYear, this.mActivity.mEndMonth, this.mActivity.mEndDay));
                         if (thePendingStartDate.getTime() < theStartOfTheDay.getTime()) {
                             thePendingStartDate = theStartOfTheDay;
                         }
@@ -1322,7 +1322,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
             this.mUI_Handler.post(new Runnable() {
                 @Override
                 public void run() {
-                    Log.e(TAG, String.format("Tony Test 1 updateShowTime, year = %d, month = %d, day = %d, hour = %d, minute = %d, second = %d", showingYear, showingMonth, showingDay, showingHour, showingMinute, showingSecond));
+                    Log.e(TAG, String.format(Locale.US, "Tony Test 1 updateShowTime, year = %d, month = %d, day = %d, hour = %d, minute = %d, second = %d", showingYear, showingMonth, showingDay, showingHour, showingMinute, showingSecond));
                     PlaybackControlHandler.this.start_date_tv.setText(com.icatchinc.dvr.playback.TimelineCoords.formatDate(showingYear, showingMonth, showingDay));
                     PlaybackControlHandler.this.start_time_tv.setText(com.icatchinc.dvr.playback.TimelineCoords.formatClock(showingHour, showingMinute, showingSecond));
                 }
@@ -1390,32 +1390,32 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
                 PlaybackControlHandler.this.updateShowTime(year, month, day, hour, minute, second, isForStartingDate);
                 PlaybackControlHandler.this.updateIndicator(theX, isForStartingDate);
 //                if (isForStartingDate) {
-//                    Log.e(TAG, String.format("dateToDistance 1 Moving distance = %f", mUpdatedX));
+//                    Log.e(TAG, String.format(Locale.US, "dateToDistance 1 Moving distance = %f", mUpdatedX));
 //
 //                    RelativeLayout.LayoutParams layoutParams = (RelativeLayout.LayoutParams) PlaybackControlHandler.this.pointer.getLayoutParams();
 //                    float theLeftMarginForPointer = mXOfStartingTime + theX;
-//                    Log.e(TAG, String.format("dateToDistance 1 Original LeftMargin = %d", layoutParams.leftMargin));
-//                    Log.e(TAG, String.format("dateToDistance 1 mXOfStartingTime = %d", mXOfStartingTime));
+//                    Log.e(TAG, String.format(Locale.US, "dateToDistance 1 Original LeftMargin = %d", layoutParams.leftMargin));
+//                    Log.e(TAG, String.format(Locale.US, "dateToDistance 1 mXOfStartingTime = %d", mXOfStartingTime));
 //
 //                    layoutParams.leftMargin = (int) theLeftMarginForPointer;
 //
-//                    Log.e(TAG, String.format("dateToDistance 1 Final LeftMargin = %d", layoutParams.leftMargin));
+//                    Log.e(TAG, String.format(Locale.US, "dateToDistance 1 Final LeftMargin = %d", layoutParams.leftMargin));
 //
 //                    RelativeLayout.LayoutParams layoutParams2 = (RelativeLayout.LayoutParams) PlaybackControlHandler.this.selected_left_range_rl.getLayoutParams();
 //
-//                    Log.e(TAG, String.format("dateToDistance 2 Moving distance = %f", theX));
+//                    Log.e(TAG, String.format(Locale.US, "dateToDistance 2 Moving distance = %f", theX));
 //                    float theLeftMarginForLeftRange = mStartingLeftMarginForLeftRange + theX;
-//                    Log.e(TAG, String.format("dateToDistance 2 Original LeftMargin = %d", layoutParams2.leftMargin));
-//                    Log.e(TAG, String.format("dateToDistance 2 mStartingLeftMarginForLeftRange = %d", mStartingLeftMarginForLeftRange));
+//                    Log.e(TAG, String.format(Locale.US, "dateToDistance 2 Original LeftMargin = %d", layoutParams2.leftMargin));
+//                    Log.e(TAG, String.format(Locale.US, "dateToDistance 2 mStartingLeftMarginForLeftRange = %d", mStartingLeftMarginForLeftRange));
 //
 //                    layoutParams2.leftMargin = (int) theLeftMarginForLeftRange;
 //
-//                    Log.e(TAG, String.format("dateToDistance 2 Final LeftMargin = %d", layoutParams2.leftMargin));
+//                    Log.e(TAG, String.format(Locale.US, "dateToDistance 2 Final LeftMargin = %d", layoutParams2.leftMargin));
 //                }
 //                else {
 //                    RelativeLayout.LayoutParams layoutParams = (RelativeLayout.LayoutParams) PlaybackControlHandler.this.selected_right_range_rl.getLayoutParams();
 //                    layoutParams.rightMargin = (int) (PlaybackControlHandler.this.bottom_line.getWidth() - theX + mStartingLeftMarginForLeftRange);
-//                    Log.e(TAG, String.format("\ndateToDistance End %04d-%02d-%02d %02d:%02d:%02d", year, month, day, hour, minute, second));
+//                    Log.e(TAG, String.format(Locale.US, "\ndateToDistance End %04d-%02d-%02d %02d:%02d:%02d", year, month, day, hour, minute, second));
 //                }
 //            }
 //        });

@@ -1,5 +1,7 @@
 package com.icatchinc.dvr.Activities;
 
+import java.util.Locale;
+
 import android.app.AlertDialog;
 import android.database.Cursor;
 import android.os.Bundle;
@@ -81,7 +83,7 @@ public class NotificationSettingsActivity extends BaseActivity {
     }
 
     private static String formatHour(int hour) {
-        return String.format("%02d:00", hour);
+        return String.format(Locale.US, "%02d:00", hour);
     }
 
     private void pickHour(boolean isStart) {

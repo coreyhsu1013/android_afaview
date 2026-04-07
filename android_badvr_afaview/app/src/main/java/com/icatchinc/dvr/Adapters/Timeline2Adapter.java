@@ -1,5 +1,7 @@
 package com.icatchinc.dvr.Adapters;
 
+import java.util.Locale;
+
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.util.Size;
@@ -53,7 +55,7 @@ public class Timeline2Adapter extends RootTimelineAdapter {
     public void onBindViewHolder(@NonNull RootTimelineAdapter.TimelineViewHolder holder, int position) {
         String textOfTime;
         if (position != 24) {
-            textOfTime = String.format("%02d", position);
+            textOfTime = String.format(Locale.US, "%02d", position);
         }
         else {
             textOfTime = "00";

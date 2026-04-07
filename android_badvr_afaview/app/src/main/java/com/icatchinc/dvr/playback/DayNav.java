@@ -1,5 +1,7 @@
 package com.icatchinc.dvr.playback;
 
+import java.util.Locale;
+
 import java.util.Calendar;
 
 /**
@@ -47,6 +49,6 @@ public final class DayNav {
      * Format a day label as YYYY/MM/DD (matches PlaybackControlHandler.updateDayLabel).
      */
     public static String formatLabel(int year, int month1Based, int day) {
-        return String.format("%04d/%02d/%02d", year, month1Based, day);
+        return String.format(Locale.US, "%04d/%02d/%02d", year, month1Based, day);
     }
 }

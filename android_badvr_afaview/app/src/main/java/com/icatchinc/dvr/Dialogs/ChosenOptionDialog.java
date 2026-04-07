@@ -1,5 +1,7 @@
 package com.icatchinc.dvr.Dialogs;
 
+import java.util.Locale;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Message;
@@ -73,7 +75,7 @@ public class ChosenOptionDialog extends BaseDialog implements CompoundButton.OnC
                                 this.mChosenData.add(this.mActivity.getString(R.string.ID_OPTION_AUDIO_IN_AUTO));
                                 break;
                             default:
-                                this.mChosenData.add(String.format("Channel %d", i));
+                                this.mChosenData.add(String.format(Locale.US, "Channel %d", i));
                                 break;
                         }
                     }

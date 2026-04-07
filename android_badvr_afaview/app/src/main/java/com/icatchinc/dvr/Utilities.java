@@ -1,5 +1,7 @@
 package com.icatchinc.dvr;
 
+import java.util.Locale;
+
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Context;
@@ -365,7 +367,7 @@ public class Utilities {
     }
 
     public static void showOpeningACCToast(Context context) {
-        Toast.makeText(context, String.format("請開啟 %s 無障礙設定，以致正常使用。", BuildConfig.FLAVOR.toUpperCase()), Toast.LENGTH_LONG).show();
+        Toast.makeText(context, String.format(Locale.US, "請開啟 %s 無障礙設定，以致正常使用。", BuildConfig.FLAVOR.toUpperCase()), Toast.LENGTH_LONG).show();
     }
 
     public static Intent getLaunchIntent(Context context, String packageName) {
