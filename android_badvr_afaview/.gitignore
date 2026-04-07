@@ -18,3 +18,4 @@
 app/badvr/debug/*
 app/badvr/release/*
 app/*/release/*
+.local-backup/
