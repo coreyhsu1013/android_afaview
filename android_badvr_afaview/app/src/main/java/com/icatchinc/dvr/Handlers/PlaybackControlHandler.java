@@ -559,31 +559,13 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
         TimeSpan[] spans = this.mTimelineAdapter.mCurrentSpan;
         if (spans.length == 0) return;
 
-        int currentMinutes = this.mActivity.mCurrentHour * 60 + this.mActivity.mCurrentMinute;
-
-        if (forward) {
-            // Find next segment after current time
-            for (TimeSpan ts : spans) {
-                int spanMinutes = ts.getHours() * 60 + ts.getMinutes();
-                if (spanMinutes > currentMinutes) {
-                    seekToTimeSpan(ts);
-                    return;
-                }
-            }
-            // Wrap to first segment
-            seekToTimeSpan(spans[0]);
-        } else {
-            // Find previous segment before current time
-            for (int i = spans.length - 1; i >= 0; i--) {
-                int spanMinutes = spans[i].getHours() * 60 + spans[i].getMinutes();
-                if (spanMinutes < currentMinutes) {
-                    seekToTimeSpan(spans[i]);
-                    return;
-                }
-            }
-            // Wrap to last segment
-            seekToTimeSpan(spans[spans.length - 1]);
+        int[] spanMinutes = new int[spans.length];
+        for (int i = 0; i < spans.length; i++) {
+            spanMinutes[i] = spans[i].getHours() * 60 + spans[i].getMinutes();
         }
+        int currentMinutes = this.mActivity.mCurrentHour * 60 + this.mActivity.mCurrentMinute;
+        int idx = com.icatchinc.dvr.playback.SegmentJump.pickAdjacent(spanMinutes, currentMinutes, forward);
+        if (idx >= 0) seekToTimeSpan(spans[idx]);
     }
 
     private void seekToTimeSpan(TimeSpan ts) {
