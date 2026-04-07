@@ -74,7 +74,7 @@
             android:layout_centerInParent="true"
             android:text="@string/ID_NAVBAR_PUSH_NOTIFICATION"
             android:textColor="#FFFFFF"
-            android:textSize="18dp"/>
+            android:textSize="@dimen/text_subtitle"/>
     </RelativeLayout>
 
     <RelativeLayout
@@ -90,7 +90,7 @@
             android:layout_height="wrap_content"
             android:textColor="#FFFFFF"
             android:text="@string/MSG_ENABLE"
-            android:textSize="18dp" />
+            android:textSize="@dimen/text_subtitle" />
 
         <Switch
             android:id="@+id/notification_control_switch"

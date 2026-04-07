@@ -38,7 +38,7 @@
             android:layout_centerInParent="true"
             android:text="@string/ID_TITLE_CONNECTION_INFO"
             android:textColor="#FFFFFF"
-            android:textSize="18dp"/>
+            android:textSize="@dimen/text_subtitle"/>
     </RelativeLayout>
 
     <androidx.recyclerview.widget.RecyclerView
