@@ -19,6 +19,11 @@ android {
         }
     }
     namespace 'com.icatchinc.timelineview'
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
 }
 
 dependencies {
