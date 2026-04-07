@@ -592,11 +592,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
     public void applyZoom() {
         int visibleMinutes = ZOOM_MINUTES[mZoomIndex];
         if (zoom_level_tv != null) {
-            if (visibleMinutes >= 60 && visibleMinutes % 60 == 0) {
-                zoom_level_tv.setText((visibleMinutes / 60) + "H");
-            } else {
-                zoom_level_tv.setText(visibleMinutes + "M");
-            }
+            zoom_level_tv.setText(com.icatchinc.dvr.playback.ZoomFormat.label(visibleMinutes));
         }
 
         // Recalculate pixels-per-second for the zoomed range. If layout isn't
@@ -606,9 +602,8 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
         if (bottom_line != null) {
             if (bottom_line.getWidth() > 0) {
                 RelativeLayout.LayoutParams blParams = (RelativeLayout.LayoutParams) bottom_line.getLayoutParams();
-                float usableWidth = bottom_line.getWidth() - blParams.leftMargin - blParams.rightMargin;
-                float totalSecondsVisible = visibleMinutes * 60f;
-                mOneDistanceOfSecond = usableWidth / totalSecondsVisible;
+                mOneDistanceOfSecond = com.icatchinc.dvr.playback.ZoomFormat.pxPerSecond(
+                        bottom_line.getWidth(), blParams.leftMargin, blParams.rightMargin, visibleMinutes);
             } else {
                 bottom_line.post(this::applyZoom);
                 return;
