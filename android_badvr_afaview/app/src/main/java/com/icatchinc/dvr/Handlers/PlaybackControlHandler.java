@@ -74,7 +74,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
     }
 
     public int mZoomIndex = 0; // index into ZOOM_MINUTES
-    public int mZoomCenterHour = 12; // center hour for zoomed view
+    public int mZoomCenterMin = 12 * 60; // center of zoomed view, minute-of-day (0..1440)
     public TextView zoom_level_tv;
     public TextView zoom_in_tv;
     public TextView zoom_out_tv;
@@ -477,7 +477,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
             case R.id.zoom_in_tv: {
                 if (mZoomIndex < ZOOM_MINUTES.length - 1) {
                     mZoomIndex++;
-                    mZoomCenterHour = this.mActivity.mCurrentHour;
+                    mZoomCenterMin = this.mActivity.mCurrentHour * 60 + this.mActivity.mCurrentMinute;
                     applyZoom();
                 }
                 break;
@@ -485,7 +485,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
             case R.id.zoom_out_tv: {
                 if (mZoomIndex > 0) {
                     mZoomIndex--;
-                    mZoomCenterHour = this.mActivity.mCurrentHour;
+                    mZoomCenterMin = this.mActivity.mCurrentHour * 60 + this.mActivity.mCurrentMinute;
                     applyZoom();
                 }
                 break;
@@ -617,12 +617,20 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
             }
         }
 
-        // Recalculate pixels-per-second for the zoomed range
-        if (bottom_line != null && bottom_line.getWidth() > 0) {
-            RelativeLayout.LayoutParams blParams = (RelativeLayout.LayoutParams) bottom_line.getLayoutParams();
-            float usableWidth = bottom_line.getWidth() - blParams.leftMargin - blParams.rightMargin;
-            float totalSecondsVisible = visibleMinutes * 60f;
-            mOneDistanceOfSecond = usableWidth / totalSecondsVisible;
+        // Recalculate pixels-per-second for the zoomed range. If layout isn't
+        // ready yet (width=0 on first frame after entering playback), retry
+        // once the bottom_line gets measured so the timeline scale matches
+        // the new zoom instead of staying at the previous level.
+        if (bottom_line != null) {
+            if (bottom_line.getWidth() > 0) {
+                RelativeLayout.LayoutParams blParams = (RelativeLayout.LayoutParams) bottom_line.getLayoutParams();
+                float usableWidth = bottom_line.getWidth() - blParams.leftMargin - blParams.rightMargin;
+                float totalSecondsVisible = visibleMinutes * 60f;
+                mOneDistanceOfSecond = usableWidth / totalSecondsVisible;
+            } else {
+                bottom_line.post(this::applyZoom);
+                return;
+            }
         }
 
         // Rebuild recording grid for current zoom
@@ -646,7 +654,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
         }
 
         // Calculate visible minute range [startMin, endMin)
-        int centerMin = mZoomCenterHour * 60 + this.mActivity.mCurrentMinute;
+        int centerMin = mZoomCenterMin;
         int[] range = computeVisibleRange(centerMin, visibleMinutes);
         int startMin = range[0];
         int endMin = range[1];
@@ -710,7 +718,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
      * Phase 2: Reposition pointer for current zoom range.
      */
     private void repositionPointerToCurrentTime(int visibleMinutes) {
-        int centerMin = mZoomCenterHour * 60 + this.mActivity.mCurrentMinute;
+        int centerMin = mZoomCenterMin;
         int startMin = computeVisibleRange(centerMin, visibleMinutes)[0];
 
         int currentSeconds = this.mActivity.mCurrentHour * 3600

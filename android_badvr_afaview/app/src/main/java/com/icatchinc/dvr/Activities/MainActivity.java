@@ -2426,10 +2426,14 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
      * Phase 5: Enter playback mode and auto-seek to the most recent recording.
      * Replaces the AFA selector overlay flow.
      */
+    /** Wait for the playback view to finish inflating + first measurement
+     *  before auto-seek runs. The handler relies on PlaybackControlHandler
+     *  having a non-zero bottom_line width when it positions the pointer. */
+    private static final long AUTO_SEEK_DELAY_MS = 800;
+
     public void enterPlaybackAtMostRecent() {
         showPlaybackFunction(true, false);
-        // Defer auto-seek so the playback view has finished initializing
-        new Handler(Looper.getMainLooper()).postDelayed(this::autoSeekMostRecentRecording, 800);
+        new Handler(Looper.getMainLooper()).postDelayed(this::autoSeekMostRecentRecording, AUTO_SEEK_DELAY_MS);
     }
 
     /**
@@ -2463,7 +2467,11 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                     }
                     cal.add(Calendar.MONTH, -1);
                 }
-                if (fy < 0) return;
+                if (fy < 0) {
+                    runOnUiThread(() -> android.widget.Toast.makeText(this,
+                            "12 個月內查無錄影", android.widget.Toast.LENGTH_SHORT).show());
+                    return;
+                }
 
                 final int foundYear = fy, foundMonth = fm, foundDay = fd;
                 final Calendar target = Calendar.getInstance();
@@ -2479,6 +2487,8 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                 });
             } catch (Throwable t) {
                 Log.e(TAG, "autoSeekMostRecentRecording failed", t);
+                runOnUiThread(() -> android.widget.Toast.makeText(this,
+                        "查詢最近錄影失敗", android.widget.Toast.LENGTH_SHORT).show());
             }
         }, "auto-seek-recent").start();
     }
@@ -2499,13 +2509,20 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
         }
         Calendar initial = Calendar.getInstance();
         initial.set(this.mCurrentYear, this.mCurrentMonth - 1, this.mCurrentDay);
-        long dvrId = 0;
+        long dvrId = -1;
         try {
             DVRApplication app = (DVRApplication) getApplication();
             if (app != null && app.getPreference() != null) {
                 dvrId = app.getPreference().getID();
             }
-        } catch (Throwable ignore) {}
+        } catch (Throwable t) {
+            Log.w(TAG, "showCalendarOverlay: getPreference().getID() threw", t);
+        }
+        if (dvrId < 0) {
+            // No connected DVR — opening the calendar makes no sense; bail.
+            android.widget.Toast.makeText(this, "未連線，無法開啟日曆", android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
         mCalendarOverlay.show(initial, dvrId, picked -> {
             this.mCurrentYear = picked.get(Calendar.YEAR);
             this.mCurrentMonth = picked.get(Calendar.MONTH) + 1;
