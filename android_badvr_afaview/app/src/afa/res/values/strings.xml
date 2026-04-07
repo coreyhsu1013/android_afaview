@@ -418,6 +418,13 @@
     <string name="voice_button">Voice</string>
     <string name="system_button">System</string>
 
+    <!-- Phase 3.1: extracted hardcoded strings -->
+    <string name="Delete_All">Delete All</string>
+    <string name="Notification_Detail">Notification Detail</string>
+    <string name="Hide">Hide</string>
+    <string name="Upgrade_Pro">Upgrade to Pro</string>
+    <string name="Click_Here">Click Here</string>
+
     <string name="Speed_In">Type Speed</string>
     <string name="Connect_Failed">Connect Failed</string>
     <string name="Please_Confirm_Network">Please Confirm Network</string>

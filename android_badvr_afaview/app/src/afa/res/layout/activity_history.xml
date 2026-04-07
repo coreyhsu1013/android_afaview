@@ -49,7 +49,7 @@
                 android:layout_width="0dp"
                 android:layout_height="40dp"
                 android:layout_weight="1"
-                android:text="全部刪除"
+                android:text="@string/Delete_All"
                 android:textColor="@color/blue_for_button"
                 android:gravity="center"/>
 
@@ -63,7 +63,7 @@
                 android:layout_width="0dp"
                 android:layout_height="40dp"
                 android:layout_weight="1"
-                android:text="連線"
+                android:text="@string/connect_button"
                 android:textColor="@color/blue_for_button"
                 android:gravity="center"/>
         </LinearLayout>

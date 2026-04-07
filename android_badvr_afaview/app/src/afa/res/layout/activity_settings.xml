@@ -19,7 +19,7 @@
         android:layout_marginLeft="20dp"
         android:layout_marginRight="20dp"
         android:background="@drawable/drawable_blue_fillet_square"
-        android:text="升級成Pro版"
+        android:text="@string/Upgrade_Pro"
         android:textColor="#346beb"
         android:gravity="center"/>
 </RelativeLayout>
