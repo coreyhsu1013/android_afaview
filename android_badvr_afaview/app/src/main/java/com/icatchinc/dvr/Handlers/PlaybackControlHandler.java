@@ -51,6 +51,28 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
 
     // Phase 2: Timeline zoom
     public static final int[] ZOOM_MINUTES = {1440, 720, 360, 120, 60, 30};
+
+    /**
+     * Compute the [startMin, endMin) window of the timeline given a center
+     * minute (0..1440) and the visible width in minutes. Clamps so the
+     * window stays inside the day; the {@code visibleMinutes >= 1440} case
+     * always returns the full day.
+     *
+     * Pure function so it can be unit-tested without an Activity.
+     */
+    public static int[] computeVisibleRange(int centerMin, int visibleMinutes) {
+        if (visibleMinutes >= 1440) {
+            return new int[]{0, 1440};
+        }
+        int startMin = Math.max(0, centerMin - visibleMinutes / 2);
+        int endMin = startMin + visibleMinutes;
+        if (endMin > 1440) {
+            endMin = 1440;
+            startMin = endMin - visibleMinutes;
+        }
+        return new int[]{startMin, endMin};
+    }
+
     public int mZoomIndex = 0; // index into ZOOM_MINUTES
     public int mZoomCenterHour = 12; // center hour for zoomed view
     public TextView zoom_level_tv;
@@ -617,18 +639,9 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
 
         // Calculate visible minute range [startMin, endMin)
         int centerMin = mZoomCenterHour * 60 + this.mActivity.mCurrentMinute;
-        int startMin, endMin;
-        if (visibleMinutes >= 1440) {
-            startMin = 0;
-            endMin = 1440;
-        } else {
-            startMin = Math.max(0, centerMin - visibleMinutes / 2);
-            endMin = startMin + visibleMinutes;
-            if (endMin > 1440) {
-                endMin = 1440;
-                startMin = endMin - visibleMinutes;
-            }
-        }
+        int[] range = computeVisibleRange(centerMin, visibleMinutes);
+        int startMin = range[0];
+        int endMin = range[1];
 
         // Rebuild grid matching timeline area
         View firstView = timeline_rv.getChildAt(0);
@@ -690,15 +703,7 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
      */
     private void repositionPointerToCurrentTime(int visibleMinutes) {
         int centerMin = mZoomCenterHour * 60 + this.mActivity.mCurrentMinute;
-        int startMin;
-        if (visibleMinutes >= 1440) {
-            startMin = 0;
-        } else {
-            startMin = Math.max(0, centerMin - visibleMinutes / 2);
-            if (startMin + visibleMinutes > 1440) {
-                startMin = 1440 - visibleMinutes;
-            }
-        }
+        int startMin = computeVisibleRange(centerMin, visibleMinutes)[0];
 
         int currentSeconds = this.mActivity.mCurrentHour * 3600
                 + this.mActivity.mCurrentMinute * 60
