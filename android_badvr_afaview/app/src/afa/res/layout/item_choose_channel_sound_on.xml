@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="5dp"
         android:layout_marginBottom="5dp"
-        android:textSize="18dp"
+        android:textSize="@dimen/text_subtitle"
         android:textColor="#FFFFFF"
         android:layout_centerInParent="true"/>
 
@@ -21,7 +21,7 @@
         android:layout_height="wrap_content"
         android:layout_marginLeft="10dp"
         android:layout_centerVertical="true"
-        android:textSize="18dp"
+        android:textSize="@dimen/text_subtitle"
         android:textColor="#FFFFFF"
         android:visibility="gone"/>
 
