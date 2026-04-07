@@ -123,6 +123,34 @@ public class NotificationSettingsActivity extends BaseActivity {
         }
     }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // Email-pipeline: snapshot the current settings to RTDB so the VPS
+        // parser can honor the same mute / quiet-hours rules server-side.
+        try {
+            java.util.Map<String, Object> prefs = new java.util.HashMap<>();
+            boolean muted = mFilter.isGlobalMute();
+            prefs.put("muted", muted);
+            prefs.put("enabled", !muted);
+            prefs.put("human_enabled", !mFilter.isCategoryMuted(EventTypeClassifier.Category.HUMAN));
+            prefs.put("motion_enabled", !mFilter.isCategoryMuted(EventTypeClassifier.Category.MOTION));
+            prefs.put("sensor_enabled", !mFilter.isCategoryMuted(EventTypeClassifier.Category.ABNORMAL));
+            prefs.put("other_enabled", !mFilter.isCategoryMuted(EventTypeClassifier.Category.OTHER));
+
+            java.util.Map<String, Object> tw = new java.util.HashMap<>();
+            tw.put("all_day", !mFilter.isQuietEnabled());
+            tw.put("start", String.format(Locale.US, "%02d:00", mFilter.getQuietStartHour()));
+            tw.put("end", String.format(Locale.US, "%02d:00", mFilter.getQuietEndHour()));
+            prefs.put("time_window", tw);
+            prefs.put("updatedAt", System.currentTimeMillis());
+
+            com.icatchinc.dvr.sync.DeviceSyncService.uploadNotificationPrefs(prefs);
+        } catch (Throwable t) {
+            android.util.Log.e("NotifSettings", "[prefs upload] " + t);
+        }
+    }
+
     private View buildDeviceRow(long dvrId, String name) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);

@@ -31,3 +31,4 @@ google-services.json
 
 # Project docs (kept locally, not version-controlled)
 docs/
+.env
