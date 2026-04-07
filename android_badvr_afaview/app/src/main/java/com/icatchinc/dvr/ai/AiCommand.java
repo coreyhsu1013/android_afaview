@@ -21,6 +21,7 @@ public class AiCommand {
     public int durationSec = 0;     // for DOWNLOAD clip length
     public String rawText = "";     // original user input
     public String errorMessage = "";
+    public boolean searchEvent = false;  // PLAYBACK + auto-jump to nearest event after seek
 
     public boolean isValid() {
         return action != Action.UNKNOWN;

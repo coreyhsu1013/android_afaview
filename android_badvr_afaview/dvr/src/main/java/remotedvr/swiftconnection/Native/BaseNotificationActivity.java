@@ -3,6 +3,7 @@ package remotedvr.swiftconnection.Native;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -29,6 +30,29 @@ public class BaseNotificationActivity extends FragmentActivity implements INotif
     public static final int MESSAGE_DIALOG_SET_MESSAGE = 0x00b2;
     public static final int PROGRESS_SHOW = 0x00b3;
     public static final int PROGRESS_DISMISS = 0x00b4;
+
+    /**
+     * Phase 3: Senior mode applies a global font scale to ALL text in every
+     * activity / dialog. Reads the same "ui_mode_prefs" / "ui_mode" key used
+     * by MainActivity.applySeniorMode() so the two stay in sync.
+     */
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        Context ctx = newBase;
+        try {
+            boolean isSenior = "senior".equals(
+                    newBase.getSharedPreferences("ui_mode_prefs", Context.MODE_PRIVATE)
+                            .getString("ui_mode", "normal"));
+            if (isSenior) {
+                Configuration config = new Configuration(newBase.getResources().getConfiguration());
+                config.fontScale = Math.max(config.fontScale, 1.0f) * 1.3f;
+                ctx = newBase.createConfigurationContext(config);
+            }
+        } catch (Exception e) {
+            // fall through with original context
+        }
+        super.attachBaseContext(ctx);
+    }
 
     @Override
     protected void onNewIntent(Intent intent) {

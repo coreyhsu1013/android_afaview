@@ -153,6 +153,12 @@ public class LocalCommandParser implements AiCommandService {
         cmd.action = AiCommand.Action.PLAYBACK;
         cmd.datetime = cal.getTimeInMillis();
 
+        // Phase 4 semantic event search: phrases like "有人來 / 有動作 / 異常" turn this
+        // into a "find nearest event" jump after the seek completes.
+        if (containsAny(text, "有人", "人來", "有動作", "動作", "事件", "異常", "警報", "可疑")) {
+            cmd.searchEvent = true;
+        }
+
         // Parse camera number if mentioned
         Matcher camMatch = Pattern.compile("第?\\s*(\\d+)\\s*[號台]?\\s*[攝鏡]").matcher(text);
         if (camMatch.find()) {

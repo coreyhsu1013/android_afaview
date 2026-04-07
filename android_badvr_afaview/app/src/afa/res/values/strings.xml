@@ -539,6 +539,13 @@
     <string name="quick_playback">Playback 10min</string>
     <string name="quick_download">Download Clip</string>
     <string name="quick_download_toast">Downloading last 30 seconds…</string>
+    <string name="clip_download_title">剪輯下載</string>
+    <string name="clip_start_label">起點（相對目前位置）</string>
+    <string name="clip_duration_label">長度</string>
+    <string name="clip_offset_now">目前</string>
+    <string name="clip_download_started">開始剪輯下載…</string>
+    <string name="clip_download_need_playback">請先進入回放模式</string>
+    <string name="voice_result_event_found">已跳到最近的事件</string>
     <string name="quick_download_done">Clip saved</string>
     <string name="mute_on">Muted</string>
     <string name="mute_off">Sound On</string>

@@ -890,7 +890,10 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                 this.quick_playback_ib = this.findViewById(R.id.quick_playback_ib);
                 this.quick_download_ib = this.findViewById(R.id.quick_download_ib);
                 if (this.quick_playback_ib != null) this.quick_playback_ib.setOnClickListener(this);
-                if (this.quick_download_ib != null) this.quick_download_ib.setOnClickListener(this);
+                if (this.quick_download_ib != null) {
+                    this.quick_download_ib.setOnClickListener(this);
+                    this.quick_download_ib.setOnLongClickListener(v -> { showClipDownloadDialog(); return true; });
+                }
 
                 // Phase 4: Voice AI search button
                 this.voice_search_ib = this.findViewById(R.id.voice_search_ib);
@@ -4471,6 +4474,95 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
     }
 
     /**
+     * Phase 2: Clip download dialog. Lets the user pick a custom start offset
+     * (relative to current playback position) and a duration, then triggers
+     * the existing PEERSTREAM_DO_BACKUP path with mEnd / mCurrent set accordingly.
+     */
+    public void showClipDownloadDialog() {
+        DVRApplication app = (DVRApplication) this.getApplication();
+        if (app == null || !app.m_bConnected) return;
+        if (!RemoteDVRActivity.isPlayingMode) {
+            Toast.makeText(this, getString(R.string.clip_download_need_playback), Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        final int[] startOffsetSec = {0, 30, 60, 120, 300, 600};
+        final int[] durationSec = {30, 60, 120, 300, 600, 1800};
+        final String[] startLabels = {
+                getString(R.string.clip_offset_now),
+                "-30s", "-1m", "-2m", "-5m", "-10m"};
+        final String[] durLabels = {"30s", "1m", "2m", "5m", "10m", "30m"};
+
+        android.widget.LinearLayout root = new android.widget.LinearLayout(this);
+        root.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16, getResources().getDisplayMetrics());
+        root.setPadding(pad, pad, pad, pad);
+
+        android.widget.TextView startTv = new android.widget.TextView(this);
+        startTv.setText(R.string.clip_start_label);
+        root.addView(startTv);
+        android.widget.NumberPicker startPicker = new android.widget.NumberPicker(this);
+        startPicker.setMinValue(0);
+        startPicker.setMaxValue(startLabels.length - 1);
+        startPicker.setDisplayedValues(startLabels);
+        startPicker.setWrapSelectorWheel(false);
+        root.addView(startPicker);
+
+        android.widget.TextView durTv = new android.widget.TextView(this);
+        durTv.setText(R.string.clip_duration_label);
+        root.addView(durTv);
+        android.widget.NumberPicker durPicker = new android.widget.NumberPicker(this);
+        durPicker.setMinValue(0);
+        durPicker.setMaxValue(durLabels.length - 1);
+        durPicker.setDisplayedValues(durLabels);
+        durPicker.setValue(1);
+        durPicker.setWrapSelectorWheel(false);
+        root.addView(durPicker);
+
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.clip_download_title)
+                .setView(root)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    int back = startOffsetSec[startPicker.getValue()];
+                    int dur = durationSec[durPicker.getValue()];
+
+                    Calendar cal = Calendar.getInstance();
+                    cal.set(this.mCurrentYear, this.mCurrentMonth - 1, this.mCurrentDay,
+                            this.mCurrentHour, this.mCurrentMinute, this.mCurrentSecond);
+
+                    Calendar startCal = (Calendar) cal.clone();
+                    startCal.add(Calendar.SECOND, -back);
+                    this.mCurrentYear = startCal.get(Calendar.YEAR);
+                    this.mCurrentMonth = startCal.get(Calendar.MONTH) + 1;
+                    this.mCurrentDay = startCal.get(Calendar.DAY_OF_MONTH);
+                    this.mCurrentHour = startCal.get(Calendar.HOUR_OF_DAY);
+                    this.mCurrentMinute = startCal.get(Calendar.MINUTE);
+                    this.mCurrentSecond = startCal.get(Calendar.SECOND);
+
+                    Calendar endCal = (Calendar) startCal.clone();
+                    endCal.add(Calendar.SECOND, dur);
+                    this.mEndYear = endCal.get(Calendar.YEAR);
+                    this.mEndMonth = endCal.get(Calendar.MONTH) + 1;
+                    this.mEndDay = endCal.get(Calendar.DAY_OF_MONTH);
+                    this.mEndHour = endCal.get(Calendar.HOUR_OF_DAY);
+                    this.mEndMinute = endCal.get(Calendar.MINUTE);
+                    this.mEndSecond = endCal.get(Calendar.SECOND);
+
+                    Message msg = Message.obtain();
+                    msg.what = Event.PEERSTREAM_DO_BACKUP;
+                    Bundle bundle = new Bundle();
+                    bundle.putSerializable(remotedvr.swiftconnection.Meta.SELECTED_CHANNELS_KEY,
+                            this.mPlaybackControlHandler.mChannelsHandler.m_selected_channels);
+                    msg.setData(bundle);
+                    app.getEvent().sendMessage(msg);
+
+                    Toast.makeText(this, getString(R.string.clip_download_started), Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /**
      * Toggle mute state and persist
      */
     public void toggleMute() {
@@ -4790,147 +4882,46 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
 
     /**
      * Phase 2: Show notification settings dialog.
-     * Allows user to enable/disable push, set quiet hours, and select event types.
+     *
+     * Slim entry point: global push enable (toggles DVR-side registration via
+     * PEER_NOTIFICATION_ENABLE) + LINE Notify config + button to open
+     * NotificationSettingsActivity for quiet hours / per-device mute.
+     *
+     * Event-type checkboxes were removed because the FCM PushMessage payload
+     * only carries Live/Play (PushNotificationWatchType has no
+     * motion/sensor/alarm enum), so client-side category filtering is
+     * structurally impossible without a payload change.
      */
 
     private static final String NOTIF_PREFS = "notification_settings";
     private static final String NOTIF_KEY_ENABLED = "notif_enabled";
-    private static final String NOTIF_KEY_QUIET_BEGIN_H = "notif_quiet_begin_h";
-    private static final String NOTIF_KEY_QUIET_BEGIN_M = "notif_quiet_begin_m";
-    private static final String NOTIF_KEY_QUIET_END_H = "notif_quiet_end_h";
-    private static final String NOTIF_KEY_QUIET_END_M = "notif_quiet_end_m";
-    private static final String NOTIF_KEY_MOTION = "notif_motion";
-    private static final String NOTIF_KEY_SENSOR = "notif_sensor";
-    private static final String NOTIF_KEY_ALARM = "notif_alarm";
-    private static final String NOTIF_KEY_VLOSS = "notif_vloss";
-    private static final String NOTIF_KEY_TAMPER = "notif_tamper";
-    private static final String NOTIF_KEY_SYSTEM = "notif_system";
 
     private void showNotificationSettingsDialog() {
         SharedPreferences prefs = getSharedPreferences(NOTIF_PREFS, MODE_PRIVATE);
-
         boolean enabled = prefs.getBoolean(NOTIF_KEY_ENABLED, true);
-        int quietBeginH = prefs.getInt(NOTIF_KEY_QUIET_BEGIN_H, 22);
-        int quietBeginM = prefs.getInt(NOTIF_KEY_QUIET_BEGIN_M, 0);
-        int quietEndH = prefs.getInt(NOTIF_KEY_QUIET_END_H, 7);
-        int quietEndM = prefs.getInt(NOTIF_KEY_QUIET_END_M, 0);
-        boolean motion = prefs.getBoolean(NOTIF_KEY_MOTION, true);
-        boolean sensor = prefs.getBoolean(NOTIF_KEY_SENSOR, true);
-        boolean alarm = prefs.getBoolean(NOTIF_KEY_ALARM, true);
-        boolean vloss = prefs.getBoolean(NOTIF_KEY_VLOSS, false);
-        boolean tamper = prefs.getBoolean(NOTIF_KEY_TAMPER, false);
-        boolean system = prefs.getBoolean(NOTIF_KEY_SYSTEM, false);
 
         int dp16 = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16, getResources().getDisplayMetrics());
         int dp8 = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 8, getResources().getDisplayMetrics());
 
-        ScrollView scrollView = new ScrollView(this);
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(dp16, dp16, dp16, dp8);
 
-        // Enable toggle
         CheckBox enableCb = new CheckBox(this);
         enableCb.setText(getString(R.string.notif_enable));
         enableCb.setChecked(enabled);
         enableCb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         layout.addView(enableCb);
 
-        // Quiet hours section
-        TextView quietLabel = new TextView(this);
-        quietLabel.setText(getString(R.string.notif_quiet_hours));
-        quietLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        quietLabel.setPadding(0, dp16, 0, dp8);
-        quietLabel.setTextColor(Color.DKGRAY);
-        layout.addView(quietLabel);
+        TextView advancedBtn = new TextView(this);
+        advancedBtn.setText(getString(R.string.notif_settings_title));
+        advancedBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        advancedBtn.setTextColor(Color.parseColor("#1976D2"));
+        advancedBtn.setPadding(0, dp16, 0, dp16);
+        advancedBtn.setOnClickListener(v ->
+                startActivity(new Intent(this, NotificationSettingsActivity.class)));
+        layout.addView(advancedBtn);
 
-        final int[] beginH = {quietBeginH};
-        final int[] beginM = {quietBeginM};
-        final int[] endH = {quietEndH};
-        final int[] endM = {quietEndM};
-
-        TextView quietTimeText = new TextView(this);
-        quietTimeText.setText(getString(R.string.notif_quiet_hours_desc,
-                String.format(java.util.Locale.getDefault(), "%02d:%02d", beginH[0], beginM[0]),
-                String.format(java.util.Locale.getDefault(), "%02d:%02d", endH[0], endM[0])));
-        quietTimeText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        quietTimeText.setPadding(dp8, 0, 0, 0);
-
-        LinearLayout quietRow = new LinearLayout(this);
-        quietRow.setOrientation(LinearLayout.HORIZONTAL);
-
-        TextView beginBtn = new TextView(this);
-        beginBtn.setText(getString(R.string.notif_quiet_begin) + ": " +
-                String.format(java.util.Locale.getDefault(), "%02d:%02d", beginH[0], beginM[0]));
-        beginBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        beginBtn.setPadding(dp8, dp8, dp16, dp8);
-        beginBtn.setTextColor(Color.parseColor("#1976D2"));
-        beginBtn.setOnClickListener(v -> {
-            new TimePickerDialog(this, (view, hourOfDay, minute) -> {
-                beginH[0] = hourOfDay;
-                beginM[0] = minute;
-                beginBtn.setText(getString(R.string.notif_quiet_begin) + ": " +
-                        String.format(java.util.Locale.getDefault(), "%02d:%02d", hourOfDay, minute));
-            }, beginH[0], beginM[0], true).show();
-        });
-        quietRow.addView(beginBtn);
-
-        TextView endBtn = new TextView(this);
-        endBtn.setText(getString(R.string.notif_quiet_end) + ": " +
-                String.format(java.util.Locale.getDefault(), "%02d:%02d", endH[0], endM[0]));
-        endBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        endBtn.setPadding(dp8, dp8, dp8, dp8);
-        endBtn.setTextColor(Color.parseColor("#1976D2"));
-        endBtn.setOnClickListener(v -> {
-            new TimePickerDialog(this, (view, hourOfDay, minute) -> {
-                endH[0] = hourOfDay;
-                endM[0] = minute;
-                endBtn.setText(getString(R.string.notif_quiet_end) + ": " +
-                        String.format(java.util.Locale.getDefault(), "%02d:%02d", hourOfDay, minute));
-            }, endH[0], endM[0], true).show();
-        });
-        quietRow.addView(endBtn);
-        layout.addView(quietRow);
-
-        // Event types section
-        TextView eventLabel = new TextView(this);
-        eventLabel.setText(getString(R.string.notif_event_types));
-        eventLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        eventLabel.setPadding(0, dp16, 0, dp8);
-        eventLabel.setTextColor(Color.DKGRAY);
-        layout.addView(eventLabel);
-
-        CheckBox motionCb = new CheckBox(this);
-        motionCb.setText(getString(R.string.notif_event_motion));
-        motionCb.setChecked(motion);
-        layout.addView(motionCb);
-
-        CheckBox sensorCb = new CheckBox(this);
-        sensorCb.setText(getString(R.string.notif_event_sensor));
-        sensorCb.setChecked(sensor);
-        layout.addView(sensorCb);
-
-        CheckBox alarmCb = new CheckBox(this);
-        alarmCb.setText(getString(R.string.notif_event_alarm));
-        alarmCb.setChecked(alarm);
-        layout.addView(alarmCb);
-
-        CheckBox vlossCb = new CheckBox(this);
-        vlossCb.setText(getString(R.string.notif_event_vloss));
-        vlossCb.setChecked(vloss);
-        layout.addView(vlossCb);
-
-        CheckBox tamperCb = new CheckBox(this);
-        tamperCb.setText(getString(R.string.notif_event_tamper));
-        tamperCb.setChecked(tamper);
-        layout.addView(tamperCb);
-
-        CheckBox systemCb = new CheckBox(this);
-        systemCb.setText(getString(R.string.notif_event_system));
-        systemCb.setChecked(system);
-        layout.addView(systemCb);
-
-        // Phase 3: LINE Notify section
         LineNotifyHelper lineHelper = new LineNotifyHelper(this);
 
         TextView lineLabel = new TextView(this);
@@ -4966,65 +4957,36 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
             lineHelper.setToken(token);
             new Thread(() -> {
                 boolean success = lineHelper.sendNotification(getString(R.string.line_notify_test_message));
-                runOnUiThread(() -> {
-                    if (success) {
-                        Toast.makeText(this, getString(R.string.line_notify_test_ok), Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(this, getString(R.string.line_notify_test_fail), Toast.LENGTH_SHORT).show();
-                    }
-                });
+                runOnUiThread(() -> Toast.makeText(this,
+                        getString(success ? R.string.line_notify_test_ok : R.string.line_notify_test_fail),
+                        Toast.LENGTH_SHORT).show());
             }).start();
         });
         layout.addView(lineTestBtn);
 
+        ScrollView scrollView = new ScrollView(this);
         scrollView.addView(layout);
 
         new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.notif_settings_title))
                 .setView(scrollView)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                    saveNotificationSettings(prefs,
-                            enableCb.isChecked(),
-                            beginH[0], beginM[0], endH[0], endM[0],
-                            motionCb.isChecked(), sensorCb.isChecked(), alarmCb.isChecked(),
-                            vlossCb.isChecked(), tamperCb.isChecked(), systemCb.isChecked());
-                    // Save LINE Notify settings
+                    boolean newEnabled = enableCb.isChecked();
+                    prefs.edit().putBoolean(NOTIF_KEY_ENABLED, newEnabled).apply();
                     lineHelper.setEnabled(lineEnableCb.isChecked());
                     lineHelper.setToken(lineTokenEt.getText().toString().trim());
+
+                    DVRApplication app = (DVRApplication) getApplication();
+                    if (app != null && app.m_bConnected) {
+                        Message msg = Message.obtain();
+                        msg.what = Event.PEER_NOTIFICATION_ENABLE;
+                        msg.obj = newEnabled;
+                        app.getEvent().sendMessage(msg);
+                    }
+                    Toast.makeText(this, getString(R.string.notif_saved), Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(getString(R.string.cancel), null)
                 .show();
-    }
-
-    private void saveNotificationSettings(SharedPreferences prefs,
-                                          boolean enabled,
-                                          int beginH, int beginM, int endH, int endM,
-                                          boolean motion, boolean sensor, boolean alarm,
-                                          boolean vloss, boolean tamper, boolean system) {
-        prefs.edit()
-                .putBoolean(NOTIF_KEY_ENABLED, enabled)
-                .putInt(NOTIF_KEY_QUIET_BEGIN_H, beginH)
-                .putInt(NOTIF_KEY_QUIET_BEGIN_M, beginM)
-                .putInt(NOTIF_KEY_QUIET_END_H, endH)
-                .putInt(NOTIF_KEY_QUIET_END_M, endM)
-                .putBoolean(NOTIF_KEY_MOTION, motion)
-                .putBoolean(NOTIF_KEY_SENSOR, sensor)
-                .putBoolean(NOTIF_KEY_ALARM, alarm)
-                .putBoolean(NOTIF_KEY_VLOSS, vloss)
-                .putBoolean(NOTIF_KEY_TAMPER, tamper)
-                .putBoolean(NOTIF_KEY_SYSTEM, system)
-                .apply();
-
-        Toast.makeText(this, getString(R.string.notif_saved), Toast.LENGTH_SHORT).show();
-
-        // Toggle push notification registration on DVR
-        DVRApplication app = (DVRApplication) getApplication();
-        if (app != null && app.m_bConnected) {
-            Message msg = Message.obtain();
-            msg.what = Event.PEER_NOTIFICATION_ENABLE;
-            msg.obj = enabled;
-            app.getEvent().sendMessage(msg);
-        }
     }
 
     // ============================================================
@@ -5111,6 +5073,17 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                 java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("MM/dd HH:mm", java.util.Locale.getDefault());
                 String timeStr = sdf.format(cal.getTime());
                 Toast.makeText(this, getString(R.string.voice_result_playback, timeStr), Toast.LENGTH_SHORT).show();
+
+                // Phase 4 semantic event search: after the seek lands, jump forward
+                // to the nearest recorded segment/event so the user actually sees activity.
+                if (cmd.searchEvent && this.mPlaybackControlHandler != null) {
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        try {
+                            this.mPlaybackControlHandler.jumpToAdjacentSegment(true);
+                            Toast.makeText(this, getString(R.string.voice_result_event_found), Toast.LENGTH_SHORT).show();
+                        } catch (Exception ignored) {}
+                    }, 1500);
+                }
                 break;
             }
 

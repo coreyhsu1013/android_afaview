@@ -26,12 +26,16 @@ public class FunctionsAdapter extends RecyclerView.Adapter<FunctionsAdapter.Func
     private View.OnTouchListener onTouchListener;
     private int mTotalWidth = 0;
     private int mTotalHeight = 0;
+    private final boolean mIsSeniorMode;
 
     public FunctionsAdapter(RemoteDVRActivity mActivity, View.OnClickListener onClickListener, View.OnTouchListener onTouchListener, int totalHeight) {
         this.mActivity = mActivity;
         this.onClickListener = onClickListener;
         this.onTouchListener = onTouchListener;
         this.mTotalHeight = totalHeight;
+        this.mIsSeniorMode = "senior".equals(
+                mActivity.getSharedPreferences("ui_mode_prefs", Context.MODE_PRIVATE)
+                        .getString("ui_mode", "normal"));
     }
 
     public void setTotalHeight(int mTotalHeight) {
@@ -151,10 +155,7 @@ public class FunctionsAdapter extends RecyclerView.Adapter<FunctionsAdapter.Func
         holder.function_name_tv.setVisibility(View.VISIBLE);
 
         // Phase 3: Scale text for senior mode
-        boolean isSenior = "senior".equals(
-                this.mActivity.getSharedPreferences("ui_mode_prefs", Context.MODE_PRIVATE)
-                        .getString("ui_mode", "normal"));
-        if (isSenior) {
+        if (mIsSeniorMode) {
             holder.function_name_tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         }
 
