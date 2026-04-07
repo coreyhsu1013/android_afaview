@@ -436,6 +436,38 @@ public class AddDvrActivity extends BaseActivity implements View.OnClickListener
         return true;
     }
 
+    private void showPushEmailSetupDialog() {
+        String email;
+        try {
+            email = com.icatchinc.dvr.DvrSecretManager.buildEmailAddress(
+                    this, null,
+                    this.dvr_address_et.getText().toString(),
+                    this.dvr_qr_et.getText().toString());
+        } catch (Throwable t) {
+            Log.e(TAG, "[push_email_dialog] " + t);
+            finish();
+            return;
+        }
+        final String finalEmail = email;
+        String msg = getString(R.string.push_email_dialog_msg) + "\n\n" + email
+                + "\n\n" + getString(R.string.push_email_hint);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.push_email_dialog_title)
+                .setMessage(msg)
+                .setCancelable(false)
+                .setPositiveButton(R.string.push_email_copy, (d, w) -> {
+                    android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                            getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("dvr push email", finalEmail));
+                        Toast.makeText(this, R.string.push_email_copied, Toast.LENGTH_SHORT).show();
+                    }
+                    finish();
+                })
+                .setNegativeButton(R.string.push_email_later, (d, w) -> finish())
+                .show();
+    }
+
     protected void showErrorAlert() {
         AlertDialog.Builder dialog = new AlertDialog.Builder(this);
         dialog.setTitle(getResources().getString(R.string.error));
@@ -490,7 +522,11 @@ public class AddDvrActivity extends BaseActivity implements View.OnClickListener
                 break;
             case R.id.save_tv:
                 if (this.saveDvrToDatabase()) {
-                    this.finish();
+                    if (mMode == DVRHosts.ADD) {
+                        showPushEmailSetupDialog();
+                    } else {
+                        this.finish();
+                    }
                 }
                 break;
             case R.id.dvr_site_tv:
