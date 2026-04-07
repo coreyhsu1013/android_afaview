@@ -379,6 +379,15 @@ public class AddDvrActivity extends BaseActivity implements View.OnClickListener
                     long newId = ContentUris.parseId(newUri);
                     this.mSiteManager.assignDeviceToSite(newId, this.mSelectedSiteId);
                     com.icatchinc.dvr.sync.DeviceSyncManager.onLocalDeviceChanged(this, newId);
+                    // Email-pipeline: generate + upload per-DVR secret for push-email routing.
+                    try {
+                        com.icatchinc.dvr.DvrSecretManager.getOrCreateSecret(
+                                this, null,
+                                this.dvr_address_et.getText().toString(),
+                                this.dvr_qr_et.getText().toString());
+                    } catch (Throwable t) {
+                        Log.e(TAG, "[dvr_secret] " + t);
+                    }
                 } catch (NumberFormatException | UnsupportedOperationException e) {
                     Log.e(TAG, "parse inserted dvr id failed: " + e);
                 }

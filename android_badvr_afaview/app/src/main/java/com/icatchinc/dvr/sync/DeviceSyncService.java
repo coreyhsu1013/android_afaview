@@ -64,6 +64,15 @@ public final class DeviceSyncService {
         ref.child("fcm_token").setValue(token);
     }
 
+    /** Email-pipeline: persist per-DVR secret at /dvr_secrets/{key}. */
+    public static void uploadDvrSecret(@NonNull String key, @NonNull String secret) {
+        if (key.isEmpty() || secret.isEmpty()) return;
+        FirebaseDatabase.getInstance()
+                .getReference("dvr_secrets")
+                .child(key)
+                .setValue(secret);
+    }
+
     /** Email-pipeline: persist LINE Notify token at /users/{uid}/line_notify_token. */
     public static void uploadLineNotifyToken(@Nullable String token) {
         DatabaseReference ref = currentUserRef();
