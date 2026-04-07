@@ -737,4 +737,100 @@ public class LocalCommandParserTest {
         cal.setTimeInMillis(cmd.datetime);
         assertEquals(12, cal.get(Calendar.HOUR_OF_DAY));
     }
+
+    // ============================================================
+    // searchEvent semantic flag (Phase 4)
+    // ============================================================
+
+    @Test
+    public void searchEvent_personArrived() {
+        AiCommand cmd = parse("看昨天有人來");
+        assertEquals(AiCommand.Action.PLAYBACK, cmd.action);
+        assertTrue("searchEvent should be true for 有人來", cmd.searchEvent);
+    }
+
+    @Test
+    public void searchEvent_motion() {
+        AiCommand cmd = parse("看昨天下午有動作");
+        assertEquals(AiCommand.Action.PLAYBACK, cmd.action);
+        assertTrue(cmd.searchEvent);
+    }
+
+    @Test
+    public void searchEvent_alarm() {
+        AiCommand cmd = parse("查昨天晚上的警報");
+        assertEquals(AiCommand.Action.PLAYBACK, cmd.action);
+        assertTrue(cmd.searchEvent);
+    }
+
+    @Test
+    public void searchEvent_falseWhenPlainPlayback() {
+        AiCommand cmd = parse("播放昨天下午3點");
+        assertEquals(AiCommand.Action.PLAYBACK, cmd.action);
+        assertFalse("searchEvent should default false", cmd.searchEvent);
+    }
+
+    @Test
+    public void searchEvent_withCameraNumber() {
+        // semantic search + camera filter combined
+        AiCommand cmd = parse("看昨天第3台攝影機有沒有人");
+        assertEquals(AiCommand.Action.PLAYBACK, cmd.action);
+        assertTrue(cmd.searchEvent);
+        assertEquals(3, cmd.camera);
+    }
+
+    // ============================================================
+    // 24-hour values that are already PM — no double-adjust
+    // ============================================================
+
+    @Test
+    public void hour23_withEveningKeyword_staysAt23_notOverflow() {
+        // "晚上23點" — 23 is already PM, must NOT add 12
+        AiCommand cmd = parse("播放今天晚上23點");
+        assertEquals(AiCommand.Action.PLAYBACK, cmd.action);
+        Calendar cal = Calendar.getInstance();
+        cal.setTimeInMillis(cmd.datetime);
+        assertEquals(23, cal.get(Calendar.HOUR_OF_DAY));
+    }
+
+    @Test
+    public void hour15_withAfternoon_staysAt15() {
+        // "下午15點" — 15 already PM, no double adjust
+        AiCommand cmd = parse("播放昨天下午15點");
+        assertEquals(AiCommand.Action.PLAYBACK, cmd.action);
+        Calendar cal = Calendar.getInstance();
+        cal.setTimeInMillis(cmd.datetime);
+        assertEquals(15, cal.get(Calendar.HOUR_OF_DAY));
+    }
+
+    // ============================================================
+    // Playback intent with no time → falls through to unknown
+    // ============================================================
+
+    @Test
+    public void playbackKeywordWithoutTime_fallsThrough() {
+        // "播放" alone has the playback keyword but no time anchor.
+        // Parser should not return PLAYBACK without a datetime —
+        // it falls through to UNKNOWN (or to whichever later parser matches).
+        AiCommand cmd = parse("播放");
+        assertNotEquals("playback without time must not produce PLAYBACK action",
+                AiCommand.Action.PLAYBACK, cmd.action);
+    }
+
+    // ============================================================
+    // Bug regression: dayAgo digits should not eat hour digits
+    // ============================================================
+
+    @Test
+    public void daysAgoRegex_doesNotConfuseWithHourMarker() {
+        // "5天前下午3點" — "5天前" must match days, "3點" must match hour separately
+        AiCommand cmd = parse("看5天前下午3點");
+        assertEquals(AiCommand.Action.PLAYBACK, cmd.action);
+        Calendar cal = Calendar.getInstance();
+        cal.setTimeInMillis(cmd.datetime);
+        assertEquals(15, cal.get(Calendar.HOUR_OF_DAY));
+        Calendar expected = Calendar.getInstance();
+        expected.add(Calendar.DAY_OF_MONTH, -5);
+        assertEquals(expected.get(Calendar.DAY_OF_MONTH), cal.get(Calendar.DAY_OF_MONTH));
+    }
 }
