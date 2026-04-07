@@ -144,7 +144,7 @@
                 android:paddingTop="16dp"
                 android:text="@string/notif_per_device_hint"
                 android:textColor="#888888"
-                android:textSize="13sp"/>
+                android:textSize="@dimen/text_caption"/>
 
             <LinearLayout
                 android:id="@+id/per_device_ll"
