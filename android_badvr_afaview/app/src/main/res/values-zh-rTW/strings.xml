@@ -114,4 +114,11 @@
 
     <string name="SUBSCRIPTION">訂閱</string>
     <string name="YEAR">年</string>
+    <string name="push_email_title">推播通知 Email</string>
+    <string name="push_email_copy">複製</string>
+    <string name="push_email_copied">已複製</string>
+    <string name="push_email_hint">請將此地址填入錄影主機的 Email 通知設定中。</string>
+    <string name="push_email_dialog_title">設定推播通知</string>
+    <string name="push_email_dialog_msg">若要接收推播通知，請將以下 Email 地址填入錄影主機的 Email 通知設定中：</string>
+    <string name="push_email_later">稍後設定</string>
 </resources>

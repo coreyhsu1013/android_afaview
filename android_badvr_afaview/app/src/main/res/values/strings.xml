@@ -548,4 +548,11 @@
 
     <string name="SUBSCRIPTION">Subscription</string>
     <string name="YEAR">Year</string>
+    <string name="push_email_title">Push Notification Email</string>
+    <string name="push_email_copy">Copy</string>
+    <string name="push_email_copied">Copied</string>
+    <string name="push_email_hint">Enter this address in your DVR\'s email notification settings.</string>
+    <string name="push_email_dialog_title">Set up Push Notifications</string>
+    <string name="push_email_dialog_msg">To receive push notifications, enter this email address in your DVR\'s email alert settings:</string>
+    <string name="push_email_later">Later</string>
 </resources>
