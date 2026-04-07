@@ -65,7 +65,6 @@
     <string name="multi_screen_button">畫面分割</string>
     <string name="quality_button">畫質</string>
     <string name="playback_button">回放</string>
-    <string name="EventPlayback">事件回放</string>
     <string name="notification_button">推播</string>
     <string name="voice_button">麥克風</string>
     <string name="system_button">系統資訊</string>
@@ -104,17 +103,13 @@
 
     <string name="Downloaded_Channel">下載鏡頭</string>
     <string name="Media">影片庫</string>
-    <string name="Clean_List">清除列表</string>
     <string name="NO_Downloading_Data">無下載資料</string>
     <string name="NO_Video_Data">無影片資料</string>
     <string name="NO_Event_Data">無事件資料</string>
     <string name="Downloading">下載中</string>
     <string name="Download_Completed">下載完成</string>
-    <string name="Download_Failed">下載失敗</string>
     <string name="Have_Added_Selected_Backup_Data_To_Download_List">已將選取的錄影資料加入下載列表</string>
     <string name="Backup_Failed">下載失敗</string>
-    <string name="Please_Confirm_Whether_Delete_The_Download">請確認是否要刪除?</string>
-    <string name="Please_Confirm_Whether_Delete_All_Download">請確認是否要刪除全部的下載?</string>
     <string name="Date_Format_1">yyyy 年 MM 月 dd EEEE∙HH:mm</string>
     <string name="Please_Confirm_Whether_Delete_The_File">請確認是否要刪除該檔案?</string>
     <string name="Delete_File">刪除檔案</string>
@@ -122,48 +117,10 @@
     <string name="Editing">編輯中</string>
     <string name="Edit">編輯</string>
     <string name="Please_Confirm_Whether_Delete_Selected_Files">請確認是否要刪除所選取的檔案?</string>
-
-    <string name="ID_TABLECELL_ALLTYPE">全部類型</string>
-    <string name="ID_LOG_POWER_ON">開機</string>
-    <string name="ID_LOG_RECORD_CH">鏡頭錄影</string>
-    <string name="ID_LOG_VLOSS">影像遺失</string>
-    <string name="ID_LOG_SENSOR">警報輸入</string>
-    <string name="ID_LOG_MOTION">影像位移</string>
-    <string name="ID_LOG_LOGIN">使用者登入</string>
-    <string name="ID_LOG_LOGOUT">使用者登出</string>
-    <string name="ID_LOG_CONFIG_EXPORT">參數匯出</string>
-    <string name="ID_LOG_CONFIG_DEFAULT">回復出廠值</string>
-    <string name="ID_LOG_CONFIG_IMPORT">參數匯入</string>
-    <string name="ID_LOG_LOG_EXPORT">日誌匯出</string>
-    <string name="ID_LOG_LOG_CLEAR">日誌清除</string>
-    <string name="ID_LOG_CHANGE_DATE_TIME">調整日期/時間</string>
-    <string name="ID_LOG_CHANGE_RECORD_SETTING">變更錄影設定</string>
-    <string name="ID_LOG_HDD_FORMAT">硬碟格式化</string>
-    <string name="ID_LOG_HDD_SET">設定硬碟錄影屬性</string>
-    <string name="ID_LOG_UPGRADE">系統更新</string>
-    <string name="ID_LOG_BACKUP">下載</string>
-    <string name="ID_LOG_CHANGE_ADMIN_PASS">設定管理者密碼</string>
-    <string name="ID_LOG_NO_HDD">無硬碟</string>
-    <string name="ID_LOG_HDD_FULL">硬碟已滿</string>
-    <string name="ID_LOG_HDD_ERROR">硬碟錯誤</string>
-    <string name="ID_LOG_MCU_ERROR">MCU錯誤</string>
-    <string name="ID_LOG_SYSTEM_ERROR">系統錯誤</string>
-    <string name="ID_LOG_WRITE_ERROR">寫入錯誤</string>
-    <string name="ID_LOG_REBOOT">重新開機</string>
-    <string name="ID_LOG_VLOSSSTOP">影像遺失停止</string>
-    <string name="ID_LOG_SENSORSTOP">警報輸入停止</string>
-    <string name="ID_LOG_MOTIONSTOP">影像位移停止</string>
-    <string name="ID_LOG_POWEROFF">關機</string>
 <!--    /*Andi+ S Log type*/-->
-    <string name="ID_LOG_NET_IN">建立連線</string>
-    <string name="ID_LOG_NET_OUT">中斷連線</string>
-    <string name="ID_LOG_LINE_DETECTOR">警戒線偵測</string>
-    <string name="ID_LOG_FIELD_DETECTOR">區域偵測</string>
-    <string name="ID_LOG_COUNTING_RULE">人數統計</string>
 <!--    /*Andi+ E Log type*/-->
 
     <string name="TRIGGER_AT_TIME">發生於 %s</string>
-    <string name="Get_Failed">獲取失敗</string>
     <string name="Multiple_CH">多鏡頭</string>
     <string name="Filtered_Channel">過濾鏡頭</string>
 
@@ -174,7 +131,6 @@
     <string name="Go_Preset">前往巡航點</string>
     <string name="Setting">設定</string>
     <string name="Go">前往</string>
-    <string name="Selected_Range">範圍選擇</string>
     <string name="Preset">巡航點</string>
     <string name="Set_Up_Preset">巡航點設定完成</string>
 
@@ -182,6 +138,4 @@
     <string name="System_Title">系統資訊</string>
     <string name="Register_Title">產品註冊</string>
     <string name="Hardware_Acceleration_Title">硬體加速</string>
-    <string name="Not_Register_Yet">未註冊</string>
-    <string name="Has_Registered">已註冊</string>
 </resources>

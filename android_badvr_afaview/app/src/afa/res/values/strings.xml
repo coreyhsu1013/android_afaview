@@ -419,7 +419,6 @@
     <string name="multi_screen_button">Multi-screen</string>
     <string name="quality_button">Quality</string>
     <string name="playback_button">Playback</string>
-    <string name="EventPlayback">EventPlayback</string>
     <string name="notification_button">Notification</string>
     <string name="voice_button">Voice</string>
     <string name="system_button">System</string>
@@ -465,17 +464,13 @@
 
     <string name="Downloaded_Channel">Downloaded Channel</string>
     <string name="Media">Media</string>
-    <string name="Clean_List">Clean List</string>
     <string name="NO_Downloading_Data">NO Downloading Data</string>
     <string name="NO_Video_Data">NO Video Data</string>
     <string name="NO_Event_Data">NO Event Data</string>
     <string name="Downloading">Downloading</string>
     <string name="Download_Completed">Download Completed</string>
-    <string name="Download_Failed">Download Failed</string>
     <string name="Have_Added_Selected_Backup_Data_To_Download_List">Have added the selected backup data to download List.</string>
     <string name="Backup_Failed">Backup Failed</string>
-    <string name="Please_Confirm_Whether_Delete_The_Download">Please confirm whether delete %s download?</string>
-    <string name="Please_Confirm_Whether_Delete_All_Download">Please confirm whether delete All download?</string>
     <string name="Date_Format_1">HH:mm, EEEE, MM.dd.yyyy</string>
     <string name="Please_Confirm_Whether_Delete_The_File">Please confirm whether delete the file?</string>
     <string name="Delete_File">Delete File</string>
@@ -483,47 +478,9 @@
     <string name="Editing">Editing</string>
     <string name="Edit">Edit</string>
     <string name="Please_Confirm_Whether_Delete_Selected_Files">Please confirm whether delete selected files?</string>
-
-    <string name="ID_TABLECELL_ALLTYPE">All Log Types</string>
-    <string name="ID_LOG_POWER_ON">Power On</string>
-    <string name="ID_LOG_RECORD_CH">Channel Record</string>
-    <string name="ID_LOG_VLOSS">Video Loss</string>
-    <string name="ID_LOG_SENSOR">Sensor</string>
-    <string name="ID_LOG_MOTION">Video Motion</string>
-    <string name="ID_LOG_LOGIN">User Login</string>
-    <string name="ID_LOG_LOGOUT">User Logout</string>
-    <string name="ID_LOG_CONFIG_EXPORT">Export Configuration</string>
-    <string name="ID_LOG_CONFIG_DEFAULT">Reset Configuration</string>
-    <string name="ID_LOG_CONFIG_IMPORT">Import Configuration</string>
-    <string name="ID_LOG_LOG_EXPORT">Export Logs</string>
-    <string name="ID_LOG_LOG_CLEAR">Clear Logs</string>
-    <string name="ID_LOG_CHANGE_DATE_TIME">Change Date/Time</string>
-    <string name="ID_LOG_CHANGE_RECORD_SETTING">Change Record Config</string>
-    <string name="ID_LOG_HDD_FORMAT">HDD Format</string>
-    <string name="ID_LOG_HDD_SET">Set HDD Record Flag</string>
-    <string name="ID_LOG_UPGRADE">System Upgrade</string>
-    <string name="ID_LOG_BACKUP">Backup</string>
-    <string name="ID_LOG_CHANGE_ADMIN_PASS">Set Admin Password</string>
-    <string name="ID_LOG_NO_HDD">No HDD</string>
-    <string name="ID_LOG_HDD_FULL">HDD Full</string>
-    <string name="ID_LOG_HDD_ERROR">HDD Error</string>
-    <string name="ID_LOG_MCU_ERROR">MCU Error</string>
-    <string name="ID_LOG_SYSTEM_ERROR">System Error</string>
-    <string name="ID_LOG_WRITE_ERROR">Write Error</string>
-    <string name="ID_LOG_REBOOT">Reboot</string>
-    <string name="ID_LOG_VLOSSSTOP">Video Loss Stop</string>
-    <string name="ID_LOG_SENSORSTOP">Sensor Stop</string>
-    <string name="ID_LOG_MOTIONSTOP">Video Motion Stop</string>
-    <string name="ID_LOG_POWEROFF">Shutdown</string>
 <!--    /*Andi+ S Log type*/-->
-    <string name="ID_LOG_NET_IN">Network In</string>
-    <string name="ID_LOG_NET_OUT">Network Out</string>
-    <string name="ID_LOG_LINE_DETECTOR">Line Detector</string>
-    <string name="ID_LOG_FIELD_DETECTOR">Field Detector</string>
-    <string name="ID_LOG_COUNTING_RULE">People Counting</string>
 <!--    /*Andi+ E Log type*/-->
     <string name="TRIGGER_AT_TIME">trigger at %s</string>
-    <string name="Get_Failed">Get failed</string>
     <string name="Multiple_CH">Multiple CH</string>
     <string name="Filtered_Channel">Filtered Channel</string>
 
@@ -534,7 +491,6 @@
     <string name="Go_Preset">Go Preset</string>
     <string name="Setting">Setting</string>
     <string name="Go">Go</string>
-    <string name="Selected_Range">Selected Range</string>
     <string name="Preset">Preset</string>
     <string name="Set_Up_Preset">The Preset has set up</string>
 
@@ -542,13 +498,8 @@
     <string name="System_Title">System</string>
     <string name="Register_Title">Register</string>
     <string name="Hardware_Acceleration_Title">Hardware Acceleration</string>
-    <string name="Not_Register_Yet">Not Register Yet</string>
-    <string name="Has_Registered">Has Registered</string>
 
     <!-- Phase 1: New UI strings -->
-    <string name="status_online">Online</string>
-    <string name="status_connecting">Connecting…</string>
-    <string name="status_offline">Offline</string>
     <string name="quick_playback">Playback 10min</string>
     <string name="quick_download">Download Clip</string>
     <string name="quick_download_toast">Downloading last 30 seconds…</string>
@@ -559,7 +510,6 @@
     <string name="clip_download_started">開始剪輯下載…</string>
     <string name="clip_download_need_playback">請先進入回放模式</string>
     <string name="voice_result_event_found">已跳到最近的事件</string>
-    <string name="quick_download_done">Clip saved</string>
     <string name="mute_on">Muted</string>
     <string name="mute_off">Sound On</string>
     <string name="speed_1x">1x</string>
@@ -568,7 +518,6 @@
     <string name="speed_8x">8x</string>
     <string name="connection_unstable">Connection unstable, reconnecting…</string>
     <string name="device_offline_message">Device is offline. Please check the device or contact support.</string>
-    <string name="connection_failed_friendly">Unable to connect. Please check your network connection.</string>
 
     <!-- Phase 2: Relay (Gate) control -->
     <string name="relay_control_title">Gate Control</string>
@@ -584,21 +533,8 @@
     <!-- Notification Settings -->
     <string name="notif_settings_title">通知設定</string>
     <string name="notif_enable">啟用推播通知</string>
-    <string name="notif_quiet_hours">勿擾時段</string>
-    <string name="notif_quiet_hours_desc">%1$s ~ %2$s</string>
-    <string name="notif_quiet_begin">開始時間</string>
     <string name="notif_quiet_end">結束時間</string>
-    <string name="notif_event_types">通知事件類型</string>
-    <string name="notif_event_motion">移動偵測</string>
-    <string name="notif_event_sensor">感應器</string>
-    <string name="notif_event_alarm">警報</string>
-    <string name="notif_event_vloss">訊號遺失</string>
-    <string name="notif_event_tamper">遮蔽偵測</string>
-    <string name="notif_event_system">系統事件</string>
     <string name="notif_saved">通知設定已儲存</string>
-    <string name="notif_synced">已同步至設備</string>
-    <string name="notif_sync_failed">同步失敗，設定僅儲存於本地</string>
-    <string name="notif_not_registered">推播尚未註冊，請先連線設備</string>
 
     <!-- LINE Notify -->
     <string name="line_notify_title">LINE 通知</string>
@@ -615,7 +551,6 @@
     <string name="ui_mode_normal">一般模式</string>
     <string name="ui_mode_senior">長輩模式（大字體）</string>
     <string name="ui_mode_switched">已切換至 %1$s</string>
-    <string name="ui_mode_hint">長按左上 Logo 可切換顯示模式</string>
 
     <!-- Multi-Site Management -->
     <string name="site_all">全部場域</string>
@@ -627,7 +562,6 @@
     <string name="notif_quiet_enabled">勿擾時段</string>
     <string name="notif_quiet_start">開始</string>
     <string name="notif_per_device_hint">逐裝置靜音（長按裝置可設定通道靜音）</string>
-    <string name="notif_device_muted">已靜音</string>
     <string name="site_add_title">新增場域</string>
     <string name="site_rename_title">重新命名</string>
     <string name="site_delete_confirm">確定要刪除場域「%1$s」嗎？\n設備不會被刪除，僅移回未分類。</string>
@@ -646,7 +580,6 @@
     <string name="voice_listening">請說話…</string>
     <string name="voice_processing">正在理解…</string>
     <string name="voice_no_speech">沒有偵測到語音，請再試一次</string>
-    <string name="voice_error">語音辨識失敗</string>
     <string name="voice_not_available">此裝置不支援語音辨識</string>
     <string name="voice_result_playback">正在播放 %1$s 的錄影</string>
     <string name="voice_result_camera">正在切換到第 %1$d 台攝影機</string>
@@ -656,7 +589,6 @@
     <string name="voice_result_download">正在下載</string>
     <string name="voice_result_unknown">無法理解指令</string>
     <string name="ai_settings_title">AI 設定</string>
-    <string name="ai_endpoint_hint">AI 伺服器網址（留空使用本地解析）</string>
     <string name="ai_endpoint_saved">AI 設定已儲存</string>
     <string name="device_disconnected">裝置未連線</string>
     <string name="settings_button">設定</string>
@@ -672,8 +604,6 @@
     <string name="split_single">單畫面</string>
     <string name="split_multi">多畫面</string>
     <string name="playback_title">回放</string>
-    <string name="playback_today">今天</string>
-    <string name="playback_yesterday">昨天</string>
 
     <string name="pickerview_cancel">取消</string>
     <string name="pickerview_submit">确定</string>
