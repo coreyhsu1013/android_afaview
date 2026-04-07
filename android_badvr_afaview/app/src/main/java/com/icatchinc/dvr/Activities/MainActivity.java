@@ -35,6 +35,7 @@ import android.util.Log;
 import android.util.Size;
 import android.util.TypedValue;
 import android.view.Display;
+import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -2970,7 +2971,58 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
         }
         layoutParams.addRule(RelativeLayout.CENTER_IN_PARENT);
         glPanel.setLayoutParams(layoutParams);
+        attachSwipeChannelGesture(glPanel);
         return glPanel;
+    }
+
+    /**
+     * Phase 2: horizontal swipe on the LIVE/playback view to switch single
+     * channel forward/backward. Only fires in single-channel mode (divide==1)
+     * and when there are multiple physical channels. Vertical drags and zoom
+     * gestures are left to GLPanel by returning false from onTouch.
+     */
+    private void attachSwipeChannelGesture(final GLPanel glPanel) {
+        final GestureDetector detector = new GestureDetector(this,
+                new GestureDetector.SimpleOnGestureListener() {
+                    @Override
+                    public boolean onFling(MotionEvent e1, MotionEvent e2,
+                                           float velocityX, float velocityY) {
+                        if (e1 == null || e2 == null) return false;
+                        float dx = e2.getX() - e1.getX();
+                        float dy = e2.getY() - e1.getY();
+                        // Require predominantly horizontal motion + decent velocity
+                        if (Math.abs(dx) < 120) return false;
+                        if (Math.abs(dx) < Math.abs(dy) * 1.5f) return false;
+                        if (Math.abs(velocityX) < 400) return false;
+                        return swipeToAdjacentChannel(dx < 0 ? +1 : -1);
+                    }
+                });
+        glPanel.setOnTouchListener((v, ev) -> {
+            detector.onTouchEvent(ev);
+            return false; // don't consume — let GLPanel handle zoom/click
+        });
+    }
+
+    /**
+     * @param direction +1 = next channel, -1 = previous
+     * @return true if a switch was issued
+     */
+    private boolean swipeToAdjacentChannel(int direction) {
+        DVRApplication app = (DVRApplication) getApplication();
+        if (app == null || !app.m_bConnected) return false;
+        if (this.mChannelDivide != 1) return false; // only in single mode
+        if (this.isPlayingMode) return false;       // playback handled elsewhere
+        try {
+            int total = app.getPeer().getChannels().length;
+            if (total <= 1) return false;
+            int cur = RemoteDVRActivity.mChannelVisualId;
+            int next = ((cur + direction) % total + total) % total;
+            this.gotoNextVisual(1, next);
+            return true;
+        } catch (NullPointerException e) {
+            Log.w(TAG, "swipeToAdjacentChannel: peer not ready");
+            return false;
+        }
     }
 
     private void setChannelText() {
