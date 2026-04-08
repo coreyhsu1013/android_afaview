@@ -2,7 +2,12 @@ package remotedvr.swiftconnection.dvr;
 
 import android.content.ComponentName;
 import android.content.ContentUris;
+import android.content.Context;
 import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -64,6 +69,76 @@ public class DVRApplication extends MultiDexApplication {
     public boolean		m_bForceNoDisconnect = false;
 
     public boolean		m_bConnected = false;
+
+    // Bug fix (Step 18/19): rely on ConnectivityManager for sub-second
+    // disconnect detection instead of waiting for the native SDK's TCP
+    // keepalive timeout (30-60s). Registered in onCreate, drops when the
+    // OS reports no usable network and we still think we're connected.
+    private ConnectivityManager.NetworkCallback mNetCallback;
+    private volatile boolean mHasUsableNetwork = true;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        registerNetworkWatchdog();
+    }
+
+    private void registerNetworkWatchdog() {
+        try {
+            ConnectivityManager cm =
+                    (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            NetworkRequest req = new NetworkRequest.Builder()
+                    .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    .build();
+            mNetCallback = new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(Network network) {
+                    mHasUsableNetwork = true;
+                    Log.d("Reconnect", "network available " + network);
+                }
+                @Override
+                public void onLost(Network network) {
+                    mHasUsableNetwork = false;
+                    Log.d("Reconnect", "network lost " + network
+                            + " connected=" + m_bConnected);
+                    triggerReconnectIfConnected("network-lost");
+                }
+                @Override
+                public void onCapabilitiesChanged(Network network,
+                        NetworkCapabilities caps) {
+                    boolean ok = caps != null
+                            && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+                    if (!ok && mHasUsableNetwork) {
+                        Log.d("Reconnect", "capabilities dropped INTERNET");
+                        mHasUsableNetwork = false;
+                        triggerReconnectIfConnected("caps-no-internet");
+                    } else if (ok) {
+                        mHasUsableNetwork = true;
+                    }
+                }
+            };
+            cm.registerNetworkCallback(req, mNetCallback);
+            Log.d("Reconnect", "network watchdog registered");
+        } catch (Throwable t) {
+            Log.w("Reconnect", "watchdog register failed: " + t.getMessage());
+        }
+    }
+
+    /**
+     * Bug fix (Step 18/19): unified entry for anyone who detects a
+     * disconnect (NetworkCallback, autoquality stall, stream error) so we
+     * don't fire multiple reconnect intents in parallel.
+     */
+    public void triggerReconnectIfConnected(String reason) {
+        if (!m_bConnected) {
+            Log.d("Reconnect", "skip (" + reason + "): not connected");
+            return;
+        }
+        Log.i("Reconnect", "trigger reason=" + reason);
+        m_bConnected = false;
+        mReconnectHandler.post(this::OnErrorOccured);
+    }
 
     public static int GetAvailableProcessorNumber() {
         return Runtime.getRuntime().availableProcessors();

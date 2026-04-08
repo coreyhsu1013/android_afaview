@@ -254,6 +254,13 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
     private long mLastDownloadBytes = -1L;
     private long mLastDownloadSampleMs = 0L;
     private boolean mRateApiUnsupportedLogged = false;
+    // Bug fix (Step 18/19): active stall detection. If getDownloadRate()
+    // throws or returns 0/unchanged for 3 consecutive samples (~15s) we
+    // assume the tunnel is dead and kick the reconnect pipeline. Backup
+    // for the ConnectivityManager watchdog — covers cases where the phone
+    // keeps Wi-Fi but the P2P tunnel to the DVR is gone.
+    private int mRateStallStreak = 0;
+    private static final int RATE_STALL_THRESHOLD = 3;
 
     TextView dvr_name_tv;
     TextView channel_tv;
@@ -4696,7 +4703,34 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                 // this signal. The scaffolding stays in place so the
                 // moment we get a real rate source (frame-count proxy,
                 // new SDK, RTDB stats) we can flip a single switch.
-                long raw = app.getStream().getDownloadRate();
+                long raw;
+                try {
+                    raw = app.getStream().getDownloadRate();
+                } catch (Throwable t) {
+                    mRateStallStreak++;
+                    android.util.Log.d("Reconnect",
+                            "getDownloadRate threw " + t.getClass().getSimpleName()
+                            + " streak=" + mRateStallStreak);
+                    if (mRateStallStreak >= RATE_STALL_THRESHOLD) {
+                        app.triggerReconnectIfConnected("rate-api-throw");
+                        mRateStallStreak = 0;
+                    }
+                    mAutoQualityHandler.postDelayed(this, AUTO_QUALITY_CHECK_INTERVAL);
+                    return;
+                }
+                if (mLastDownloadBytes >= 0 && raw == mLastDownloadBytes) {
+                    mRateStallStreak++;
+                    android.util.Log.d("Reconnect",
+                            "rate stalled raw=" + raw + " streak=" + mRateStallStreak);
+                    if (mRateStallStreak >= RATE_STALL_THRESHOLD) {
+                        app.triggerReconnectIfConnected("rate-stall");
+                        mRateStallStreak = 0;
+                        mAutoQualityHandler.postDelayed(this, AUTO_QUALITY_CHECK_INTERVAL);
+                        return;
+                    }
+                } else {
+                    mRateStallStreak = 0;
+                }
                 if (mLastDownloadBytes < 0) {
                     mLastDownloadBytes = raw;
                     mLastDownloadSampleMs =
