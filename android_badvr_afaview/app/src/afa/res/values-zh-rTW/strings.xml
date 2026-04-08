@@ -138,4 +138,19 @@
     <string name="System_Title">系統資訊</string>
     <string name="Register_Title">產品註冊</string>
     <string name="Hardware_Acceleration_Title">硬體加速</string>
+
+    <!-- Spec 4.2: engineering-term → user-friendly terminology overlay
+         Channel→鏡頭, DVR/NVR→主機, Host→主機位址 -->
+    <string name="tabsdvr">主機</string>
+    <string name="lan_search_dvr"><u>區網搜尋（主機）</u></string>
+    <string name="c_host">主機位址：</string>
+    <string name="connectDVR">主機</string>
+    <string name="dvr">主機</string>
+    <string name="channels">鏡頭</string>
+    <string name="msg_empty_dvr_info_field">主機位址、埠號、使用者與密碼皆不可為空。</string>
+    <string name="backupChannels">備份鏡頭</string>
+    <string name="channelRecord">鏡頭錄影</string>
+    <string name="emptyMess">尚無通知，請確認主機設定</string>
+    <string name="emptyHost">主機位址為空</string>
+    <string name="dvrupdatefloat">主機清單已更新</string>
 </resources>
