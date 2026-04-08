@@ -2673,10 +2673,17 @@ public abstract class RemoteDVRActivity extends DisplayActivity implements EasyP
                                 return;
                             }
                             mStreamForPlayingMode.firstFrameGot = false;
+                            // Bug fix: rapid-tap on the speed button can
+                            // post SET_SPEED messages whose obj is null
+                            // (e.g. if the sender was racing a teardown).
+                            // Unboxing null → NPE crash. Fall back to the
+                            // last known play speed.
+                            double speedArg = PlaybackSpeedGuard.resolve(
+                                    msg.obj, mPlaySpeedForRewind);
                             if (isStreamPause == false) {
-                                mStreamForPlayingMode.setSpeed((double) msg.obj);
+                                mStreamForPlayingMode.setSpeed(speedArg);
                             }
-                            mPlaySpeedInString = String.format("%.1fx", (double) msg.obj);
+                            mPlaySpeedInString = String.format("%.1fx", speedArg);
                             RemoteDVRActivity.this.sendBroadcast(new Intent(Meta.HANDLE_STREAM_SET_SPEED));
                         }
                         break;
