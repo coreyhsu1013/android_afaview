@@ -221,6 +221,11 @@ public abstract class RemoteDVRActivity extends DisplayActivity implements EasyP
     public int mCurrentHour = 0;
     public int mCurrentMinute = 0;
     public int mCurrentSecond = 0;
+
+    // Spec 1.3.2: track last playback channel mask so we can detect a
+    // channel switch during playback and re-seek back to the captured time.
+    private int mLastPlaybackVideoMask = -1;
+    private int mLastPlaybackAudioMask = -1;
     public int mEndYear = 0;
     public int mEndMonth = 0;
     public int mEndDay = 0;
@@ -1620,6 +1625,9 @@ public abstract class RemoteDVRActivity extends DisplayActivity implements EasyP
 
         if (data != null) {
             RemoteDVRActivity.isPlayingMode = true;
+            // Spec 1.3.2: new playback session — drop any stale captured mask.
+            mLastPlaybackVideoMask = -1;
+            mLastPlaybackAudioMask = -1;
             this.sendBroadcast(new Intent(Meta.HANDLE_NOTIFICATION_PLAY_EVENT));
 
             /*andi105+ S crash notif*/
@@ -2341,7 +2349,39 @@ public abstract class RemoteDVRActivity extends DisplayActivity implements EasyP
                                     }
                                     mStreamForPlayingMode.firstFrameGot = false;
                                     mStreamForPlayingMode.setActive(mStreamActive);
-                                    mStreamForPlayingMode.setChannelMask(msg.arg1, msg.arg2);
+
+                                    // Spec 1.3.2: capture playback time before the
+                                    // channel switch, then re-seek so the user stays
+                                    // on the same moment instead of being kicked
+                                    // back to the segment head.
+                                    final int prevV = mLastPlaybackVideoMask;
+                                    final int prevA = mLastPlaybackAudioMask;
+                                    final int newV = msg.arg1;
+                                    final int newA = msg.arg2;
+                                    final int capturedYear = mCurrentYear;
+                                    final int capturedMonth = mCurrentMonth;
+                                    final int capturedDay = mCurrentDay;
+                                    final int capturedHour = mCurrentHour;
+                                    final int capturedMinute = mCurrentMinute;
+                                    final int capturedSecond = mCurrentSecond;
+
+                                    mStreamForPlayingMode.setChannelMask(newV, newA);
+                                    mLastPlaybackVideoMask = newV;
+                                    mLastPlaybackAudioMask = newA;
+
+                                    if (remotedvr.swiftconnection.playback.ChannelSwitchTimePreserver
+                                            .shouldRestoreTime(prevV, prevA, newV, newA)) {
+                                        new android.os.Handler(android.os.Looper.getMainLooper())
+                                                .postDelayed(new Runnable() {
+                                            @Override public void run() {
+                                                if (!isPlayingMode && !isEventPlayingMode && !isEventPlayingPlayingMode) return;
+                                                java.util.Calendar c = java.util.Calendar.getInstance();
+                                                c.set(capturedYear, capturedMonth - 1, capturedDay,
+                                                        capturedHour, capturedMinute, capturedSecond);
+                                                goToTheDateForPlaying(c);
+                                            }
+                                        }, 500);
+                                    }
                                 }
                             }
 
