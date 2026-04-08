@@ -248,6 +248,12 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
     private static final int LINK_UNSTABLE_KBPS = 100;
     private int mLinkLowStreak = 0;
     private com.icatchinc.dvr.ConnectionStatus mLastShownStatus = null;
+    // Spec 2.3.1: getDownloadRate() returns cumulative bytes since stream
+    // start, not an instantaneous rate. We compute bytes/sec by diffing
+    // across two AUTO_QUALITY_CHECK_INTERVAL samples.
+    private long mLastDownloadBytes = -1L;
+    private long mLastDownloadSampleMs = 0L;
+    private boolean mRateApiUnsupportedLogged = false;
 
     TextView dvr_name_tv;
     TextView channel_tv;
@@ -4672,8 +4678,61 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                     return;
                 }
 
-                long bytesPerSec = app.getStream().getDownloadRate();
+                // Spec 2.3.1: PeerStream.getDownloadRate() is documented
+                // as a rate, but on this vendor SDK build the return
+                // value is unusable as a live bitrate:
+                //   - observed sequence on a healthy 4-channel stream:
+                //     85.5G → 49.1G → 28.8G → 20.4G → 15.8G → 12.9G ...
+                //   - raw × elapsed_seconds is roughly constant (~4e11),
+                //     which means the backend is effectively reporting
+                //     (some_constant / time_since_open), not a moving
+                //     bitrate.
+                //   - SDK is vendor binary (see memory note
+                //     reference_native_sdk.md), no source to fix upstream.
+                // Until the SDK exposes a proper rate API, we sample the
+                // raw value twice to detect a non-monotonic decrease,
+                // tag it UNSUPPORTED once, and stop driving the
+                // AdaptiveQualityController / LinkQualityEvaluator from
+                // this signal. The scaffolding stays in place so the
+                // moment we get a real rate source (frame-count proxy,
+                // new SDK, RTDB stats) we can flip a single switch.
+                long raw = app.getStream().getDownloadRate();
+                if (mLastDownloadBytes < 0) {
+                    mLastDownloadBytes = raw;
+                    mLastDownloadSampleMs =
+                            android.os.SystemClock.elapsedRealtime();
+                    android.util.Log.d("AutoQuality",
+                            "baseline raw=" + raw);
+                    mAutoQualityHandler.postDelayed(this,
+                            AUTO_QUALITY_CHECK_INTERVAL);
+                    return;
+                }
+                if (raw < mLastDownloadBytes) {
+                    // Non-monotonic → SDK rate API unusable on this build.
+                    if (!mRateApiUnsupportedLogged) {
+                        android.util.Log.w("AutoQuality",
+                                "SDK getDownloadRate() unsupported: raw "
+                                + "went " + mLastDownloadBytes + " → "
+                                + raw + "; auto-switch disabled");
+                        mRateApiUnsupportedLogged = true;
+                    }
+                    mLastDownloadBytes = raw;
+                    mAutoQualityHandler.postDelayed(this,
+                            AUTO_QUALITY_CHECK_INTERVAL);
+                    return;
+                }
+                long dRaw = raw - mLastDownloadBytes;
+                long dMs = Math.max(1L,
+                        android.os.SystemClock.elapsedRealtime()
+                                - mLastDownloadSampleMs);
+                mLastDownloadBytes = raw;
+                mLastDownloadSampleMs =
+                        android.os.SystemClock.elapsedRealtime();
+                long bytesPerSec = dRaw * 1000L / dMs;
                 int kbps = (int) (bytesPerSec * 8L / 1000L);
+                android.util.Log.d("AutoQuality",
+                        "sample rate=" + kbps + "kbps (dRaw=" + dRaw
+                        + " dMs=" + dMs + ")");
 
                 // Spec 7.1/5.2: feed the link quality evaluator. Proxy
                 // inputs: dropRatio = 0 (unavailable), latencyMs derived
