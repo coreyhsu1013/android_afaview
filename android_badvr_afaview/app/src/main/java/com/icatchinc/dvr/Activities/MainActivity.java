@@ -33,6 +33,9 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.Message;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.animation.ObjectAnimator;
 import android.util.Log;
 import android.util.Size;
 import android.util.TypedValue;
@@ -4716,42 +4719,106 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                 .show();
     }
 
+    // Spec 9.1.2: relay control requires 1s long-press with circular
+    // progress fill + 50ms haptic. Short press shows a warning toast so
+    // users don't accidentally open a gate by brushing the screen.
+    private static final long RELAY_LONG_PRESS_MS = 1000L;
+    private static final int RELAY_HAPTIC_MS = 50;
+
     private void showRelaySingleControl(DVRApplication app, PeerRelay relay, int index) {
         int currentPole = relay.getPole();
         String statusText = (currentPole == 1)
                 ? getString(R.string.relay_status_closed)
                 : getString(R.string.relay_status_open);
 
-        String[] actions = {
-                getString(R.string.relay_action_activate_5s),
-                getString(R.string.relay_action_activate_10s),
-                getString(R.string.relay_action_toggle)
-        };
-
-        new AlertDialog.Builder(this)
+        View content = getLayoutInflater().inflate(R.layout.dialog_relay_long_press, null);
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.relay_gate_label, (index + 1)) + " (" + statusText + ")")
-                .setItems(actions, (dialog, which) -> {
-                    switch (which) {
-                        case 0:
-                            relay.activate(5);
-                            Toast.makeText(this, getString(R.string.relay_activated, 5), Toast.LENGTH_SHORT).show();
-                            break;
-                        case 1:
-                            relay.activate(10);
-                            Toast.makeText(this, getString(R.string.relay_activated, 10), Toast.LENGTH_SHORT).show();
-                            break;
-                        case 2:
-                            int newPole = (currentPole == 1) ? 0 : 1;
-                            relay.doSwitch(newPole);
-                            String newStatus = (newPole == 1)
-                                    ? getString(R.string.relay_status_closed)
-                                    : getString(R.string.relay_status_open);
-                            Toast.makeText(this, newStatus, Toast.LENGTH_SHORT).show();
-                            break;
-                    }
-                })
+                .setView(content)
                 .setNegativeButton(getString(R.string.cancel), null)
-                .show();
+                .create();
+
+        bindRelayLongPress(content.findViewById(R.id.relay_btn_5s),
+                content.findViewById(R.id.relay_progress_5s),
+                () -> {
+                    relay.activate(5);
+                    Toast.makeText(this, getString(R.string.relay_activated, 5), Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                });
+
+        bindRelayLongPress(content.findViewById(R.id.relay_btn_10s),
+                content.findViewById(R.id.relay_progress_10s),
+                () -> {
+                    relay.activate(10);
+                    Toast.makeText(this, getString(R.string.relay_activated, 10), Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                });
+
+        bindRelayLongPress(content.findViewById(R.id.relay_btn_toggle),
+                content.findViewById(R.id.relay_progress_toggle),
+                () -> {
+                    int newPole = (currentPole == 1) ? 0 : 1;
+                    relay.doSwitch(newPole);
+                    String newStatus = (newPole == 1)
+                            ? getString(R.string.relay_status_closed)
+                            : getString(R.string.relay_status_open);
+                    Toast.makeText(this, newStatus, Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                });
+
+        dialog.show();
+    }
+
+    /**
+     * Wires a button's touch events so that holding it for
+     * {@link #RELAY_LONG_PRESS_MS} fills the progress bar, vibrates for
+     * {@link #RELAY_HAPTIC_MS}, then runs {@code onConfirm}. Releasing early
+     * cancels the animation and shows a "please long-press" toast.
+     */
+    @SuppressLint("ClickableViewAccessibility")
+    private void bindRelayLongPress(View button, ProgressBar progress, Runnable onConfirm) {
+        final ObjectAnimator[] animHolder = new ObjectAnimator[1];
+        final boolean[] confirmed = new boolean[1];
+        final Handler handler = new Handler(Looper.getMainLooper());
+        final Runnable[] fireHolder = new Runnable[1];
+
+        button.setOnTouchListener((v, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    confirmed[0] = false;
+                    progress.setProgress(0);
+                    animHolder[0] = ObjectAnimator.ofInt(progress, "progress", 0, 1000);
+                    animHolder[0].setDuration(RELAY_LONG_PRESS_MS);
+                    animHolder[0].start();
+                    fireHolder[0] = () -> {
+                        confirmed[0] = true;
+                        Vibrator vib = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                        if (vib != null && vib.hasVibrator()) {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                vib.vibrate(VibrationEffect.createOneShot(
+                                        RELAY_HAPTIC_MS, VibrationEffect.DEFAULT_AMPLITUDE));
+                            } else {
+                                vib.vibrate(RELAY_HAPTIC_MS);
+                            }
+                        }
+                        onConfirm.run();
+                    };
+                    handler.postDelayed(fireHolder[0], RELAY_LONG_PRESS_MS);
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    if (!confirmed[0]) {
+                        if (animHolder[0] != null) animHolder[0].cancel();
+                        if (fireHolder[0] != null) handler.removeCallbacks(fireHolder[0]);
+                        progress.setProgress(0);
+                        Toast.makeText(this,
+                                getString(R.string.relay_short_press_warning),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                    return true;
+            }
+            return false;
+        });
     }
 
     /**

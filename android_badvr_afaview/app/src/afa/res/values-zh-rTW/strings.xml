@@ -141,6 +141,9 @@
 
     <!-- Spec 4.2: engineering-term → user-friendly terminology overlay
          Channel→鏡頭, DVR/NVR→主機, Host→主機位址 -->
+    <string name="relay_long_press_hint">請長按 1 秒以確認操作</string>
+    <string name="relay_short_press_warning">請長按按鈕以操作</string>
+
     <string name="tabsdvr">主機</string>
     <string name="lan_search_dvr"><u>區網搜尋（主機）</u></string>
     <string name="c_host">主機位址：</string>
