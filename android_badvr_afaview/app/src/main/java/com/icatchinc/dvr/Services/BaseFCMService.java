@@ -17,9 +17,11 @@ import androidx.core.app.NotificationCompat;
 
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
+import com.icatchinc.dvr.EventTypeClassifier;
 import com.icatchinc.dvr.LineNotifyHelper;
 import com.icatchinc.dvr.MyApplication;
 import com.icatchinc.dvr.NotificationFilter;
+import com.icatchinc.dvr.NotificationThrottle;
 import com.icatchinc.dvr.R;
 
 import java.util.Random;
@@ -36,6 +38,11 @@ import remotedvr.swiftconnection.push.PushPreference;
 
 public class BaseFCMService extends FirebaseMessagingService {
     static String TAG = "__FCMService__";
+
+    // Spec 3.1: per-process rate limiter (HUMAN 30s, others 60s). Singleton
+    // so state survives across onMessageReceived calls while the service
+    // instance is alive.
+    private static final NotificationThrottle THROTTLE = new NotificationThrottle();
 
     private final static String NOTIFICATION_CHANNEL_ID = "swiftconnection_nc_id";
     private final static String NOTIFICATION_CHANNEL_NAME = "swiftconnection_nc_name";
@@ -171,6 +178,16 @@ public class BaseFCMService extends FirebaseMessagingService {
             if (filter.shouldSuppress(message.alert, dvrIdLong, message.channel, epochMs)) {
                 Log.i(TAG, "[NotificationFilter] suppressed dvrId=" + dvrIdLong
                         + " ch=" + message.channel);
+                return;
+            }
+
+            // Spec 3.1: per-(device,channel,category) cool-down.
+            EventTypeClassifier.Category cat =
+                    EventTypeClassifier.classify(message.alert);
+            if (THROTTLE.shouldDrop(dvrIdLong, message.channel, cat,
+                    System.currentTimeMillis())) {
+                Log.i(TAG, "[NotificationThrottle] dropped dvrId=" + dvrIdLong
+                        + " ch=" + message.channel + " cat=" + cat);
                 return;
             }
 
