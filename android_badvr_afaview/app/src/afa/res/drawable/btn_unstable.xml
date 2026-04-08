@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spec 7.1: connected but network unstable. Amber ring over a
+     translucent amber fill so it's distinguishable from the solid-yellow
+     "connecting" state and the solid-green "online" state. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#33FFC107" />
+            <size android:width="30dp" android:height="30dp" />
+            <stroke android:width="3dp" android:color="#FFA000" />
+        </shape>
+    </item>
+</layer-list>
