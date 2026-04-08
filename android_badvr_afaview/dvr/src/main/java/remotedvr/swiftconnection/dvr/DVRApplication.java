@@ -5,7 +5,11 @@ import android.content.ContentUris;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
+
+import remotedvr.swiftconnection.connection.ReconnectBackoff;
 
 import androidx.multidex.MultiDexApplication;
 
@@ -35,8 +39,15 @@ public class DVRApplication extends MultiDexApplication {
     boolean         mExit            = false;
 
     //andi025+ socket reconnect
-    int				m_nRetry = 0;		///retry counter
+    int				m_nRetry = 0;		///retry counter (legacy, kept for API compat)
     int				m_nRetryTimes = 3;	///retry max
+
+    // Spec 7.2: exponential backoff 2s / 4s / 8s then give up. The
+    // Handler targets the main looper because OnErrorOccured() is
+    // called from the PeerStream native callback thread and we need
+    // to postDelayed the re-launch intent.
+    private final ReconnectBackoff mBackoff = new ReconnectBackoff();
+    private final Handler mReconnectHandler = new Handler(Looper.getMainLooper());
     public String			m_sLastID = null;
     public String			m_sLastName = null;
     public String			m_sLastUser = null;
@@ -245,36 +256,49 @@ public class DVRApplication extends MultiDexApplication {
         if (!AppUtility.getTopActivity(this, top))
             return;
 
-        Intent notifyIntent = new Intent();
+        // Spec 7.2: exponential backoff. Ask the policy for the next
+        // delay; -1 means the retry budget is exhausted and we hand the
+        // "connection failed / contact support" intent to MainActivity.
+        final long delay = mBackoff.nextDelayMs();
+        m_nRetry++; // keep legacy counter in sync for anything that reads it
+
+        final Intent notifyIntent = new Intent();
         notifyIntent.setComponent(top[0]);
 
-        //Andi025+ reconnect when socket crashed
-        if(m_nRetry++ < m_nRetryTimes){
+        if (delay >= 0) {
             Bundle extras = new Bundle();
             extras.putBoolean(INotification.NotificationReconnect, true);
-
-            extras.putString(DVRHosts.DVR._ID, 		m_sLastID);
+            extras.putString(DVRHosts.DVR._ID,      m_sLastID);
             extras.putString(DVRHosts.DVR.NAME,     m_sLastName);
             extras.putString(DVRHosts.DVR.USER,     m_sLastUser);
             extras.putString(DVRHosts.DVR.HOST,     m_sLastHost);
             extras.putString(DVRHosts.DVR.PASSWORD, m_sLastPass);
             extras.putString(DVRHosts.DVR.PORT,     m_sLastPort);
-            //Andi109+ Onvif
-            if(null != m_sLastMethod && !m_sLastMethod.equals("")){
-                extras.putString(DVRHosts.DVR.TYPE,
-                        m_sLastMethod);
-            }
-            else{
+            if (null != m_sLastMethod && !m_sLastMethod.equals("")) {
+                extras.putString(DVRHosts.DVR.TYPE, m_sLastMethod);
+            } else {
                 extras.putString(DVRHosts.DVR.TYPE,
                         getResources().getString(R.string.connectDVR));
             }
             notifyIntent.putExtras(extras);
-        }
-        else{
+            notifyIntent.setFlags(flag[0]);
+            Log.i(TAG, "[reconnect] attempt=" + mBackoff.attempt()
+                    + " delay=" + delay + "ms top=" + top[0].getClassName());
+            mReconnectHandler.postDelayed(() -> startActivity(notifyIntent), delay);
+        } else {
             notifyIntent.putExtra(INotification.NotificationFromPeerError, true);
+            notifyIntent.setFlags(flag[0]);
+            Log.i(TAG, "[reconnect] exhausted, giving up");
+            startActivity(notifyIntent);
         }
-        notifyIntent.setFlags(flag[0]);
-        Log.i(TAG, "top=" + top[0].getPackageName() + "__" + top[0].getClassName());
-        startActivity(notifyIntent);
+    }
+
+    /**
+     * Spec 7.2: call on any successful (re)connect so the next failure
+     * starts from a fresh 2s delay instead of going straight to "give up".
+     */
+    public void resetReconnect() {
+        mBackoff.reset();
+        m_nRetry = 0;
     }
 }

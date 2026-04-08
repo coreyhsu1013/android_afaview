@@ -2165,6 +2165,9 @@ public abstract class RemoteDVRActivity extends DisplayActivity implements EasyP
 
                         if (connected) {
                             mApp.m_bConnected = true;
+                            // Spec 7.2: successful (re)connect clears the
+                            // backoff so the next failure starts at 2s again.
+                            mApp.resetReconnect();
 
                             // FIXME: workaround. for somehow button disappear from client feedback
                             // but we don't encounter this problem.
