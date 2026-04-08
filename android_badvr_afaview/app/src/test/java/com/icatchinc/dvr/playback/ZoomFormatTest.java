@@ -42,8 +42,9 @@ public class ZoomFormatTest {
 
     @Test
     public void label_allRealZoomLevels() {
-        // Each level in PlaybackControlHandler.ZOOM_MINUTES must produce a non-empty label
-        String[] expected = {"24H", "12H", "6H", "2H", "1H", "30M"};
+        // Each level in PlaybackControlHandler.ZOOM_MINUTES must produce a non-empty label.
+        // Spec 1.1.1: L1=1440, L2={240,120,60}, L3={30,10}.
+        String[] expected = {"24H", "4H", "2H", "1H", "30M", "10M"};
         int i = 0;
         for (int z : PlaybackControlHandler.ZOOM_MINUTES) {
             assertEquals(expected[i++], ZoomFormat.label(z));

@@ -50,8 +50,11 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
     private Runnable mDragSeekRunnable;
     private static final long DRAG_SEEK_DELAY_MS = 400;
 
-    // Phase 2: Timeline zoom
-    public static final int[] ZOOM_MINUTES = {1440, 720, 360, 120, 60, 30};
+    // Spec 1.1.1 three-tier timeline:
+    //   L1 (24h overview)        — 1440
+    //   L2 (1-4h proportional)   — 240, 120, 60
+    //   L3 (<=30m second-level)  — 30, 10
+    public static final int[] ZOOM_MINUTES = {1440, 240, 120, 60, 30, 10};
 
     /**
      * Compute the [startMin, endMin) window of the timeline given a center

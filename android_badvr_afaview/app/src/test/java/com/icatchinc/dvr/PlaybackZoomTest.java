@@ -16,8 +16,9 @@ public class PlaybackZoomTest {
 
     @Test
     public void zoomLevelsMatchSpec() {
+        // Spec 1.1.1 three-tier: L1=1440, L2={240,120,60}, L3={30,10}.
         assertArrayEquals(
-                new int[]{1440, 720, 360, 120, 60, 30},
+                new int[]{1440, 240, 120, 60, 30, 10},
                 PlaybackControlHandler.ZOOM_MINUTES);
     }
 
@@ -31,9 +32,9 @@ public class PlaybackZoomTest {
     }
 
     @Test
-    public void zoomLevelsCoverDayDownToHalfHour() {
+    public void zoomLevelsCoverDayDownTo10Minutes() {
         int[] z = PlaybackControlHandler.ZOOM_MINUTES;
         assertEquals("widest must be 24h", 1440, z[0]);
-        assertEquals("narrowest must be 30m", 30, z[z.length - 1]);
+        assertEquals("narrowest must be 10m", 10, z[z.length - 1]);
     }
 }
