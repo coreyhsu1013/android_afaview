@@ -529,6 +529,7 @@
     <string name="relay_action_activate_10s">Activate (10 sec)</string>
     <string name="relay_action_toggle">Toggle Open/Close</string>
     <string name="relay_activated">Gate activated for %1$d seconds</string>
+    <string name="clip_duration_capped">Clip duration capped at 30 minutes</string>
     <string name="relay_long_press_hint">Press and hold for 1 second to confirm</string>
     <string name="relay_short_press_warning">Please long-press to operate</string>
 

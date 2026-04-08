@@ -141,6 +141,7 @@
 
     <!-- Spec 4.2: engineering-term → user-friendly terminology overlay
          Channel→鏡頭, DVR/NVR→主機, Host→主機位址 -->
+    <string name="clip_duration_capped">剪輯長度已限制為 30 分鐘</string>
     <string name="relay_long_press_hint">請長按 1 秒以確認操作</string>
     <string name="relay_short_press_warning">請長按按鈕以操作</string>
 

@@ -4504,6 +4504,15 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
                     int back = startOffsetSec[startPicker.getValue()];
                     int dur = durationSec[durPicker.getValue()];
+                    // Spec 6.2: hard 30-minute cap (defensive — the picker
+                    // already only offers valid values, but future callers
+                    // building a custom range go through this same path).
+                    if (!com.icatchinc.dvr.playback.ClipDurationValidator.isValid(dur)) {
+                        dur = com.icatchinc.dvr.playback.ClipDurationValidator.clamp(dur);
+                        Toast.makeText(this,
+                                getString(R.string.clip_duration_capped),
+                                Toast.LENGTH_SHORT).show();
+                    }
 
                     Calendar cal = Calendar.getInstance();
                     cal.set(this.mCurrentYear, this.mCurrentMonth - 1, this.mCurrentDay,
