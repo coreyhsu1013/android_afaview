@@ -240,6 +240,15 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
     // (HQ→LQ after 3 samples < 500 kbps, LQ→HQ after 5 samples > 1500 kbps).
     private remotedvr.swiftconnection.stream.AdaptiveQualityController mQualityController;
 
+    // Spec 7.1/5.2: link quality proxy. Native SDK only exposes
+    // getDownloadRate(), so we derive an UNSTABLE signal from sustained
+    // very-low throughput (< LINK_UNSTABLE_KBPS for 2 consecutive ticks).
+    // When real drop/latency metrics land we swap the source here and the
+    // evaluator / UI wiring stay the same.
+    private static final int LINK_UNSTABLE_KBPS = 100;
+    private int mLinkLowStreak = 0;
+    private com.icatchinc.dvr.ConnectionStatus mLastShownStatus = null;
+
     TextView dvr_name_tv;
     TextView channel_tv;
     ImageButton snapshot_ib;
@@ -4665,6 +4674,30 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
 
                 long bytesPerSec = app.getStream().getDownloadRate();
                 int kbps = (int) (bytesPerSec * 8L / 1000L);
+
+                // Spec 7.1/5.2: feed the link quality evaluator. Proxy
+                // inputs: dropRatio = 0 (unavailable), latencyMs derived
+                // from a 2-tick low-throughput streak → fake 3000ms so
+                // evaluator returns UNSTABLE.
+                if (kbps < LINK_UNSTABLE_KBPS) {
+                    mLinkLowStreak++;
+                } else {
+                    mLinkLowStreak = 0;
+                }
+                long proxyLatency = mLinkLowStreak >= 2 ? 3000L : 0L;
+                remotedvr.swiftconnection.stream.LinkQualityEvaluator.Quality lq =
+                        remotedvr.swiftconnection.stream.LinkQualityEvaluator.evaluate(
+                                0.0, proxyLatency);
+                com.icatchinc.dvr.ConnectionStatus next =
+                        lq == remotedvr.swiftconnection.stream.LinkQualityEvaluator.Quality.UNSTABLE
+                                ? com.icatchinc.dvr.ConnectionStatus.UNSTABLE
+                                : com.icatchinc.dvr.ConnectionStatus.ONLINE;
+                if (next != mLastShownStatus && connected_status_iv != null) {
+                    mLastShownStatus = next;
+                    com.bumptech.glide.Glide.with(MainActivity.this)
+                            .load(next.drawableRes())
+                            .into(connected_status_iv);
+                }
                 int currentActive = app.getPreference().getStreamActive();
 
                 // Lazy-init the controller with whatever the stream is
