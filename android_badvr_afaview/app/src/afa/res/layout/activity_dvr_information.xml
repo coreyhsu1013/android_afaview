@@ -42,7 +42,7 @@
             android:layout_weight="1"
             android:textColor="#FFFFFF"
             android:textIsSelectable="true"
-            android:textSize="13sp"/>
+            android:textSize="@dimen/text_caption"/>
 
         <Button
             android:id="@+id/push_email_copy_btn"
@@ -61,5 +61,5 @@
         android:layout_marginBottom="16dp"
         android:text="@string/push_email_hint"
         android:textColor="#CCFFFFFF"
-        android:textSize="12sp"/>
+        android:textSize="@dimen/text_caption"/>
 </LinearLayout>

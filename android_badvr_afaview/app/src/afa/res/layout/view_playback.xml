@@ -266,7 +266,8 @@
             android:layout_height="match_parent"
             android:text="LIVE"
             android:textColor="#FF4CAF50"
-            android:textSize="13sp"
+            android:textSize="@dimen/text_caption"
+            android:minWidth="@dimen/touch_target_min"
             android:textStyle="bold"
             android:gravity="center"
             android:paddingStart="8dp"
@@ -346,11 +347,11 @@
 
             <TextView
                 android:id="@+id/zoom_level_tv"
-                android:layout_width="36dp"
+                android:layout_width="44dp"
                 android:layout_height="24dp"
                 android:text="24H"
                 android:textColor="#FFFFFF"
-                android:textSize="10sp"
+                android:textSize="12sp"
                 android:gravity="center"/>
 
             <TextView
