@@ -236,8 +236,9 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
     private Runnable mAutoQualityRunnable;
     private boolean mAutoQualityEnabled = true;
     private static final long AUTO_QUALITY_CHECK_INTERVAL = 5000; // 5 sec
-    private static final long LOW_BANDWIDTH_THRESHOLD = 50000; // 50KB/s → switch to LQ
-    private static final long HIGH_BANDWIDTH_THRESHOLD = 150000; // 150KB/s → switch to HQ
+    // Spec 2.3.1: hysteresis decided inside AdaptiveQualityController
+    // (HQ→LQ after 3 samples < 500 kbps, LQ→HQ after 5 samples > 1500 kbps).
+    private remotedvr.swiftconnection.stream.AdaptiveQualityController mQualityController;
 
     TextView dvr_name_tv;
     TextView channel_tv;
@@ -4662,21 +4663,34 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
                     return;
                 }
 
-                long downloadRate = app.getStream().getDownloadRate();
+                long bytesPerSec = app.getStream().getDownloadRate();
+                int kbps = (int) (bytesPerSec * 8L / 1000L);
                 int currentActive = app.getPreference().getStreamActive();
 
-                if (downloadRate < LOW_BANDWIDTH_THRESHOLD && currentActive == 1) {
-                    // Network slow, switch to LQ
+                // Lazy-init the controller with whatever the stream is
+                // currently on, so we don't immediately fight the user's
+                // manual toggle.
+                if (mQualityController == null) {
+                    mQualityController =
+                            new remotedvr.swiftconnection.stream.AdaptiveQualityController(
+                                    currentActive == 1
+                                        ? remotedvr.swiftconnection.stream.AdaptiveQualityController.Quality.HQ
+                                        : remotedvr.swiftconnection.stream.AdaptiveQualityController.Quality.LQ);
+                }
+
+                remotedvr.swiftconnection.stream.AdaptiveQualityController.Quality target =
+                        mQualityController.onSample(kbps);
+                int targetActive =
+                        target == remotedvr.swiftconnection.stream.AdaptiveQualityController.Quality.HQ
+                                ? 1 : 0;
+                if (targetActive != currentActive) {
                     Message msg = Message.obtain();
                     msg.what = Event.PEERSTREAM_SET_ACTIVE;
-                    msg.arg1 = 0; // LQ
+                    msg.arg1 = targetActive;
                     app.getEvent().sendMessage(msg);
-                } else if (downloadRate > HIGH_BANDWIDTH_THRESHOLD && currentActive == 0) {
-                    // Network good, switch to HQ
-                    Message msg = Message.obtain();
-                    msg.what = Event.PEERSTREAM_SET_ACTIVE;
-                    msg.arg1 = 1; // HQ
-                    app.getEvent().sendMessage(msg);
+                    Log.i("AdaptiveQuality", "switch to "
+                            + (targetActive == 1 ? "HQ" : "LQ")
+                            + " at " + kbps + " kbps");
                 }
 
                 mAutoQualityHandler.postDelayed(this, AUTO_QUALITY_CHECK_INTERVAL);
