@@ -1,5 +1,7 @@
 package remotedvr.swiftconnection.stream;
 
+import android.util.Log;
+
 /**
  * Spec 5.2 / 7.1: 連線品質偵測
  *
@@ -24,6 +26,8 @@ public final class LinkQualityEvaluator {
     public static final double DROP_THRESHOLD = 0.10;     // 10%
     public static final long LATENCY_THRESHOLD_MS = 2000; // 2s
 
+    private static Quality sLastLogged = null;
+
     private LinkQualityEvaluator() {}
 
     /**
@@ -31,8 +35,15 @@ public final class LinkQualityEvaluator {
      * @param latencyMs round-trip in ms; negative treated as 0
      */
     public static Quality evaluate(double dropRatio, long latencyMs) {
-        if (dropRatio > DROP_THRESHOLD) return Quality.UNSTABLE;
-        if (latencyMs > LATENCY_THRESHOLD_MS) return Quality.UNSTABLE;
-        return Quality.GOOD;
+        Quality q;
+        if (dropRatio > DROP_THRESHOLD) q = Quality.UNSTABLE;
+        else if (latencyMs > LATENCY_THRESHOLD_MS) q = Quality.UNSTABLE;
+        else q = Quality.GOOD;
+        if (q != sLastLogged) {
+            Log.d("LinkQuality", "status=" + (q == Quality.GOOD ? "ONLINE" : "UNSTABLE")
+                    + ", drop=" + dropRatio + ", latency=" + latencyMs + "ms");
+            sLastLogged = q;
+        }
+        return q;
     }
 }

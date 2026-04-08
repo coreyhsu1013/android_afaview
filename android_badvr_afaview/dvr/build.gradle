@@ -54,6 +54,10 @@ android {
         }
     }
 
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+
     signingConfigs {
         badvr {
             storeFile file('../keystore/badvr/badvr.jks')

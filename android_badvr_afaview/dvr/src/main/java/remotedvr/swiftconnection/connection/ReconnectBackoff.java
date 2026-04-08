@@ -1,5 +1,7 @@
 package remotedvr.swiftconnection.connection;
 
+import android.util.Log;
+
 /**
  * Spec 7.2: 斷線自動重連
  *
@@ -31,8 +33,13 @@ public final class ReconnectBackoff {
      *         budget is exhausted. Advances the internal attempt counter.
      */
     public long nextDelayMs() {
-        if (attempt >= delays.length) return -1L;
-        return delays[attempt++];
+        if (attempt >= delays.length) {
+            Log.d("Reconnect", "exhausted after " + attempt + " attempts");
+            return -1L;
+        }
+        long delay = delays[attempt++];
+        Log.d("Reconnect", "attempt " + attempt + ", delay " + delay + "ms");
+        return delay;
     }
 
     /** @return true iff {@link #nextDelayMs()} would still hand out a delay. */

@@ -1,5 +1,7 @@
 package remotedvr.swiftconnection.stream;
 
+import android.util.Log;
+
 /**
  * Spec 2.3.1: 自動畫質切換
  *
@@ -50,6 +52,7 @@ public final class AdaptiveQualityController {
                     current = Quality.LQ;
                     lowStreak = 0;
                     highStreak = 0;
+                    Log.d("AutoQuality", "switch to LQ, rate=" + kbps + "kbps");
                 }
             } else {
                 lowStreak = 0;
@@ -61,6 +64,7 @@ public final class AdaptiveQualityController {
                     current = Quality.HQ;
                     lowStreak = 0;
                     highStreak = 0;
+                    Log.d("AutoQuality", "switch to HQ, rate=" + kbps + "kbps");
                 }
             } else {
                 highStreak = 0;
