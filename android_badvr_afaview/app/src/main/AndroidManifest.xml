@@ -188,6 +188,10 @@
         </activity>
 
         <activity
+            android:name=".Activities.DvrConfigProbeActivity"
+            android:exported="false"/>
+
+<activity
             android:name=".Activities.SystemDetailInfoViewActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:screenOrientation="portrait">
