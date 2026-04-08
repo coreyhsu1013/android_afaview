@@ -67,7 +67,14 @@ public class TimelineRecyclerView extends RecyclerView {
                 cal.set(Calendar.SECOND, second);
                 if (getContext() instanceof com.icatchinc.dvr.Activities.MainActivity) {
                     TimelineRecyclerView.this.getRecycledViewPool().clear();
-                    ((MainActivity) getContext()).goToTheDateForPlaying(cal);
+                    MainActivity ma = (MainActivity) getContext();
+                    ma.goToTheDateForPlaying(cal);
+                    // Bug fix: seek rebuilds the playback stream but
+                    // leaves the event color bar blank until the next
+                    // day-change — repaint it against the current cache.
+                    if (ma.mPlaybackControlHandler != null) {
+                        ma.mPlaybackControlHandler.refreshEventColorBar();
+                    }
                 }
             }
         };

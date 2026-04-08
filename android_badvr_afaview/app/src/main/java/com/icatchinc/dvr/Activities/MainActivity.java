@@ -4442,7 +4442,14 @@ public class MainActivity extends RemoteDVRActivity implements View.OnClickListe
     public void startQuickDownload() {
         DVRApplication app = (DVRApplication) this.getApplication();
         if (app == null || !app.m_bConnected) return;
-        if (!RemoteDVRActivity.isPlayingMode) return;
+        // Bug fix: tapping 快速下載 on the LIVE function grid used to
+        // return silently (no toast, no log) because backup only makes
+        // sense against a recorded stream. Tell the user instead.
+        if (!RemoteDVRActivity.isPlayingMode) {
+            Toast.makeText(this, getString(R.string.clip_download_need_playback),
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         Calendar cal = Calendar.getInstance();
         cal.set(this.mCurrentYear, this.mCurrentMonth - 1, this.mCurrentDay,
