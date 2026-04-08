@@ -9,8 +9,10 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
 
+import com.icatchinc.dvr.playback.RecordingBandMerger;
 import remotedvr.swiftconnection.dvr.EventLogParser;
 
 /**
@@ -23,9 +25,11 @@ public class EventColorBarView extends View {
 
     private static final int COLOR_SENSOR = 0xFFF44336;
     private static final int COLOR_MOTION = 0xFFFF9800;
+    private static final int COLOR_RECORDING = 0xFF2196F3;
 
     private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private List<EventLogParser.EventRecord> mEvents;
+    private List<int[]> mRecordingBands = Collections.emptyList();
     private int mYear, mMonth, mDay;
 
     public EventColorBarView(Context context) {
@@ -57,14 +61,40 @@ public class EventColorBarView extends View {
         invalidate();
     }
 
+    /**
+     * Spec 1.2.1: blue recording band layer. Pass minute-of-day values
+     * (0..1439) for minutes that have recording. Pass null / empty to clear.
+     */
+    public void setRecordingMinutes(int[] minutes) {
+        this.mRecordingBands = RecordingBandMerger.merge(minutes);
+        invalidate();
+    }
+
+    public void clearRecordingBands() {
+        this.mRecordingBands = Collections.emptyList();
+        invalidate();
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        if (mEvents == null || mEvents.isEmpty()) return;
 
         int w = getWidth();
         int h = getHeight();
         if (w <= 0 || h <= 0) return;
+
+        // Layer 1: blue recording bands (spec 1.2.1)
+        if (!mRecordingBands.isEmpty()) {
+            mPaint.setColor(COLOR_RECORDING);
+            for (int[] band : mRecordingBands) {
+                float left = (band[0] / 1440f) * w;
+                float right = (band[1] / 1440f) * w;
+                if (right - left < 1f) right = left + 1f;
+                canvas.drawRect(left, 0, right, h, mPaint);
+            }
+        }
+
+        if (mEvents == null || mEvents.isEmpty()) return;
 
         Calendar cal = Calendar.getInstance();
         float minMarkWidth = Math.max(2f, w / 720f); // ≥ 2px, ~2-min slot

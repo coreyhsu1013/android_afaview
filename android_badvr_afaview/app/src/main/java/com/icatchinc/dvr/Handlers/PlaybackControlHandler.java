@@ -588,11 +588,24 @@ public class PlaybackControlHandler extends BaseHandler implements View.OnClickL
     /** Push current cache into the color bar for the current day. */
     public void refreshEventColorBar() {
         if (this.event_color_bar == null) return;
-        if (mEventCache == null) { this.event_color_bar.clearEvents(); return; }
-        this.event_color_bar.setEvents(mEventCache,
-                this.mActivity.mCurrentYear,
-                this.mActivity.mCurrentMonth,
-                this.mActivity.mCurrentDay);
+        if (mEventCache == null) { this.event_color_bar.clearEvents(); }
+        else {
+            this.event_color_bar.setEvents(mEventCache,
+                    this.mActivity.mCurrentYear,
+                    this.mActivity.mCurrentMonth,
+                    this.mActivity.mCurrentDay);
+        }
+        // Spec 1.2.1: blue recording bands from PeerRecordList TimeSpan markers.
+        if (this.mTimelineAdapter != null && this.mTimelineAdapter.mCurrentSpan != null) {
+            TimeSpan[] spans = this.mTimelineAdapter.mCurrentSpan;
+            int[] minutes = new int[spans.length];
+            for (int i = 0; i < spans.length; i++) {
+                minutes[i] = spans[i].getHours() * 60 + spans[i].getMinutes();
+            }
+            this.event_color_bar.setRecordingMinutes(minutes);
+        } else {
+            this.event_color_bar.clearRecordingBands();
+        }
     }
 
     /** Lazily fetch events on a worker thread; idempotent. */
