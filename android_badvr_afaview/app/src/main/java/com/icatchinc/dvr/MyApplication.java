@@ -37,6 +37,13 @@ public class MyApplication extends DVRApplication implements LifecycleEventObser
         ProcessLifecycleOwner.get().getLifecycle().addObserver(this);
         singleton = this;
         Foreground.init(this);
+        // Email-pipeline: anonymous Firebase sign-in so DeviceSyncService
+        // has a uid to write under, then mirror local devices + FCM token.
+        try {
+            com.icatchinc.dvr.sync.AuthBootstrap.ensureSignedIn(this);
+        } catch (Throwable t) {
+            Log.e("MyApplication", "[auth bootstrap] " + t);
+        }
     }
 
     @Override

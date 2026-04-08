@@ -55,6 +55,28 @@ public final class DeviceSyncManager {
         }
     }
 
+    /**
+     * Email-pipeline: push every local DVR to RTDB and ensure each has a secret.
+     * Used after first-time anonymous sign-in so the VPS parser can find the
+     * user even if devices were added before sign-in existed.
+     */
+    public static void pushAllLocalToRemote(Context ctx) {
+        try {
+            Uri base = ((DVRApplication) ctx.getApplicationContext()).getURI();
+            try (Cursor c = ctx.getContentResolver().query(base, null, null, null, null)) {
+                if (c == null) return;
+                while (c.moveToNext()) {
+                    DeviceSyncService.RemoteDevice d = fromCursor(c);
+                    DeviceSyncService.uploadDevice(d);
+                    com.icatchinc.dvr.DvrSecretManager.getOrCreateSecret(
+                            ctx, d.uuid, d.host, d.port);
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "pushAllLocalToRemote failed: " + e);
+        }
+    }
+
     /** Call after sign-in: pull remote, insert missing into local DB. */
     public static void onSignedIn(Context ctx, Runnable onFinished) {
         DeviceSyncService.pullAll(remote -> {
