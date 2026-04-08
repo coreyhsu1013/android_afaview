@@ -193,6 +193,23 @@ public abstract class RemoteDVRActivity extends DisplayActivity implements EasyP
     static public MediaDispatcher mDispatcherForPlayingMode = null;
     static public AudioRender mAudioRenderForPlayingMode = null;
     static public boolean isPlayingMode = false;
+    // Bug fix: rapid LIVE<->playback toggle caused native SIGSEGV in
+    // libpeersdk-jni.so (JPeerStream::OnVideoArrived -> PeerStream::Pause ->
+    // SSL_shutdown) because a video-arrived callback fired on a stream that
+    // was being torn down. sPlaybackReleasing gates the callback's pause()
+    // re-entry; sLastToggleTs throttles user-driven toggles to >=500ms.
+    static public volatile boolean sPlaybackReleasing = false;
+    static public volatile long sLastToggleTs = 0L;
+    public static final long PLAYBACK_TOGGLE_COOLDOWN_MS = 500L;
+
+    public static boolean canTogglePlaybackNow() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now - sLastToggleTs < PLAYBACK_TOGGLE_COOLDOWN_MS) {
+            return false;
+        }
+        sLastToggleTs = now;
+        return true;
+    }
     static public boolean isEventPlayingMode = false;
     static public boolean isEventPlayingPlayingMode = false;
     public boolean m_bIsFirstFrame = false;
@@ -1034,6 +1051,13 @@ public abstract class RemoteDVRActivity extends DisplayActivity implements EasyP
                 Log.i(TAG, "Asyc releasing.......");
                 return;
             }
+            // Bug fix: throttle rapid BACK taps that toggle LIVE<->playback —
+            // used to race stream teardown with in-flight video callbacks
+            // and crash in libpeersdk-jni.so. 500ms cooldown.
+            if (isPlayingMode && !canTogglePlaybackNow()) {
+                Log.i(TAG, "playback toggle throttled");
+                return;
+            }
 //            resetDebugInfo();
             m_asycReleasing = true;
             mApp.getEvent().sendEmptyMessage(Event.ASYC_RELESE_RESOURCE);
@@ -1624,6 +1648,11 @@ public abstract class RemoteDVRActivity extends DisplayActivity implements EasyP
         }
 
         if (data != null) {
+            // Bug fix: throttle rapid playback entries (see canTogglePlaybackNow).
+            if (!canTogglePlaybackNow()) {
+                Log.i(TAG, "playback entry throttled");
+                return;
+            }
             RemoteDVRActivity.isPlayingMode = true;
             // Spec 1.3.2: new playback session — drop any stale captured mask.
             mLastPlaybackVideoMask = -1;
@@ -3395,10 +3424,17 @@ public abstract class RemoteDVRActivity extends DisplayActivity implements EasyP
                 }
 
                 if (isStreamPause) {
-//                    Message msg = Message.obtain();
-//                    msg.what = Event.PEERSTREAM_PAUSE;
-//                    app.getEvent().sendMessage(msg);
-                    mStreamForPlayingMode.pause();
+                    // Bug fix: don't call pause() on a stream that is being
+                    // released — the native callback thread can re-enter
+                    // SSL_shutdown on a half-closed socket and SIGSEGV.
+                    PeerStream localStream = mStreamForPlayingMode;
+                    if (!sPlaybackReleasing && localStream != null && localStream == s) {
+                        try {
+                            localStream.pause();
+                        } catch (Throwable t) {
+                            Log.w(TAG, "onVideoArrived pause() skipped: " + t.getMessage());
+                        }
+                    }
                 }
 
                 if (!s.firstFrameGot) {
@@ -3470,12 +3506,22 @@ public abstract class RemoteDVRActivity extends DisplayActivity implements EasyP
 
     protected void PlayingModeRelease() {
 //        synchronized (RemoteDVRActivity.this) {
+            // Bug fix: flag the teardown so in-flight video-arrived callbacks
+            // skip re-entering pause(); then drop listeners, give the native
+            // callback thread a short barrier to drain, and only then delete.
+            sPlaybackReleasing = true;
             if (mStreamForPlayingMode != null) {
                 mStreamForPlayingMode.deleteStreamListener();
+                try {
+                    Thread.sleep(200);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                }
                 mStreamForPlayingMode.setChannelMask(0, 0);
                 mStreamForPlayingMode.release();
                 mStreamForPlayingMode = null;
             }
+            sPlaybackReleasing = false;
 
             if (mDispatcherForPlayingMode != null) {
                 mDispatcherForPlayingMode.release();
