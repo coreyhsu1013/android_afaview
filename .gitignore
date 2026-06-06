@@ -29,6 +29,12 @@ google-services.json
 *.zip
 .claude/
 
+# Heap dumps
+*.hprof
+
+# Stray native lib backups
+*.so1
+
 # Project docs (kept locally, not version-controlled)
 docs/
 .env
